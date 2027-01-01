@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>draughtschecker.com — American Checkers &amp; Russian Draughts</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --rail: #181818;
+      --panel: #212121;
+      --panel-2: #2b2b2b;
+      --text: #f1f1f1;
+      --muted: #aaaaaa;
+      --accent: #81b64c;
+      --danger: #d9534f;
+      --gold: #f3cf47;
+      --board-light: #e8e2ce;
+      --board-dark: #6b8a4e;
+      --board-frame: #352b20;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    body.theme-light {
+      --bg: #f6f6f6;
+      --rail: #ffffff;
+      --panel: #ffffff;
+      --panel-2: #efefef;
+      --text: #0f0f0f;
+      --muted: #5a5a5a;
+      --border: rgba(0, 0, 0, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    .rail {
+      width: 244px;
+      background: var(--rail);
+      border-right: 1px solid var(--border);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #9fd066, #4e6d31);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #13180d;
+      font-size: 18px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn:hover, .nav-btn.active { background: var(--panel-2); color: var(--text); }
+
+    .account-card {
+      margin-top: auto;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .account-name { font-weight: 800; font-size: 14px; }
+    .account-elo { color: var(--accent); font-weight: 800; font-size: 12px; }
+    .small-btn {
+      margin-top: 4px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .title-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 900;
+      margin-right: 5px;
+      vertical-align: middle;
+      background: var(--panel-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+
+    .mobile-top, .mobile-nav { display: none; }
+    .main { flex: 1; padding: 18px; display: flex; justify-content: center; align-items: flex-start; }
+    .view { display: none; width: 100%; max-width: 1240px; }
+    .view.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.16);
+    }
+
+    .muted { color: var(--muted); font-size: 13.5px; line-height: 1.52; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .tag { background: var(--panel-2); border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 13px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #8ec455, #73a63e);
+      color: #10140c;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tc-group-title { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin: 11px 0 6px; }
+    .tc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 7px; }
+    .tc-btn, .opt-btn {
+      padding: 8px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .tc-btn.active, .opt-btn.active { background: var(--accent); color: #111; border-color: transparent; }
+
+    .lb-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .lb-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .lb-table th, .lb-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    .lb-table th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+    .lb-row.me { background: rgba(129, 182, 76, 0.14); }
+    .rank-badge { display: inline-grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; font-weight: 900; font-size: 12px; background: var(--panel-2); }
+    .rank-1 { background: var(--gold); color: #111; }
+    .rank-2 { background: #cfd4dc; color: #111; }
+    .rank-3 { background: #cd7f32; color: #111; }
+
+    .bots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; margin-top: 12px; max-height: 68vh; overflow-y: auto; padding-right: 4px; }
+    .bot-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 5px; }
+    .bot-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .bot-rating { color: var(--accent); font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+
+    .tv-channels { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 9px; margin-bottom: 12px; }
+    .tv-ch { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; text-align: left; color: var(--text); }
+    .tv-ch.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .tv-live { display: inline-block; background: #e11d48; color: #fff; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px; margin-right: 6px; }
+
+    .puzzle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin-top: 10px; max-height: 260px; overflow-y: auto; }
+    .pz-btn { padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 800; font-size: 12px; cursor: pointer; }
+    .pz-btn.solved { border-color: var(--accent); color: var(--accent); }
+    .pz-btn.active { background: var(--accent); color: #111; border-color: transparent; }
+
+    .board-wrap { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+    .board-stage { position: relative; width: min(94vw, 540px); aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; border: 5px solid var(--board-frame); touch-action: none; }
+    .board-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
+    .cell { position: relative; display: grid; place-items: center; user-select: none; }
+    .cell.light { background: var(--board-light); color: rgba(0,0,0,0.45); }
+    .cell.dark { background: var(--board-dark); color: rgba(255,255,255,0.65); }
+    .coord { position: absolute; left: 3px; top: 2px; font-size: 10px; font-weight: 700; pointer-events: none; }
+    body.no-coords .coord { display: none; }
+    .cell.last-move { box-shadow: inset 0 0 0 999px rgba(246, 246, 105, 0.35); }
+    .cell.selected { box-shadow: inset 0 0 0 4px #f6f669; }
+    .cell.hint-cell { box-shadow: inset 0 0 0 4px #38bdf8; }
+    .cell.valid-move::after { content: ""; width: 30%; height: 30%; border-radius: 50%; background: rgba(255, 255, 255, 0.78); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); }
+
+    .piece { width: 82%; height: 82%; border-radius: 50%; cursor: grab; position: relative; display: grid; place-items: center; touch-action: none; }
+    .piece:active { cursor: grabbing; }
+    .piece::before { content: ""; width: 74%; height: 74%; border-radius: 50%; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+    body.set-wood .piece.white { background: radial-gradient(circle at 35% 30%, #f3e4c8, #cbb082 70%); border: 3px solid #9e8155; }
+    body.set-wood .piece.black { background: radial-gradient(circle at 35% 30%, #5c4638, #2a1d16 70%); border: 3px solid #19110d; }
+    body.set-classic .piece.white { background: radial-gradient(circle at 35% 30%, #fffef9, #d9ccb2 70%); border: 3px solid #9d8d6c; }
+    body.set-classic .piece.black { background: radial-gradient(circle at 35% 30%, #e44b4b, #8b1616 70%); border: 3px solid #4c0909; }
+    body.set-glass .piece.white { background: radial-gradient(circle at 35% 30%, #b8f7ff, #0284c7 70%); border: 3px solid #7dd3fc; }
+    body.set-glass .piece.black { background: radial-gradient(circle at 35% 30%, #ffd09b, #c2410c 70%); border: 3px solid #fdba74; }
+    body.set-obsidian .piece.white { background: radial-gradient(circle at 35% 30%, #ffffff, #9ca3af 70%); border: 3px solid #6b7280; }
+    body.set-obsidian .piece.black { background: radial-gradient(circle at 35% 30%, #4b5563, #030712 70%); border: 3px solid #1f2937; }
+    .piece.king::after { content: "♔"; position: absolute; font-size: clamp(16px, 4vw, 26px); color: var(--gold); text-shadow: 0 2px 4px rgba(0,0,0,0.85); }
+
+    .glide-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
+    .glide-piece { position: absolute; border-radius: 50%; transition: left var(--glide-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1), top var(--glide-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1); z-index: 26; }
+    .drag-floating { position: fixed; border-radius: 50%; pointer-events: none; z-index: 999; transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 12px 24px rgba(0,0,0,0.45); }
+
+    .side-panel { width: min(94vw, 350px); display: flex; flex-direction: column; gap: 9px; }
+    .clock-row { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .clock-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-family: ui-monospace, monospace; font-size: 15px; font-weight: 800; min-width: 72px; text-align: center; }
+    .clock-box.active { border-color: var(--accent); color: var(--accent); }
+    .clock-box.low { border-color: var(--danger); color: var(--danger); }
+    .pill { background: var(--bg); border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; color: var(--accent); font-weight: 800; font-size: 12px; }
+    .move-log { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px; max-height: 150px; overflow-y: auto; font-size: 12.5px; color: var(--muted); }
+    .move-item { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+    .move-item.active { background: rgba(129,182,76,0.2); color: var(--accent); font-weight: 700; }
+    .win-txt { color: var(--accent); font-weight: 800; }
+    .loss-txt { color: var(--danger); font-weight: 800; }
+    .hidden-btn { display: none !important; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 390px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--accent); color: #111; border-color: transparent; }
+
+    @media (max-width: 1020px) {
+      body { flex-direction: column; padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+      .rail { display: none; }
+      .mobile-top { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; background: var(--rail); border-bottom: 1px solid var(--border); padding: 10px 14px; }
+      .mobile-nav { display: grid; grid-template-columns: repeat(9, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: var(--rail); border-top: 1px solid var(--border); padding: 5px 1px calc(5px + env(safe-area-inset-bottom)); }
+      .mobile-nav .nav-btn { text-align: center; padding: 7px 0; font-size: 8.5px; border-radius: 6px; }
+      .main { padding: 12px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="set-wood">
+  <header class="mobile-top">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="brand-badge" style="width:28px;height:28px;font-size:15px;">♛</div>
+      <strong>checkers.com</strong>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="pill" id="mobileElo">150</span>
+      <button class="small-btn" id="mobileAuthBtn" type="button">Account</button>
+    </div>
+  </header>
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-badge">♛</div>
+      <div style="font-size:18px;font-weight:900;">checkers.com</div>
+    </div>
+    <button class="nav-btn active" data-view="homeView" data-i18n="nav_home">Home</button>
+    <button class="nav-btn" data-view="playView" data-i18n="nav_play">Play</button>
+    <button class="nav-btn" data-view="historyView" data-i18n="nav_history">History</button>
+    <button class="nav-btn" data-view="tvView" data-i18n="nav_tv">Checkers TV</button>
+    <button class="nav-btn" data-view="tutorialView" data-i18n="nav_tutorial">Tutorial</button>
+    <button class="nav-btn" data-view="puzzleView" data-i18n="nav_puzzle">Puzzles (50)</button>
+    <button class="nav-btn" data-view="leaderboardView" data-i18n="nav_lb">Leaderboard</button>
+    <button class="nav-btn" data-view="onlineView" data-i18n="nav_online">Online</button>
+    <button class="nav-btn" data-view="botsView" data-i18n="nav_bots">Bots (32)</button>
+    <button class="nav-btn" data-view="analysisView" data-i18n="nav_analysis">Analysis</button>
+    <button class="nav-btn" data-view="settingsView" data-i18n="nav_settings">Settings</button>
+
+    <div class="account-card">
+      <div class="account-name" id="railAccountName">Guest</div>
+      <div class="account-elo" id="railEloSummary">Bu:100 • Bl:150 • Rp:200</div>
+      <button class="small-btn" id="openAuthBtn" type="button" data-i18n="auth_open">Sign In / Register</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="view active" id="homeView">
+      <div class="grid-2">
+        <div class="card">
+          <h1 style="font-size:28px;margin-bottom:6px;">checkers.com</h1>
+          <p class="muted" style="margin-bottom:12px;" data-i18n="home_sub">Flat 8×8 board • American Checkers &amp; Russian Draughts • Bullet (100), Blitz (150) &amp; Rapid (200) ELO.</p>
+
+          <div class="tc-group-title" data-i18n="variant_label">Variant</div>
+          <div class="tc-grid" style="margin-bottom:10px;">
+            <button class="opt-btn active" type="button" data-variant="checkers">American Checkers</button>
+            <button class="opt-btn" type="button" data-variant="russian">Russian Draughts</button>
+          </div>
+
+          <div class="tc-group-title">Bullet (100 ELO)</div>
+          <div class="tc-grid"><button class="tc-btn" type="button" data-pool="bullet" data-tc="60,0">1 min</button></div>
+
+          <div class="tc-group-title">Blitz (150 ELO)</div>
+          <div class="tc-grid">
+            <button class="tc-btn active" type="button" data-pool="blitz" data-tc="180,0">3 min</button>
+            <button class="tc-btn" type="button" data-pool="blitz" data-tc="180,2">3+2</button>
+            <button class="tc-btn" type="button" data-pool="blitz" data-tc="300,0">5 min</button>
+          </div>
+
+          <div class="tc-group-title">Rapid (200 ELO)</div>
+          <div class="tc-grid" style="margin-bottom:14px;"><button class="tc-btn" type="button" data-pool="rapid" data-tc="600,0">10 min</button></div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="homePlayBtn" type="button" data-i18n="play_now">Play Match</button>
+            <button class="btn secondary" id="homeTvBtn" type="button" data-i18n="nav_tv">Checkers TV</button>
+            <button class="btn secondary" id="homePuzzleBtn" type="button" data-i18n="open_puzzles">50 Puzzles</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:20px;margin-bottom:8px;" data-i18n="about_title">About American Checkers &amp; Draughts</h2>
+          <p class="muted">
+            Titles: <strong>GM</strong> (1000+ ELO), <strong>FM</strong> (600+ ELO), <strong>IM</strong> (350+ ELO), <strong>IFM</strong> (200+ ELO). At 100 ELO there is no title. Hold left click to pick up and drop pieces like chess.com.
+          </p>
+
+          <div class="tc-group-title">Legendary Players</div>
+          <div class="tags">
+            <span class="tag">GM Marion Tinsley</span><span class="tag">GM Chin Kee Lee</span><span class="tag">GM Alex Moiseyev</span>
+            <span class="tag">GM Anatoly Gantvarg</span><span class="tag">GM Nikolay Mishuchkov</span><span class="tag">GM Ton Sijbrands</span>
+          </div>
+
+          <div class="tc-group-title">Most Active Countries</div>
+          <div class="tags">
+            <span class="tag">🇺🇸 USA</span><span class="tag">🇷🇺 Russia</span><span class="tag">🇳🇱 Netherlands</span>
+            <span class="tag">🇧🇷 Brazil</span><span class="tag">🇺🇦 Ukraine</span><span class="tag">🇧🇾 Belarus</span>
+            <span class="tag">🇵🇱 Poland</span><span class="tag">🇨🇳 China</span><span class="tag">🇦🇿 Azerbaijan</span>
+          </div>
+
+          <div class="clock-row"><span data-i18n="solved_label">Solved</span><strong id="homePuzzleProgress">0 / 50</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="playView">
+      <div class="board-wrap">
+        <div class="board-stage" id="boardStage">
+          <div class="board-grid" id="boardGrid"></div>
+          <div class="glide-layer" id="glideLayer"></div>
+        </div>
+        <div class="card side-panel">
+          <div class="clock-row">
+            <div><div style="font-weight:800;" id="oppName">Bot</div><div class="muted" style="font-size:12px;" id="oppStyle">Black</div></div>
+            <div class="clock-box" id="blackClock">03:00</div>
+          </div>
+          <div class="move-log" id="statusBox">Ready</div>
+          <div class="clock-row">
+            <div><div style="font-weight:800;" id="meName">Guest</div><div class="muted" style="font-size:12px;" id="meMeta">Blitz • 150 ELO</div></div>
+            <div class="clock-box active" id="whiteClock">03:00</div>
+          </div>
+          <div class="move-log" id="liveMoveList">No moves yet.</div>
+          <button class="btn hidden-btn" id="newGameBtn" type="button" data-i18n="new_game">New Game</button>
+          <div style="display:flex;gap:7px;">
+            <button class="btn secondary" id="autoMatchBtn" type="button" data-i18n="auto_match">Auto Match</button>
+            <button class="btn secondary" id="drawBtn" type="button">Draw</button>
+            <button class="btn secondary" id="resignBtn" type="button">Resign</button>
+          </div>
+          <button class="btn secondary" id="goAnalysisBtn" type="button" data-i18n="nav_analysis">Analysis</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="historyView">
+      <div class="card">
+        <div class="lb-header">
+          <h2 style="font-size:21px;" data-i18n="nav_history">History</h2>
+          <button class="small-btn" id="clearHistoryBtn" type="button">Clear</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="lb-table">
+            <thead><tr><th>Date</th><th>Opponent</th><th>Pool</th><th>Result</th><th>ELO</th><th>Review</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="tvView">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="lb-header">
+          <div><h2 style="font-size:21px;" data-i18n="nav_tv">Checkers TV</h2><p class="muted">Watch 8 live bot broadcasts and send any game to Analysis.</p></div>
+          <div style="display:flex;gap:8px;">
+            <button class="opt-btn active" id="tvSpeedBtn" type="button">Speed: 1×</button>
+            <button class="small-btn" id="tvToAnalysisBtn" type="button">Open in Analysis</button>
+          </div>
+        </div>
+        <div class="tv-channels" id="tvChannels"></div>
+      </div>
+      <div class="board-wrap">
+        <div class="board-stage"><div class="board-grid" id="tvGrid"></div></div>
+        <div class="card side-panel">
+          <div class="clock-row"><strong id="tvBlackName">Black</strong><span class="pill" id="tvBlackCount">12</span></div>
+          <div class="move-log" id="tvLog">Tuning in...</div>
+          <div class="clock-row"><strong id="tvWhiteName">White</strong><span class="pill" id="tvWhiteCount">12</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="tutorialView">
+      <div class="board-wrap">
+        <div class="board-stage"><div class="board-grid" id="tutorialGrid"></div></div>
+        <div class="card side-panel">
+          <h2 style="font-size:20px;" id="tutTitle">Lesson 1</h2>
+          <p class="muted" id="tutDesc">Make the capture.</p>
+          <div class="move-log" id="tutFeedback">Use Hint if needed.</div>
+          <div style="display:flex;gap:8px;"><button class="btn secondary" id="tutHintBtn" type="button">Hint</button><button class="btn" id="tutNextBtn" type="button" data-i18n="next">Next</button></div>
+          <div class="tc-grid" id="tutButtons"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="puzzleView">
+      <div class="board-wrap">
+        <div class="board-stage"><div class="board-grid" id="puzzleGrid"></div></div>
+        <div class="card side-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="font-size:19px;" id="puzzleTitle">Puzzle #1</h2><span class="pill" id="puzzleDiff">Easy</span></div>
+          <p class="muted" id="puzzleDesc">Unique puzzle position.</p>
+          <div style="display:flex;gap:7px;">
+            <button class="btn secondary" id="puzzleHintBtn" type="button">Hint</button>
+            <button class="btn secondary" id="puzzleResetBtn" type="button" data-i18n="reset">Reset</button>
+            <button class="btn" id="puzzleNextBtn" type="button" data-i18n="next">Next</button>
+          </div>
+          <div class="puzzle-grid" id="puzzleList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="leaderboardView">
+      <div class="card">
+        <div class="lb-header">
+          <h2 style="font-size:21px;" data-i18n="nav_lb">Leaderboard</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="opt-btn active" data-lbpool="all">All</button>
+            <button class="opt-btn" data-lbpool="bullet">Bullet</button>
+            <button class="opt-btn" data-lbpool="blitz">Blitz</button>
+            <button class="opt-btn" data-lbpool="rapid">Rapid</button>
+            <button class="small-btn" id="seedDemoBtn" type="button">+ Demo</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="lb-table">
+            <thead><tr><th>#</th><th>Player</th><th>Bullet</th><th>Blitz</th><th>Rapid</th></tr></thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="onlineView">
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="font-size:20px;margin-bottom:8px;" data-i18n="nav_online">Online Room</h2>
+          <div class="field"><label for="roomCodeInput">Room</label><input id="roomCodeInput" value="ROOM101" /></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn" id="createRoomBtn" type="button">Host (White)</button><button class="btn secondary" id="joinRoomBtn" type="button">Join (Black)</button></div>
+          <button class="btn secondary" id="leaveRoomBtn" type="button">Leave</button>
+        </div>
+        <div class="card">
+          <div class="clock-row" style="margin-bottom:8px;"><span>Room</span><strong id="onlineModeLabel">Offline</strong></div>
+          <div class="clock-row"><span>Color</span><strong id="onlineColorLabel">White</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="botsView">
+      <div class="card">
+        <h2 style="font-size:21px;margin-bottom:4px;" data-i18n="nav_bots">Bots (32)</h2>
+        <p class="muted" data-i18n="bots_sub">32 rated bots from 100 to 1260 ELO with GM/FM/IM/IFM titles.</p>
+        <div class="bots-grid" id="botsGrid"></div>
+      </div>
+    </section>
+
+    <section class="view" id="analysisView">
+      <div class="board-wrap">
+        <div class="board-stage"><div class="board-grid" id="analysisGrid"></div></div>
+        <div class="card side-panel">
+          <h2 style="font-size:19px;" data-i18n="nav_analysis">Analysis</h2>
+          <p class="muted" style="font-size:12px;">Drag or click any piece (White or Black) to test moves.</p>
+          <div class="clock-row"><span>Eval</span><span class="pill" id="evalPill">0.0</span></div>
+          <div class="move-log" id="analysisLog"></div>
+          <div style="display:flex;gap:8px;"><button class="btn secondary" id="prevMoveBtn" type="button">Prev</button><button class="btn secondary" id="nextMoveBtn" type="button">Next</button></div>
+          <div style="display:flex;gap:8px;"><button class="btn secondary" id="flipBoardBtn" type="button">Flip</button><button class="btn secondary" id="resetAnalysisBtn" type="button">Reset</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="settingsView">
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="font-size:21px;margin-bottom:10px;" data-i18n="nav_settings">Settings</h2>
+          <div class="tc-group-title" data-i18n="lang_label">Language</div>
+          <select id="langSelect" style="margin-bottom:12px;"><option value="az">Azərbaycan</option><option value="tr">Türkçe</option><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option></select>
+          <div class="tc-group-title" data-i18n="theme_label">Theme</div>
+          <div class="tc-grid" style="margin-bottom:12px;"><button class="opt-btn active" type="button" data-theme="dark">Dark</button><button class="opt-btn" type="button" data-theme="light">Light</button></div>
+          <div class="tc-group-title" data-i18n="variant_label">Variant</div>
+          <div class="tc-grid" style="margin-bottom:12px;"><button class="opt-btn active" type="button" data-variant="checkers">American Checkers</button><button class="opt-btn" type="button" data-variant="russian">Russian Draughts</button></div>
+          <div class="tc-group-title">Board</div>
+          <div class="tc-grid" style="margin-bottom:12px;"><button class="opt-btn active" type="button" data-board="green">Green</button><button class="opt-btn" type="button" data-board="wood">Wood</button><button class="opt-btn" type="button" data-board="tournament">Blue</button><button class="opt-btn" type="button" data-board="dark">Slate</button></div>
+          <div class="tc-group-title">Pieces</div>
+          <div class="tc-grid" style="margin-bottom:12px;"><button class="opt-btn active" type="button" data-pieceset="wood">Wood</button><button class="opt-btn" type="button" data-pieceset="classic">Classic</button><button class="opt-btn" type="button" data-pieceset="glass">Glass</button><button class="opt-btn" type="button" data-pieceset="obsidian">Obsidian</button></div>
+          <div class="tc-group-title">Graphics &amp; Audio</div>
+          <div class="tc-grid"><button class="opt-btn active" type="button" id="toggleCoordsBtn">Coords: ON</button><button class="opt-btn active" type="button" id="toggleSpeedBtn">Glide: Normal</button><button class="opt-btn active" type="button" id="toggleSoundBtn">Sound: ON</button></div>
+        </div>
+        <div class="card"><h3 style="margin-bottom:10px;">Preview</h3><div class="board-stage" style="width:min(82vw,320px);"><div class="board-grid" id="previewGrid"></div></div></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav">
+    <button class="nav-btn active" data-view="homeView">Home</button>
+    <button class="nav-btn" data-view="playView">Play</button>
+    <button class="nav-btn" data-view="historyView">Hist</button>
+    <button class="nav-btn" data-view="tvView">TV</button>
+    <button class="nav-btn" data-view="tutorialView">Tut</button>
+    <button class="nav-btn" data-view="puzzleView">50 Pz</button>
+    <button class="nav-btn" data-view="leaderboardView">Top</button>
+    <button class="nav-btn" data-view="analysisView">Anlz</button>
+    <button class="nav-btn" data-view="settingsView">Set</button>
+  </nav>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="card modal">
+      <div class="tabs"><button class="tab active" id="loginTab" type="button">Sign In</button><button class="tab" id="registerTab" type="button">Register</button></div>
+      <form id="authForm">
+        <div class="field"><label for="authUsername">Username</label><input id="authUsername" required maxlength="24" /></div>
+        <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" maxlength="32" /></div>
+        <button class="btn" id="authSubmitBtn" type="submit">Sign In</button>
+        <button class="btn secondary" style="margin-top:8px;" id="closeAuthBtn" type="button">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const BOARD_SIZE = 8;
+    const BASE_ELO = { bullet: 100, blitz: 150, rapid: 200 };
+    const WIN_ELO = 25, LOSS_ELO = 20;
+
+    const I18N = {
+      az: { nav_home:"Ana səhifə", nav_play:"Oyna", nav_history:"Tarixçə", nav_tv:"Checkers TV", nav_tutorial:"Təlim", nav_puzzle:"Tapmacalar (50)", nav_lb:"Liderlik", nav_online:"Onlayn", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Daxil ol / Qeydiyyat", home_sub:"Düz 8×8 taxta • American Checkers və Rus şaşki • Bullet (100), Blitz (150) və Rapid (200) ELO.", variant_label:"Oyun növü", play_now:"Oyuna başla", open_puzzles:"50 Tapmaca", about_title:"American Checkers və Şaşki haqqında", solved_label:"Həll olundu", new_game:"Yeni oyun", auto_match:"Avto rəqib", bots_sub:"100–1260 ELO arası 32 bot; GM/FM/IM/IFM rütbələri.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Növbəti" },
+      tr: { nav_home:"Ana Sayfa", nav_play:"Oyna", nav_history:"Geçmiş", nav_tv:"Checkers TV", nav_tutorial:"Eğitim", nav_puzzle:"Bulmacalar (50)", nav_lb:"Sıralama", nav_online:"Çevrimiçi", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Giriş / Kayıt", home_sub:"Düz 8×8 tahta • American Checkers ve Rus daması • Bullet (100), Blitz (150) ve Rapid (200) ELO.", variant_label:"Varyant", play_now:"Maç Başlat", open_puzzles:"50 Bulmaca", about_title:"American Checkers Hakkında", solved_label:"Çözüldü", new_game:"Yeni Oyun", auto_match:"Oto Eşleşme", bots_sub:"100–1260 ELO arası 32 bot; GM/FM/IM/IFM unvanları.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Sonraki" },
+      en: { nav_home:"Home", nav_play:"Play", nav_history:"History", nav_tv:"Checkers TV", nav_tutorial:"Tutorial", nav_puzzle:"Puzzles (50)", nav_lb:"Leaderboard", nav_online:"Online", nav_bots:"Bots (32)", nav_analysis:"Analysis", nav_settings:"Settings", auth_open:"Sign In / Register", home_sub:"Flat 8×8 board • American Checkers & Russian Draughts • Bullet (100), Blitz (150) & Rapid (200) ELO.", variant_label:"Variant", play_now:"Play Match", open_puzzles:"50 Puzzles", about_title:"About American Checkers & Draughts", solved_label:"Solved", new_game:"New Game", auto_match:"Auto Match", bots_sub:"32 rated bots (100–1260 ELO) with GM/FM/IM/IFM titles.", lang_label:"Language", theme_label:"Theme", reset:"Reset", next:"Next" },
+      ru: { nav_home:"Главная", nav_play:"Играть", nav_history:"История", nav_tv:"Checkers TV", nav_tutorial:"Обучение", nav_puzzle:"Задачи (50)", nav_lb:"Рейтинг", nav_online:"Онлайн", nav_bots:"Боты (32)", nav_analysis:"Анализ", nav_settings:"Настройки", auth_open:"Вход / Регистрация", home_sub:"Плоская доска 8×8 • American Checkers и русские шашки • Bullet (100), Blitz (150) и Rapid (200).", variant_label:"Вариант", play_now:"Начать матч", open_puzzles:"50 Задач", about_title:"О шашках", solved_label:"Решено", new_game:"Новая игра", auto_match:"Автоподбор", bots_sub:"32 бота (100–1260 ELO) со званиями GM/FM/IM/IFM.", lang_label:"Язык", theme_label:"Тема", reset:"Сброс", next:"Далее" },
+      es: { nav_home:"Inicio", nav_play:"Jugar", nav_history:"Historial", nav_tv:"Checkers TV", nav_tutorial:"Tutorial", nav_puzzle:"Puzles (50)", nav_lb:"Clasificación", nav_online:"En línea", nav_bots:"Bots (32)", nav_analysis:"Análisis", nav_settings:"Ajustes", auth_open:"Entrar / Registro", home_sub:"Tablero plano 8×8 • American Checkers y damas rusas • Bullet (100), Blitz (150) y Rapid (200).", variant_label:"Variante", play_now:"Jugar", open_puzzles:"50 Puzles", about_title:"Sobre Checkers", solved_label:"Resueltos", new_game:"Nueva partida", auto_match:"Emparejar", bots_sub:"32 bots (100–1260 ELO) con títulos GM/FM/IM/IFM.", lang_label:"Idioma", theme_label:"Tema", reset:"Reiniciar", next:"Siguiente" }
+    };
+
+    function getTitle(elo) {
+      if (elo >= 1000) return "GM";
+      if (elo >= 600) return "FM";
+      if (elo >= 350) return "IM";
+      if (elo >= 200) return "IFM";
+      return "";
+    }
+    function formatNamedTitle(name, elo) {
+      const t = getTitle(elo);
+      return t ? `<span class="title-badge">${t}</span>${name}` : name;
+    }
+
+    const BOT_NAMES = [
+      "Novice Leo","Rookie Maya","Tariq Mansour","Elena Rostova","Mateo Silva","Sofia Lindholm","Kamran Aliyev","Viktor Koval",
+      "Aysel Mammadova","Lukas Weber","Hana Sato","Omar Haddad","Chloe Dubois","Dmitry Volkov","Priya Nair","Jonas Lind",
+      "Amara Okafor","Rafael Costa","Mei Lin","Sander Bakker","Zara Khan","Eirik Solberg","Nadia Petrova","Caleb Wright",
+      "Ines Morales","Farid Karimov","Klara Novak","Henrik Dahl","Yusuf Demir","Tessa Moore","Gael Moreau","Grandmaster Soren"
+    ];
+    const BOTS = BOT_NAMES.map((name, i) => ({
+      name, elo: 100 + i * 37, depth: i < 8 ? 1 : i < 18 ? 2 : i < 26 ? 3 : 4, blunder: Math.max(0, 0.72 - i * 0.024)
+    }));
+
+    const POOL_100 = Array.from({ length: 100 }, (_, i) => ({
+      name: i < 32 ? BOT_NAMES[i] : `Player_${String(i + 1).padStart(3, "0")}`,
+      elo: 100 + ((i * 29) % 1160), depth: 1 + (i % 4), blunder: Math.max(0, 0.7 - (i % 35) * 0.02)
+    }));
+
+    const BOARD_THEMES = {
+      green: { light: "#e8e2ce", dark: "#6b8a4e", frame: "#352b20" },
+      wood: { light: "#edd7b1", dark: "#9a6b3e", frame: "#4a2e16" },
+      tournament: { light: "#e5e9f0", dark: "#4b6b8a", frame: "#1f2d3d" },
+      dark: { light: "#6b7280", dark: "#1f2937", frame: "#111827" }
+    };
+
+    const K_ACC = "chk_v8_acc", K_SES = "chk_v8_ses", K_HIS = "chk_v8_his", K_GFX = "chk_v8_gfx", K_PZS = "chk_v8_pzs";
+    const loadJ = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(f)); } catch { return f; } };
+    const saveJ = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const normUser = u => u.trim().toLowerCase();
+
+    let accounts = loadJ(K_ACC, {});
+    let historyGames = loadJ(K_HIS, []);
+    let solvedPuzzles = new Set(loadJ(K_PZS, []));
+    let gfx = loadJ(K_GFX, { lang: "az", theme: "dark", variant: "checkers", board: "green", pieceSet: "wood", coords: true, fastGlide: false, sound: true });
+    let activeKey = (localStorage.getItem(K_SES) || "").toLowerCase();
+    let selectedBot = BOTS[6];
+    let recentMatchNames = [];
+    let lbPool = "all";
+
+    let timeControl = { pool: "blitz", baseSec: 180, incSec: 0, label: "3 min" };
+    let whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
+    let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "";
+
+    let board = [], turn = "white", selected = null, legalMoves = [], chainPiece = null, lastMove = null;
+    let gameOver = false, animating = false;
+    let snapHistory = [], moveList = [], viewIdx = 0, flipped = false;
+    let anBoard = [], anSel = null, anMoves = [], anTurn = "white";
+
+    let tutIdx = 0, tutBoard = [], tutSel = null, tutMoves = [], tutHint = null;
+    let currentPuzzleIdx = 0, puzzleBoard = [], puzzleSel = null, puzzleMoves = [], puzzleChain = null, puzzleHint = null;
+    let dragState = null;
+
+    let audioCtx = null;
+    function playTone(freq = 440, dur = 0.06) {
+      if (!gfx.sound) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; g.gain.value = 0.05;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    const DIRS = [[-1,-1],[-1,1],[1,-1],[1,1]];
+    const cloneB = b => b.map(r => r.map(c => c ? { ...c } : null));
+    const inB = (r, c) => r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
+
+    function createInitialBoard() {
+      const b = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
+      for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) {
+        if ((r + c) % 2 === 1) {
+          if (r < 3) b[r][c] = { color: "black", king: false };
+          if (r > 4) b[r][c] = { color: "white", king: false };
+        }
+      }
+      return b;
+    }
+
+    function getPieceMoves(b, r, c, capOnly = false, variant = gfx.variant) {
+      const p = b[r][c]; if (!p) return [];
+      const isRus = variant === "russian";
+      const caps = [], norms = [];
+      if (!p.king) {
+        const capDirs = isRus ? DIRS : (p.color === "white" ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+        for (const [dr, dc] of capDirs) {
+          const mr = r + dr, mc = c + dc, jr = r + dr*2, jc = c + dc*2;
+          if (inB(jr, jc) && b[mr][mc] && b[mr][mc].color !== p.color && !b[jr][jc]) caps.push({ from:[r,c], to:[jr,jc], capture:[mr,mc] });
+        }
+        if (!capOnly) {
+          const stepDirs = p.color === "white" ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]];
+          for (const [dr, dc] of stepDirs) {
+            const nr = r + dr, nc = c + dc;
+            if (inB(nr, nc) && !b[nr][nc]) norms.push({ from:[r,c], to:[nr,nc], capture:null });
+          }
+        }
+      } else {
+        for (const [dr, dc] of DIRS) {
+          if (!isRus) {
+            const nr = r+dr, nc = c+dc;
+            if (inB(nr,nc) && !b[nr][nc] && !capOnly) norms.push({ from:[r,c], to:[nr,nc], capture:null });
+            const mr=r+dr, mc=c+dc, jr=r+dr*2, jc=c+dc*2;
+            if (inB(jr,jc) && b[mr][mc] && b[mr][mc].color !== p.color && !b[jr][jc]) caps.push({ from:[r,c], to:[jr,jc], capture:[mr,mc] });
+          } else {
+            let nr=r+dr, nc=c+dc, enemy=null;
+            while (inB(nr,nc)) {
+              if (!b[nr][nc]) {
+                if (enemy) caps.push({ from:[r,c], to:[nr,nc], capture:enemy });
+                else if (!capOnly) norms.push({ from:[r,c], to:[nr,nc], capture:null });
+              } else {
+                if (b[nr][nc].color === p.color || enemy) break;
+                enemy = [nr,nc];
+              }
+              nr+=dr; nc+=dc;
+            }
+          }
+        }
+      }
+      return caps.length ? caps : norms;
+    }
+
+    function getAllMoves(b, color, locked = null, variant = gfx.variant) {
+      if (locked) return getPieceMoves(b, locked[0], locked[1], true, variant);
+      const caps = [], norms = [];
+      for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) {
+        if (b[r][c]?.color !== color) continue;
+        for (const m of getPieceMoves(b, r, c, false, variant)) (m.capture ? caps : norms).push(m);
+      }
+      return caps.length ? caps : norms;
+    }
+
+    function applyLang() {
+      const dict = I18N[gfx.lang] || I18N.az;
+      document.documentElement.lang = gfx.lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.dataset.i18n;
+        if (dict[k]) el.textContent = dict[k];
+      });
+    }
+
+    function applyGfx(resetGame = false) {
+      const t = BOARD_THEMES[gfx.board] || BOARD_THEMES.green;
+      document.documentElement.style.setProperty("--board-light", t.light);
+      document.documentElement.style.setProperty("--board-dark", t.dark);
+      document.documentElement.style.setProperty("--board-frame", t.frame);
+      document.documentElement.style.setProperty("--glide-ms", gfx.fastGlide ? "120ms" : "220ms");
+
+      document.body.classList.toggle("theme-light", gfx.theme === "light");
+      document.body.classList.toggle("no-coords", !gfx.coords);
+      document.body.classList.remove("set-wood","set-classic","set-glass","set-obsidian");
+      document.body.classList.add(`set-${gfx.pieceSet}`);
+
+      document.getElementById("langSelect").value = gfx.lang;
+      document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === gfx.theme));
+      document.querySelectorAll("[data-variant]").forEach(b => b.classList.toggle("active", b.dataset.variant === gfx.variant));
+      document.querySelectorAll("[data-board]").forEach(b => b.classList.toggle("active", b.dataset.board === gfx.board));
+      document.querySelectorAll("[data-pieceset]").forEach(b => b.classList.toggle("active", b.dataset.pieceset === gfx.pieceSet));
+      document.getElementById("toggleCoordsBtn").textContent = `Coords: ${gfx.coords ? "ON" : "OFF"}`;
+      document.getElementById("toggleSpeedBtn").textContent = `Glide: ${gfx.fastGlide ? "Fast" : "Normal"}`;
+      document.getElementById("toggleSoundBtn").textContent = `Sound: ${gfx.sound ? "ON" : "OFF"}`;
+
+      applyLang(); saveJ(K_GFX, gfx); renderPreview();
+      if (resetGame) startNewGame(false);
+      else { renderBoard(); renderAnalysis(); renderPuzzleBoard(); renderTutorialBoard(); }
+    }
+
+    document.getElementById("langSelect").addEventListener("change", e => { gfx.lang = e.target.value; applyGfx(false); });
+    document.querySelectorAll("[data-theme]").forEach(b => b.addEventListener("click", () => { gfx.theme = b.dataset.theme; applyGfx(false); }));
+    document.querySelectorAll("[data-variant]").forEach(b => b.addEventListener("click", () => { if (gfx.variant === b.dataset.variant) return; gfx.variant = b.dataset.variant; applyGfx(true); }));
+    document.querySelectorAll("[data-board]").forEach(b => b.addEventListener("click", () => { gfx.board = b.dataset.board; applyGfx(false); }));
+    document.querySelectorAll("[data-pieceset]").forEach(b => b.addEventListener("click", () => { gfx.pieceSet = b.dataset.pieceset; applyGfx(false); }));
+    document.getElementById("toggleCoordsBtn").addEventListener("click", () => { gfx.coords = !gfx.coords; applyGfx(false); });
+    document.getElementById("toggleSpeedBtn").addEventListener("click", () => { gfx.fastGlide = !gfx.fastGlide; applyGfx(false); });
+    document.getElementById("toggleSoundBtn").addEventListener("click", () => { gfx.sound = !gfx.sound; applyGfx(false); });
+
+    function getActiveUser() { return activeKey && accounts[activeKey] ? accounts[activeKey] : null; }
+
+    function syncAccountUI() {
+      const u = getActiveUser() || { name: "Guest", bullet: BASE_ELO.bullet, blitz: BASE_ELO.blitz, rapid: BASE_ELO.rapid };
+      const curElo = u[timeControl.pool];
+      document.getElementById("mobileElo").textContent = String(curElo);
+      document.getElementById("railAccountName").innerHTML = formatNamedTitle(u.name, u.rapid);
+      document.getElementById("railEloSummary").textContent = `Bu:${u.bullet} • Bl:${u.blitz} • Rp:${u.rapid}`;
+      document.getElementById("meName").innerHTML = formatNamedTitle(u.name, curElo);
+      document.getElementById("meMeta").textContent = `${timeControl.pool.toUpperCase()} • ${curElo} ELO`;
+      document.getElementById("oppName").innerHTML = onlineActive ? `Room ${currentRoom}` : formatNamedTitle(selectedBot.name, selectedBot.elo);
+      document.getElementById("oppStyle").textContent = onlineActive ? "Online" : `${selectedBot.elo} ELO • Black`;
+      document.getElementById("homePuzzleProgress").textContent = `${solvedPuzzles.size} / 50`;
+      renderLeaderboard(); renderHistory();
+    }
+
+    function renderLeaderboard() {
+      const tb = document.getElementById("leaderboardBody");
+      const list = Object.values(accounts).map(d => ({
+        name: d.name, bullet: d.bullet ?? BASE_ELO.bullet, blitz: d.blitz ?? BASE_ELO.blitz, rapid: d.rapid ?? BASE_ELO.rapid
+      }));
+      list.sort((a, b) => lbPool === "all" ? (b.bullet+b.blitz+b.rapid)-(a.bullet+a.blitz+a.rapid) : b[lbPool]-a[lbPool]);
+      if (!list.length) { tb.innerHTML = `<tr><td colspan="5" class="muted">—</td></tr>`; return; }
+      tb.innerHTML = list.map((p, i) => {
+        const cls = i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":"";
+        const isMe = normUser(p.name) === activeKey;
+        return `<tr class="${isMe?"lb-row me":""}"><td><span class="rank-badge ${cls}">${i+1}</span></td><td><strong>${formatNamedTitle(p.name, p.rapid)}</strong></td><td>${p.bullet}</td><td>${p.blitz}</td><td>${p.rapid}</td></tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll("[data-lbpool]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-lbpool]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); lbPool = b.dataset.lbpool; renderLeaderboard();
+    }));
+
+    document.getElementById("seedDemoBtn").addEventListener("click", () => {
+      accounts["aysel"] = { name:"Aysel", password:"", bullet:140, blitz:220, rapid:640, wins:12, losses:3 };
+      accounts["murad"] = { name:"Murad", password:"", bullet:210, blitz:390, rapid:1050, wins:19, losses:4 };
+      saveJ(K_ACC, accounts); renderLeaderboard();
+    });
+
+    function renderHistory() {
+      const tb = document.getElementById("historyBody");
+      const rows = activeKey ? historyGames.filter(g => normUser(g.player) === activeKey) : historyGames;
+      if (!rows.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">—</td></tr>`; return; }
+      tb.innerHTML = rows.map((g, i) => `<tr><td>${g.date}</td><td>${g.opponent}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("");
+      tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => {
+        const g = rows[Number(btn.dataset.hi)];
+        if (!g?.snapshots?.length) return;
+        snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves || [])];
+        viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView");
+      }));
+    }
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => { historyGames = []; saveJ(K_HIS, historyGames); renderHistory(); });
+
+    const botsGrid = document.getElementById("botsGrid");
+    BOTS.forEach(bot => {
+      const card = document.createElement("div"); card.className = "bot-card";
+      card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth}</div><button class="btn" type="button">Play</button>`;
+      card.querySelector("button").addEventListener("click", () => { onlineActive = false; selectedBot = bot; syncAccountUI(); switchView("playView"); startNewGame(false); });
+      botsGrid.appendChild(card);
+    });
+
+    function pickFrom100Pool(myElo) {
+      const candidates = POOL_100.filter(p => !recentMatchNames.includes(p.name) && Math.abs(p.elo - myElo) <= 450);
+      const pool = candidates.length ? candidates : POOL_100.filter(p => !recentMatchNames.includes(p.name));
+      const chosen = pool[Math.floor(Math.random() * pool.length)] || POOL_100[Math.floor(Math.random() * POOL_100.length)];
+      recentMatchNames.push(chosen.name);
+      if (recentMatchNames.length > 15) recentMatchNames.shift();
+      return chosen;
+    }
+
+    document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number);
+      timeControl = { pool: btn.dataset.pool, baseSec, incSec, label: btn.textContent.trim() };
+      whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI();
+    }));
+
+    const fmtClock = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
+    function renderClocks() {
+      const w = document.getElementById("whiteClock"), b = document.getElementById("blackClock");
+      w.textContent = fmtClock(whiteTime); b.textContent = fmtClock(blackTime);
+      w.className = `clock-box ${!gameOver && turn==="white" ? "active" : ""} ${whiteTime<=15?"low":""}`;
+      b.className = `clock-box ${!gameOver && turn==="black" ? "active" : ""} ${blackTime<=15?"low":""}`;
+    }
+    function stopClock() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
+    function clearAi() { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } }
+    function startClock() {
+      stopClock();
+      clockTimer = setInterval(() => {
+        if (gameOver || animating) return;
+        if (turn === "white") whiteTime = Math.max(0, whiteTime - 0.1);
+        else blackTime = Math.max(0, blackTime - 0.1);
+        renderClocks();
+        if (whiteTime <= 0) finishGame("loss", "Time");
+        else if (blackTime <= 0) finishGame("win", "Time");
+      }, 100);
+    }
+
+    function evalBoard(b) {
+      let s = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = b[r][c]; if (!p) continue;
+        const v = (p.king ? 3.2 : 1.0) + (p.color === "black" ? r * 0.04 : (7 - r) * 0.04);
+        s += p.color === "black" ? v : -v;
+      }
+      return s;
+    }
+
+    function minimax(b, depth, color, alpha, beta) {
+      const moves = getAllMoves(b, color);
+      if (!moves.length) return color === "black" ? -99 : 99;
+      if (depth === 0) return evalBoard(b);
+      if (color === "black") {
+        let best = -1e9;
+        for (const m of moves.slice(0, 12)) {
+          const nb = cloneB(b); const p = nb[m.from[0]][m.from[1]];
+          nb[m.to[0]][m.to[1]] = p; nb[m.from[0]][m.from[1]] = null;
+          if (m.capture) nb[m.capture[0]][m.capture[1]] = null;
+          if (m.to[0] === 7) p.king = true;
+          const sc = minimax(nb, depth - 1, "white", alpha, beta);
+          if (sc > best) best = sc;
+          if (best > alpha) alpha = best;
+          if (beta <= alpha) break;
+        }
+        return best;
+      } else {
+        let best = 1e9;
+        for (const m of moves.slice(0, 12)) {
+          const nb = cloneB(b); const p = nb[m.from[0]][m.from[1]];
+          nb[m.to[0]][m.to[1]] = p; nb[m.from[0]][m.from[1]] = null;
+          if (m.capture) nb[m.capture[0]][m.capture[1]] = null;
+          if (m.to[0] === 0) p.king = true;
+          const sc = minimax(nb, depth - 1, "black", alpha, beta);
+          if (sc < best) best = sc;
+          if (best < beta) beta = best;
+          if (beta <= alpha) break;
+        }
+        return best;
+      }
+    }
+
+    function getAiDelay(isChain = false) {
+      if (isChain) return 900;
+      if (timeControl.pool === "bullet") return 950 + Math.random() * 550;
+      if (timeControl.pool === "blitz") return 1350 + Math.random() * 850;
+      return 1750 + Math.random() * 1100;
+    }
+
+    function scheduleAi(locked = null) {
+      clearAi();
+      if (gameOver || onlineActive) return;
+      document.getElementById("statusBox").textContent = `${selectedBot.name} is thinking...`;
+      aiTimer = setTimeout(() => {
+        const moves = getAllMoves(board, "black", locked);
+        if (!moves.length) { turn = "white"; renderBoard(); checkGame(); return; }
+        let chosen = moves[Math.floor(Math.random() * moves.length)];
+        if (Math.random() >= selectedBot.blunder) {
+          let bestScore = -1e9;
+          for (const m of moves) {
+            const nb = cloneB(board); const p = nb[m.from[0]][m.from[1]];
+            nb[m.to[0]][m.to[1]] = p; nb[m.from[0]][m.from[1]] = null;
+            if (m.capture) nb[m.capture[0]][m.capture[1]] = null;
+            if (m.to[0] === 7) p.king = true;
+            const sc = minimax(nb, Math.max(0, selectedBot.depth - 1), "white", -1e9, 1e9) + (m.capture ? 1.5 : 0);
+            if (sc > bestScore) { bestScore = sc; chosen = m; }
+          }
+        }
+        const piece = { ...board[chosen.from[0]][chosen.from[1]] };
+        renderBoard(chosen.from);
+        glideMove(chosen, piece, () => {
+          applyMove(chosen);
+          const cont = chosen.capture ? getPieceMoves(board, chosen.to[0], chosen.to[1], true).filter(m => m.capture) : [];
+          if (cont.length) { renderBoard(); scheduleAi(chosen.to); return; }
+          blackTime += timeControl.incSec;
+          turn = "white"; renderClocks(); renderBoard();
+          if (!checkGame()) document.getElementById("statusBox").textContent = "Your turn (White).";
+        });
+      }, getAiDelay(Boolean(locked)));
+    }
+
+    function glideMove(move, piece, done) {
+      animating = true;
+      const grid = document.getElementById("boardGrid");
+      const size = Math.max(32, grid.clientWidth / BOARD_SIZE), pad = size * 0.09, pSize = size * 0.82;
+      const el = document.createElement("div");
+      el.className = `glide-piece piece ${piece.color} ${piece.king ? "king" : ""}`;
+      el.style.width = `${pSize}px`; el.style.height = `${pSize}px`;
+      el.style.left = `${move.from[1]*size+pad}px`; el.style.top = `${move.from[0]*size+pad}px`;
+      document.getElementById("glideLayer").appendChild(el);
+      requestAnimationFrame(() => { el.style.left = `${move.to[1]*size+pad}px`; el.style.top = `${move.to[0]*size+pad}px`; });
+      setTimeout(() => { el.remove(); animating = false; done(); }, gfx.fastGlide ? 130 : 230);
+    }
+
+    function applyMove(move) {
+      const [fr,fc] = move.from, [tr,tc] = move.to, p = board[fr][fc];
+      board[tr][tc] = p; board[fr][fc] = null;
+      if (move.capture) { board[move.capture[0]][move.capture[1]] = null; playTone(260, 0.09); }
+      else playTone(520, 0.05);
+      if (p.color === "white" && tr === 0) p.king = true;
+      if (p.color === "black" && tr === 7) p.king = true;
+      lastMove = move;
+      moveList.push(`${p.color==="white"?"W":"B"} ${fr},${fc}→${tr},${tc}${move.capture?"x":""}`);
+      snapHistory.push(cloneB(board)); viewIdx = snapHistory.length - 1;
+      document.getElementById("liveMoveList").innerHTML = moveList.map((m, i) => `<div>${i+1}. ${m}</div>`).join("") || "No moves yet.";
+    }
+
+    function finishGame(result, reason = "") {
+      if (gameOver) return;
+      gameOver = true; stopClock(); clearAi();
+      document.getElementById("newGameBtn").classList.remove("hidden-btn");
+      let delta = "0";
+      const u = getActiveUser();
+      if (u) {
+        const pool = timeControl.pool;
+        if (result === "win") { u[pool] += WIN_ELO; u.wins++; delta = `+${WIN_ELO}`; }
+        else if (result === "loss") { u[pool] = Math.max(100, u[pool] - LOSS_ELO); u.losses++; delta = `-${LOSS_ELO}`; }
+        saveJ(K_ACC, accounts);
+      }
+      historyGames.unshift({
+        player: u ? u.name : "Guest", opponent: selectedBot.name, pool: timeControl.pool,
+        result: result === "win" ? "Win" : result === "draw" ? "Draw" : "Loss", delta, date: new Date().toLocaleDateString(),
+        snapshots: snapHistory.map(cloneB), moves: [...moveList]
+      });
+      historyGames = historyGames.slice(0, 60);
+      saveJ(K_HIS, historyGames);
+      document.getElementById("statusBox").innerHTML = `${reason ? reason+" — " : ""}${result}`;
+      syncAccountUI(); renderClocks();
+    }
+
+    function checkGame() {
+      let w = 0, b = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { if (board[r][c]?.color==="white") w++; if (board[r][c]?.color==="black") b++; }
+      if (b === 0) { finishGame("win"); return true; }
+      if (w === 0) { finishGame("loss"); return true; }
+      if (getAllMoves(board, turn).length === 0) { finishGame(turn === "black" ? "win" : "loss"); return true; }
+      return false;
+    }
+
+    function startPieceDrag(e, gridEl, r, c, p, pieceMoves, onCommitMove) {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      const rect = gridEl.getBoundingClientRect();
+      const size = rect.width / BOARD_SIZE;
+      const ghost = document.createElement("div");
+      ghost.className = `drag-floating piece ${p.color} ${p.king ? "king" : ""}`;
+      ghost.style.width = `${size * 0.82}px`; ghost.style.height = `${size * 0.82}px`;
+      ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`;
+      document.body.appendChild(ghost);
+      dragState = { gridEl, rect, size, from: [r, c], pieceMoves, onCommitMove, ghost, moved: false };
+    }
+
+    window.addEventListener("pointermove", e => {
+      if (!dragState) return;
+      dragState.moved = true; dragState.ghost.style.left = `${e.clientX}px`; dragState.ghost.style.top = `${e.clientY}px`;
+    });
+
+    window.addEventListener("pointerup", e => {
+      if (!dragState) return;
+      const st = dragState; dragState = null; st.ghost.remove();
+      if (!st.moved) return;
+      const col = Math.floor((e.clientX - st.rect.left) / st.size);
+      const row = Math.floor((e.clientY - st.rect.top) / st.size);
+      const move = st.pieceMoves.find(m => m.to[0] === row && m.to[1] === col);
+      if (move) st.onCommitMove(move);
+    });
+
+    function renderGridInto(gridEl, b, opts = {}) {
+      gridEl.innerHTML = "";
+      const fl = Boolean(opts.flipped);
+      for (let i = 0; i < 64; i++) {
+        const r = fl ? 7 - Math.floor(i/8) : Math.floor(i/8);
+        const c = fl ? 7 - (i%8) : i%8;
+        const cell = document.createElement("div");
+        cell.className = `cell ${(r+c)%2 ? "dark" : "light"}`;
+        if (gfx.coords && c === 0) {
+          const coord = document.createElement("span"); coord.className = "coord"; coord.textContent = String(8 - r); cell.appendChild(coord);
+        }
+        if (opts.lastMove && ((r===opts.lastMove.from[0]&&c===opts.lastMove.from[1])||(r===opts.lastMove.to[0]&&c===opts.lastMove.to[1]))) cell.classList.add("last-move");
+        if (opts.selected && opts.selected[0]===r && opts.selected[1]===c) cell.classList.add("selected");
+        if (opts.hint && ((opts.hint.from[0]===r&&opts.hint.from[1]===c)||(opts.hint.to[0]===r&&opts.hint.to[1]===c))) cell.classList.add("hint-cell");
+        const isTarget = opts.legalMoves?.some(m => m.to[0]===r && m.to[1]===c);
+        if (isTarget) { cell.classList.add("valid-move"); cell.addEventListener("click", () => opts.onTarget?.(r, c)); }
+        const p = b[r][c];
+        const hidden = opts.hideCoord && opts.hideCoord[0]===r && opts.hideCoord[1]===c;
+        if (p && !hidden) {
+          const pe = document.createElement("div"); pe.className = `piece ${p.color} ${p.king?"king":""}`;
+          if (opts.canPick?.(r, c, p)) {
+            const pMoves = (opts.allMoves || []).filter(m => m.from[0]===r && m.from[1]===c);
+            pe.addEventListener("pointerdown", e => {
+              e.stopPropagation(); opts.onPick?.(r, c);
+              if (opts.onCommitMove) startPieceDrag(e, gridEl, r, c, p, pMoves, opts.onCommitMove);
+            });
+          }
+          cell.appendChild(pe);
+        }
+        gridEl.appendChild(cell);
+      }
+    }
+
+    function commitPlayMove(move) {
+      const [r, c] = move.to;
+      const piece = { ...board[move.from[0]][move.from[1]] };
+      selected = null; legalMoves = []; renderBoard(move.from);
+      glideMove(move, piece, () => {
+        applyMove(move);
+        if (onlineActive && onlineChannel) onlineChannel.postMessage({ type:"move", color:piece.color, move });
+        const cont = move.capture ? getPieceMoves(board, r, c, true).filter(m => m.capture) : [];
+        if (cont.length) { chainPiece = [r,c]; selected = [r,c]; legalMoves = cont; renderBoard(); return; }
+        chainPiece = null;
+        if (turn === "white") whiteTime += timeControl.incSec; else blackTime += timeControl.incSec;
+        turn = turn === "white" ? "black" : "white"; renderClocks(); renderBoard();
+        if (!checkGame() && !onlineActive) scheduleAi();
+      });
+    }
+
+    function renderBoard(hideCoord = null) {
+      const myColor = onlineActive ? onlineRole : "white";
+      const canAct = !gameOver && !animating && (onlineActive ? turn === onlineRole : turn === "white");
+      const all = canAct ? getAllMoves(board, myColor, chainPiece) : [];
+      renderGridInto(document.getElementById("boardGrid"), board, {
+        lastMove, selected, legalMoves, hideCoord, allMoves: all,
+        canPick: (r, c, p) => canAct && p.color === myColor && all.some(m => m.from[0]===r && m.from[1]===c) && (!chainPiece || (chainPiece[0]===r && chainPiece[1]===c)),
+        onPick: (r, c) => { selected = [r,c]; legalMoves = all.filter(m => m.from[0]===r && m.from[1]===c); renderBoard(); },
+        onTarget: (r, c) => { const m = legalMoves.find(x => x.to[0]===r && x.to[1]===c); if (m) commitPlayMove(m); },
+        onCommitMove: commitPlayMove
+      });
+    }
+
+    function renderPreview() { renderGridInto(document.getElementById("previewGrid"), createInitialBoard(), {}); }
+
+    const tvChannels = Array.from({ length: 8 }, (_, i) => ({
+      id: i + 1, white: BOTS[(i * 3) % BOTS.length].name, black: BOTS[(i * 3 + 7) % BOTS.length].name,
+      board: createInitialBoard(), turn: "white", moves: [], lastMove: null
+    }));
+    let activeTvIdx = 0, tvFast = false;
+    function renderTvChannels() {
+      const el = document.getElementById("tvChannels");
+      el.innerHTML = tvChannels.map((ch, i) => `<button class="tv-ch ${i===activeTvIdx?"active":""}" data-tvi="${i}"><div><span class="tv-live">LIVE</span><strong>CH ${ch.id}</strong></div><div class="muted" style="font-size:12px;margin-top:3px;">${ch.white} vs ${ch.black}</div></button>`).join("");
+      el.querySelectorAll("[data-tvi]").forEach(b => b.addEventListener("click", () => { activeTvIdx = Number(b.dataset.tvi); renderTv(); }));
+    }
+    function renderTv() {
+      const ch = tvChannels[activeTvIdx]; renderTvChannels();
+      renderGridInto(document.getElementById("tvGrid"), ch.board, { lastMove: ch.lastMove });
+      let w = 0, b = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { if (ch.board[r][c]?.color==="white") w++; if (ch.board[r][c]?.color==="black") b++; }
+      document.getElementById("tvWhiteName").textContent = ch.white; document.getElementById("tvBlackName").textContent = ch.black;
+      document.getElementById("tvWhiteCount").textContent = String(w); document.getElementById("tvBlackCount").textContent = String(b);
+      document.getElementById("tvLog").innerHTML = ch.moves.slice(-18).join("<br>") || "Match started.";
+    }
+    setInterval(() => {
+      for (const ch of tvChannels) {
+        const moves = getAllMoves(ch.board, ch.turn, null, gfx.variant);
+        if (!moves.length) { ch.board = createInitialBoard(); ch.turn = "white"; ch.moves = []; ch.lastMove = null; continue; }
+        const m = moves[Math.floor(Math.random() * moves.length)];
+        const p = ch.board[m.from[0]][m.from[1]]; ch.board[m.to[0]][m.to[1]] = p; ch.board[m.from[0]][m.from[1]] = null;
+        if (m.capture) ch.board[m.capture[0]][m.capture[1]] = null;
+        if ((p.color==="white"&&m.to[0]===0)||(p.color==="black"&&m.to[0]===7)) p.king = true;
+        ch.lastMove = m; ch.moves.push(`${ch.moves.length+1}. ${p.color==="white"?"W":"B"} ${m.from}→${m.to}${m.capture?"x":""}`);
+        ch.turn = ch.turn === "white" ? "black" : "white";
+      }
+      if (document.getElementById("tvView").classList.contains("active")) renderTv();
+    }, tvFast ? 450 : 950);
+    document.getElementById("tvSpeedBtn").addEventListener("click", e => { tvFast = !tvFast; e.target.textContent = `Speed: ${tvFast?"2×":"1×"}`; });
+    document.getElementById("tvToAnalysisBtn").addEventListener("click", () => {
+      const ch = tvChannels[activeTvIdx]; snapHistory = [cloneB(ch.board)]; moveList = [...ch.moves]; viewIdx = 0; loadAnalysisFromHistory(); switchView("analysisView");
+    });
+
+    function loadAnalysisFromHistory() {
+      if (!snapHistory.length) snapHistory = [createInitialBoard()];
+      viewIdx = Math.max(0, Math.min(viewIdx, snapHistory.length - 1));
+      anBoard = cloneB(snapHistory[viewIdx]); anSel = null; anMoves = []; anTurn = "white";
+    }
+    function commitAnalysisMove(m) {
+      const [r, c] = m.to;
+      const p = anBoard[m.from[0]][m.from[1]]; anBoard[r][c] = p; anBoard[m.from[0]][m.from[1]] = null;
+      if (m.capture) anBoard[m.capture[0]][m.capture[1]] = null;
+      if ((p.color==="white"&&r===0)||(p.color==="black"&&r===7)) p.king = true;
+      anSel = null; anMoves = []; anTurn = anTurn === "white" ? "black" : "white"; renderAnalysis();
+    }
+    function renderAnalysis() {
+      if (!anBoard.length) loadAnalysisFromHistory();
+      const all = getAllMoves(anBoard, anTurn, null, "russian");
+      let w = 0, b = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = anBoard[r][c]; if (!p) continue; const v = p.king?3:1; if (p.color==="white") w+=v; else b+=v; }
+      renderGridInto(document.getElementById("analysisGrid"), anBoard, {
+        flipped, selected: anSel, legalMoves: anMoves, allMoves: all,
+        canPick: (r, c, p) => p.color === anTurn && all.some(m => m.from[0]===r && m.from[1]===c),
+        onPick: (r, c) => { anSel = [r,c]; anMoves = all.filter(m => m.from[0]===r && m.from[1]===c); renderAnalysis(); },
+        onTarget: (r, c) => { const m = anMoves.find(x => x.to[0]===r && x.to[1]===c); if (m) commitAnalysisMove(m); },
+        onCommitMove: commitAnalysisMove
+      });
+      const d = (w - b).toFixed(1);
+      document.getElementById("evalPill").textContent = d > 0 ? `+${d}` : d;
+      const log = document.getElementById("analysisLog");
+      log.innerHTML = moveList.length ? moveList.map((m, i) => `<div class="move-item ${i+1===viewIdx?"active":""}" data-vi="${i+1}">${i+1}. ${m}</div>`).join("") : "Interactive sandbox";
+      log.querySelectorAll("[data-vi]").forEach(el => el.addEventListener("click", () => { viewIdx = Number(el.dataset.vi); loadAnalysisFromHistory(); renderAnalysis(); }));
+    }
+
+    const TUTORIALS = [
+      { title: "Lesson 1: Capture", desc: "Capture the black piece.", setup: () => { const b = Array.from({length:8},()=>Array(8).fill(null)); b[5][2]={color:"white",king:false}; b[4][3]={color:"black",king:false}; return b; } },
+      { title: "Lesson 2: Double Jump", desc: "Capture two pieces in sequence.", setup: () => { const b = Array.from({length:8},()=>Array(8).fill(null)); b[6][1]={color:"white",king:false}; b[5][2]={color:"black",king:false}; b[3][4]={color:"black",king:false}; return b; } },
+      { title: "Lesson 3: Promotion", desc: "Crown your man on the last rank.", setup: () => { const b = Array.from({length:8},()=>Array(8).fill(null)); b[1][2]={color:"white",king:false}; return b; } }
+    ];
+    function loadTutorial(idx) {
+      tutIdx = (idx + TUTORIALS.length) % TUTORIALS.length;
+      tutBoard = TUTORIALS[tutIdx].setup(); tutSel = null; tutMoves = []; tutHint = null;
+      document.getElementById("tutTitle").textContent = TUTORIALS[tutIdx].title; document.getElementById("tutDesc").textContent = TUTORIALS[tutIdx].desc;
+      renderTutorialBoard();
+    }
+    function commitTutMove(m) {
+      const [r, c] = m.to;
+      const p = tutBoard[m.from[0]][m.from[1]]; tutBoard[r][c] = p; tutBoard[m.from[0]][m.from[1]] = null;
+      if (m.capture) tutBoard[m.capture[0]][m.capture[1]] = null;
+      if (r === 0) p.king = true;
+      tutSel = null; tutMoves = []; tutHint = null;
+      document.getElementById("tutFeedback").textContent = "Complete! Click Next."; renderTutorialBoard();
+    }
+    function renderTutorialBoard() {
+      const all = getAllMoves(tutBoard, "white", null, "checkers");
+      renderGridInto(document.getElementById("tutorialGrid"), tutBoard, {
+        selected: tutSel, legalMoves: tutMoves, hint: tutHint, allMoves: all,
+        canPick: (r, c, p) => p.color === "white" && all.some(m => m.from[0]===r && m.from[1]===c),
+        onPick: (r, c) => { tutSel = [r,c]; tutMoves = all.filter(m => m.from[0]===r && m.from[1]===c); renderTutorialBoard(); },
+        onTarget: (r, c) => { const m = tutMoves.find(x => x.to[0]===r && x.to[1]===c); if (m) commitTutMove(m); },
+        onCommitMove: commitTutMove
+      });
+    }
+    const tutBtns = document.getElementById("tutButtons");
+    TUTORIALS.forEach((_, i) => { const b = document.createElement("button"); b.className = "opt-btn"; b.textContent = `#${i+1}`; b.addEventListener("click", () => loadTutorial(i)); tutBtns.appendChild(b); });
+
+    const PUZZLES = Array.from({ length: 50 }, (_, idx) => {
+      const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+      const r = 2 + ((idx * 3) % 5), c = ((idx * 5) % 6) + 1, diag = (idx % 2 === 0) ? 1 : -1;
+      b[r][c] = { color: "white", king: idx >= 25 && idx % 3 === 0 };
+      const mr = r - 1, mc = c + diag;
+      if (inB(mr, mc) && !(mr === r && mc === c)) b[mr][mc] = { color: "black", king: false };
+      if (idx >= 15) {
+        const er = Math.max(0, r - 3), ec = Math.min(7, Math.max(0, c + diag * 3));
+        if (!(er === r && ec === c) && !(er === mr && ec === mc)) b[er][ec] = { color: "black", king: idx >= 35 };
+      }
+      if (idx >= 30) {
+        const dr = (idx % 6) + 1, dc = (idx % 3) * 2 + 1;
+        if (!b[dr][dc]) b[dr][dc] = { color: "black", king: true };
+      }
+      return { id: idx + 1, hard: idx >= 25, board: b };
+    });
+
+    function loadPuzzle(idx) {
+      currentPuzzleIdx = (idx + 50) % 50;
+      const pz = PUZZLES[currentPuzzleIdx];
+      puzzleBoard = cloneB(pz.board); puzzleSel = null; puzzleMoves = []; puzzleChain = null; puzzleHint = null;
+      document.getElementById("puzzleTitle").textContent = `Puzzle #${pz.id}`; document.getElementById("puzzleDiff").textContent = pz.hard ? "Hard" : "Easy";
+      renderPuzzleList(); renderPuzzleBoard();
+    }
+    function renderPuzzleList() {
+      const el = document.getElementById("puzzleList");
+      el.innerHTML = PUZZLES.map((p, i) => `<button class="pz-btn ${solvedPuzzles.has(p.id)?"solved":""} ${i===currentPuzzleIdx?"active":""}" data-pi="${i}">${p.id}</button>`).join("");
+      el.querySelectorAll("[data-pi]").forEach(b => b.addEventListener("click", () => loadPuzzle(Number(b.dataset.pi))));
+    }
+    function commitPuzzleMove(m) {
+      const [r, c] = m.to;
+      const p = puzzleBoard[m.from[0]][m.from[1]]; puzzleBoard[r][c] = p; puzzleBoard[m.from[0]][m.from[1]] = null;
+      if (m.capture) puzzleBoard[m.capture[0]][m.capture[1]] = null;
+      if (r === 0) p.king = true;
+      puzzleSel = null; puzzleMoves = []; puzzleHint = null;
+      const cont = m.capture ? getPieceMoves(puzzleBoard, r, c, true, "russian").filter(x => x.capture) : [];
+      if (cont.length) { puzzleChain = [r,c]; puzzleSel = [r,c]; puzzleMoves = cont; renderPuzzleBoard(); return; }
+      puzzleChain = null;
+      solvedPuzzles.add(PUZZLES[currentPuzzleIdx].id); saveJ(K_PZS, [...solvedPuzzles]);
+      document.getElementById("homePuzzleProgress").textContent = `${solvedPuzzles.size} / 50`;
+      document.getElementById("puzzleDesc").textContent = "Solved!"; renderPuzzleList(); renderPuzzleBoard();
+    }
+    function renderPuzzleBoard() {
+      const all = getAllMoves(puzzleBoard, "white", puzzleChain, "russian");
+      renderGridInto(document.getElementById("puzzleGrid"), puzzleBoard, {
+        selected: puzzleSel, legalMoves: puzzleMoves, hint: puzzleHint, allMoves: all,
+        canPick: (r, c, p) => p.color === "white" && all.some(m => m.from[0]===r && m.from[1]===c),
+        onPick: (r, c) => { puzzleSel = [r,c]; puzzleMoves = all.filter(m => m.from[0]===r && m.from[1]===c); renderPuzzleBoard(); },
+        onTarget: (r, c) => { const m = puzzleMoves.find(x => x.to[0]===r && x.to[1]===c); if (m) commitPuzzleMove(m); },
+        onCommitMove: commitPuzzleMove
+      });
+    }
+
+    function startNewGame(broadcast = true) {
+      clearAi();
+      board = createInitialBoard(); turn = "white"; selected = null; legalMoves = []; chainPiece = null; lastMove = null;
+      gameOver = false; animating = false;
+      whiteTime = blackTime = timeControl.baseSec;
+      snapHistory = [cloneB(board)]; moveList = []; viewIdx = 0; loadAnalysisFromHistory();
+      document.getElementById("liveMoveList").textContent = "No moves yet.";
+      document.getElementById("newGameBtn").classList.add("hidden-btn");
+      if (onlineActive && broadcast && onlineChannel) onlineChannel.postMessage({ type: "reset" });
+      syncAccountUI(); renderClocks(); startClock(); renderBoard();
+    }
+
+    function switchView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+      if (id === "tvView") renderTv();
+      if (id === "analysisView") { loadAnalysisFromHistory(); renderAnalysis(); }
+      if (id === "tutorialView") loadTutorial(tutIdx);
+      if (id === "puzzleView") loadPuzzle(currentPuzzleIdx);
+      if (id === "leaderboardView") renderLeaderboard();
+      if (id === "historyView") renderHistory();
+    }
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+
+    const authModal = document.getElementById("authModal");
+    let authMode = "login";
+    function openAuth(mode) { authMode = mode; loginTab.classList.toggle("active", mode==="login"); registerTab.classList.toggle("active", mode==="register"); authSubmitBtn.textContent = mode==="login"?"Sign In":"Register"; authModal.classList.add("open"); }
+    openAuthBtn.addEventListener("click", () => openAuth("login"));
+    mobileAuthBtn.addEventListener("click", () => openAuth("login"));
+    closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
+    loginTab.addEventListener("click", () => openAuth("login"));
+    registerTab.addEventListener("click", () => openAuth("register"));
+
+    authForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const rawName = authUsername.value.trim(), key = normUser(rawName), p = authPassword.value;
+      if (!key) return;
+      if (authMode === "register") {
+        if (accounts[key]) return alert("Account already exists.");
+        accounts[key] = { name: rawName, password: p, bullet: BASE_ELO.bullet, blitz: BASE_ELO.blitz, rapid: BASE_ELO.rapid, wins: 0, losses: 0 };
+        saveJ(K_ACC, accounts);
+      } else {
+        if (!accounts[key]) return alert("Account not found.");
+        if (accounts[key].password && accounts[key].password !== p) return alert("Wrong password.");
+      }
+      activeKey = key; localStorage.setItem(K_SES, key); syncAccountUI(); authModal.classList.remove("open");
+    });
+
+    homePlayBtn.addEventListener("click", () => { switchView("playView"); startNewGame(false); });
+    homeTvBtn.addEventListener("click", () => switchView("tvView"));
+    homePuzzleBtn.addEventListener("click", () => switchView("puzzleView"));
+    newGameBtn.addEventListener("click", () => startNewGame(true));
+    autoMatchBtn.addEventListener("click", () => {
+      const u = getActiveUser();
+      const myElo = u ? u[timeControl.pool] : BASE_ELO[timeControl.pool];
+      selectedBot = pickFrom100Pool(myElo);
+      onlineActive = false; syncAccountUI(); startNewGame(false);
+    });
+    drawBtn.addEventListener("click", () => finishGame("draw", "Draw agreed"));
+    resignBtn.addEventListener("click", () => finishGame("loss", "Resigned"));
+    goAnalysisBtn.addEventListener("click", () => switchView("analysisView"));
+    prevMoveBtn.addEventListener("click", () => { if (viewIdx > 0) { viewIdx--; loadAnalysisFromHistory(); renderAnalysis(); } });
+    nextMoveBtn.addEventListener("click", () => { if (viewIdx < snapHistory.length - 1) { viewIdx++; loadAnalysisFromHistory(); renderAnalysis(); } });
+    flipBoardBtn.addEventListener("click", () => { flipped = !flipped; renderAnalysis(); });
+    resetAnalysisBtn.addEventListener("click", () => { snapHistory = [createInitialBoard()]; moveList = []; viewIdx = 0; loadAnalysisFromHistory(); renderAnalysis(); });
+
+    tutHintBtn.addEventListener("click", () => { const m = getAllMoves(tutBoard, "white", null, "checkers"); tutHint = m[0] || null; renderTutorialBoard(); });
+    tutNextBtn.addEventListener("click", () => loadTutorial(tutIdx + 1));
+    puzzleHintBtn.addEventListener("click", () => { const m = getAllMoves(puzzleBoard, "white", puzzleChain, "russian"); puzzleHint = m[0] || null; renderPuzzleBoard(); });
+    puzzleResetBtn.addEventListener("click", () => loadPuzzle(currentPuzzleIdx));
+    puzzleNextBtn.addEventListener("click", () => loadPuzzle(currentPuzzleIdx + 1));
+
+    function connectRoom(code, role) {
+      if (onlineChannel) onlineChannel.close();
+      currentRoom = code.trim().toUpperCase(); onlineRole = role; onlineActive = true;
+      onlineChannel = new BroadcastChannel("chk_v8_room_" + currentRoom);
+      onlineChannel.onmessage = ev => {
+        if (ev.data.type === "move" && ev.data.color !== onlineRole) {
+          const m = ev.data.move; const p = { ...board[m.from[0]][m.from[1]] };
+          glideMove(m, p, () => { applyMove(m); turn = turn==="white"?"black":"white"; renderClocks(); renderBoard(); checkGame(); });
+        } else if (ev.data.type === "reset") startNewGame(false);
+      };
+      onlineModeLabel.textContent = currentRoom; onlineColorLabel.textContent = role;
+      switchView("playView"); startNewGame(false);
+    }
+    createRoomBtn.addEventListener("click", () => connectRoom(roomCodeInput.value || "ROOM101", "white"));
+    joinRoomBtn.addEventListener("click", () => connectRoom(roomCodeInput.value || "ROOM101", "black"));
+    leaveRoomBtn.addEventListener("click", () => { if (onlineChannel) onlineChannel.close(); onlineActive = false; onlineModeLabel.textContent = "Offline"; startNewGame(false); });
+
+    board = createInitialBoard(); snapHistory = [cloneB(board)]; loadAnalysisFromHistory();
+    applyGfx(false); syncAccountUI(); renderClocks(); renderBoard();
+  </script>
+</body>
+</html>
