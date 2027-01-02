@@ -461,7 +461,7 @@
       walnut: { light:"#d6b48c", dark:"#4a2c18", frame:"#24140a" }, ivory: { light:"#faf6ec", dark:"#8c7a6b", frame:"#3f352c" }
     };
     const PIECE_SETS = ["wood", "classic", "glass", "obsidian", "marble", "emerald"];
-    const K_HIS = "dr_v13_his", K_GFX = "dr_v13_gfx", K_PZS = "dr_v13_pzs";
+    const K_HIS = "dr_v14_his", K_GFX = "dr_v14_gfx", K_PZS = "dr_v14_pzs";
     const loadJ = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } };
     const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -472,8 +472,8 @@
     if (!PIECE_SETS.includes(gfx.pieceSet)) gfx.pieceSet = "wood";
 
     let authUser = null, myProfile = null, viewedProfileId = null, profileRequestSeq = 0, leaderboardProfiles = [], friendProfiles = [], incomingInvites = [];
-    let onlineUserIds = new Set(), presenceChannel = null, mmChannel = null, inviteSubChannel = null;
-    let mmTimer = null, mmTimeoutTimer = null;
+    let onlineUserIds = new Set(), presenceChannel = null, inviteSubChannel = null;
+    let mmTimer = null, mmTimeoutTimer = null, mmRowId = null, matchWaiting = false;
     let selectedBot = null, botMode = false, lbPool = "all";
     let timeControl = { pool:"blitz", baseSec:180, incSec:0, label:"3 min" }, whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
     let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "", onlineOpponentId = null, activeGameId = null;
@@ -511,6 +511,10 @@
     function setStatusBadge(el, online) { if (!el) return; el.className = `status-dot ${online ? "online" : "offline"}`; el.textContent = online ? "Online" : "Offline"; }
 
     function setMmQueueUI(active) { document.getElementById("mmQueueBar").classList.toggle("hidden-btn", !active); }
+    async function clearMyQueueRow() {
+      if (mmRowId && sb) { try { await sb.from("match_queue").delete().eq("id", mmRowId); } catch {} }
+      mmRowId = null;
+    }
     function stopMatchmakingTimers() {
       if (mmTimer) { clearInterval(mmTimer); mmTimer = null; }
       if (mmTimeoutTimer) { clearTimeout(mmTimeoutTimer); mmTimeoutTimer = null; }
@@ -578,9 +582,9 @@
       mobileAuthBtn.textContent = signedIn ? "Out" : "Sign In";
       document.getElementById("meName").innerHTML = formatNamedTitle(name, curElo);
       document.getElementById("meMeta").textContent = `${timeControl.pool.toUpperCase()} • ${curElo} ELO (${onlineActive ? onlineRole.toUpperCase() : "WHITE"})`;
-      if (onlineActive) { document.getElementById("oppName").innerHTML = onlineOpponentName || `Room ${currentRoom}`; document.getElementById("oppStyle").textContent = `Online • ${onlineRole==="white"?"Black":"White"}`; }
+      if (onlineActive) { document.getElementById("oppName").innerHTML = escapeHtml(onlineOpponentName || `Room ${currentRoom}`); document.getElementById("oppStyle").textContent = `Online • ${onlineRole==="white"?"Black":"White"}`; }
       else if (botMode && selectedBot) { document.getElementById("oppName").innerHTML = formatNamedTitle(selectedBot.name, selectedBot.elo); document.getElementById("oppStyle").textContent = `${selectedBot.elo} ELO • Bot (Black)`; }
-      else { document.getElementById("oppName").textContent = "Opponent"; document.getElementById("oppStyle").textContent = "Google account"; }
+      else { document.getElementById("oppName").textContent = "Opponent"; document.getElementById("oppStyle").textContent = "Waiting..."; }
       document.getElementById("homePuzzleProgress").textContent = `${solvedPuzzles.size} / 50`;
       renderLeaderboard(); renderHistory();
     }
@@ -701,14 +705,14 @@
     document.getElementById("clearHistoryBtn").addEventListener("click", () => { historyGames = []; saveJ(K_HIS, historyGames); renderHistory(); });
 
     const botsGrid = document.getElementById("botsGrid");
-    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(async () => { stopMatchmakingTimers(); await cleanupMatchmakingChannel(); await cleanupOnlineChannel(); onlineActive = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
+    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(async () => { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); matchWaiting = false; onlineActive = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
 
     document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number); timeControl = { pool:btn.dataset.pool, baseSec, incSec, label:btn.textContent.trim() }; whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI(); }));
     const fmtClock = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
-    function renderClocks() { const w = document.getElementById("whiteClock"), b = document.getElementById("blackClock"); w.textContent = fmtClock(whiteTime); b.textContent = fmtClock(blackTime); w.className = `clock-box ${!gameOver && turn==="white"?"active":""} ${whiteTime<=15?"low":""}`; b.className = `clock-box ${!gameOver && turn==="black"?"active":""} ${blackTime<=15?"low":""}`; }
+    function renderClocks() { const w = document.getElementById("whiteClock"), b = document.getElementById("blackClock"); w.textContent = fmtClock(whiteTime); b.textContent = fmtClock(blackTime); w.className = `clock-box ${!gameOver && !matchWaiting && turn==="white"?"active":""} ${whiteTime<=15?"low":""}`; b.className = `clock-box ${!gameOver && !matchWaiting && turn==="black"?"active":""} ${blackTime<=15?"low":""}`; }
     const stopClock = () => { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } };
     const clearAi = () => { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } };
-    function startClock() { stopClock(); clockTimer = setInterval(() => { if (gameOver || animating) return; if (turn==="white") whiteTime = Math.max(0, whiteTime-0.1); else blackTime = Math.max(0, blackTime-0.1); renderClocks(); if (whiteTime<=0) finishGame(onlineActive?(onlineRole==="black"?"win":"loss"):"loss","Time"); else if (blackTime<=0) finishGame(onlineActive?(onlineRole==="white"?"win":"loss"):"win","Time"); }, 100); }
+    function startClock() { stopClock(); clockTimer = setInterval(() => { if (gameOver || animating || matchWaiting) return; if (turn==="white") whiteTime = Math.max(0, whiteTime-0.1); else blackTime = Math.max(0, blackTime-0.1); renderClocks(); if (whiteTime<=0) finishGame(onlineActive?(onlineRole==="black"?"win":"loss"):"loss","Time"); else if (blackTime<=0) finishGame(onlineActive?(onlineRole==="white"?"win":"loss"):"win","Time"); }, 100); }
 
     const applySimMove = (b, m) => { const nb = cloneB(b), p = nb[m.from[0]][m.from[1]]; if (!p) return nb; nb[m.to[0]][m.to[1]] = p; nb[m.from[0]][m.from[1]] = null; if (m.capture) nb[m.capture[0]][m.capture[1]] = null; if (p.color==="white"&&m.to[0]===0) p.king=true; if (p.color==="black"&&m.to[0]===7) p.king=true; return nb; };
     const evalBoard = b => { let s=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p=b[r][c]; if (!p) continue; const v=p.king?4.2:1.0; s+=p.color==="black"?v:-v; } return s; };
@@ -728,7 +732,7 @@
 
     async function persistCloudMatchResult(result) { if (!authUser || !myProfile || !sb || !onlineActive) return; const pool = timeControl.pool, col = pool === "bullet" ? "bullet_elo" : pool === "rapid" ? "rapid_elo" : "blitz_elo"; let newElo = myProfile[col] ?? BASE_ELO[pool], wins = myProfile.wins || 0, losses = myProfile.losses || 0; if (result === "win") { newElo += WIN_ELO; wins += 1; } else if (result === "loss") { newElo = Math.max(100, newElo - LOSS_ELO); losses += 1; } const { data: updated } = await sb.from("profiles").update({ [col]: newElo, wins, losses }).eq("id", authUser.id).select().single(); if (updated) myProfile = updated; loadCloudLeaderboard(); }
 
-    function finishGame(result, reason = "") { if (gameOver) return; gameOver = true; premove = null; updatePremoveUI(); setMmQueueUI(false); document.getElementById("drawBanner").classList.remove("active"); stopClock(); clearAi(); playSfx("gameEnd"); document.getElementById("newGameBtn").classList.remove("hidden-btn"); const delta = onlineActive ? (result === "win" ? `+${WIN_ELO}` : result === "loss" ? `-${LOSS_ELO}` : "0") : "0"; historyGames.unshift({ player:myProfile?.username||"Guest", opponent:onlineActive?(onlineOpponentName||`Room ${currentRoom}`):(selectedBot?selectedBot.name:"Match"), pool:timeControl.pool, result:result==="win"?"Win":result==="draw"?"Draw":"Loss", delta, date:new Date().toLocaleDateString(), snapshots:snapHistory.map(cloneB), moves:[...moveList] }); historyGames = historyGames.slice(0, 80); saveJ(K_HIS, historyGames); document.getElementById("statusBox").innerHTML = `${reason?reason+" — ":""}${result}`; persistCloudMatchResult(result).then(() => { syncAccountUI(); renderClocks(); }); }
+    function finishGame(result, reason = "") { if (gameOver) return; gameOver = true; matchWaiting = false; premove = null; updatePremoveUI(); setMmQueueUI(false); document.getElementById("drawBanner").classList.remove("active"); stopClock(); clearAi(); playSfx("gameEnd"); document.getElementById("newGameBtn").classList.remove("hidden-btn"); const delta = onlineActive ? (result === "win" ? `+${WIN_ELO}` : result === "loss" ? `-${LOSS_ELO}` : "0") : "0"; historyGames.unshift({ player:myProfile?.username||"Guest", opponent:onlineActive?(onlineOpponentName||`Room ${currentRoom}`):(selectedBot?selectedBot.name:"Match"), pool:timeControl.pool, result:result==="win"?"Win":result==="draw"?"Draw":"Loss", delta, date:new Date().toLocaleDateString(), snapshots:snapHistory.map(cloneB), moves:[...moveList] }); historyGames = historyGames.slice(0, 80); saveJ(K_HIS, historyGames); document.getElementById("statusBox").innerHTML = `${reason?reason+" — ":""}${result}`; persistCloudMatchResult(result).then(() => { syncAccountUI(); renderClocks(); }); }
 
     function checkGame() { let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { if (board[r][c]?.color==="white") w++; if (board[r][c]?.color==="black") b++; } if (b===0) { finishGame(onlineActive?(onlineRole==="white"?"win":"loss"):"win"); return true; } if (w===0) { finishGame(onlineActive?(onlineRole==="black"?"win":"loss"):"loss"); return true; } if (getAllMoves(board, turn, null).length===0) { const winner = turn==="black"?"white":"black"; finishGame(onlineActive?(onlineRole===winner?"win":"loss"):(winner==="white"?"win":"loss")); return true; } return false; }
 
@@ -764,7 +768,7 @@
     const sendOnlinePayload = payload => { if (onlineActive && onlineChannel) onlineChannel.send({ type:"broadcast", event:"game_event", payload:{ ...payload, senderId:clientId } }); };
     function commitPlayMove(move) { const [r,c] = move.to, piece = { ...board[move.from[0]][move.from[1]] }; selected = null; legalMoves = []; renderBoard(move.from); glideMove(move, piece, () => { applyMove(move); sendOnlinePayload({ type:"move", color:piece.color, move }); const cont = move.capture ? getPieceMoves(board,r,c,true).filter(m=>m.capture) : []; if (cont.length) { chainPiece=[r,c]; selected=[r,c]; legalMoves=cont; renderBoard(); return; } chainPiece=null; if (turn==="white") whiteTime+=timeControl.incSec; else blackTime+=timeControl.incSec; turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !onlineActive && botMode) scheduleAi(); else if (!gameOver && onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn..."; }); }
 
-    function renderBoard(hideCoord = null) { const myColor = onlineActive ? onlineRole : "white", isMyTurn = !gameOver && !animating && turn===myColor, canQueuePremove = !gameOver && !isMyTurn && !chainPiece; const all = isMyTurn ? getAllMoves(board, myColor, chainPiece) : (canQueuePremove && selected ? getPseudoPremoveMoves(board,selected[0],selected[1],myColor) : []); renderGridInto(document.getElementById("boardGrid"), board, { flipped, lastMove, premove, selected, legalMoves:isMyTurn?legalMoves:all, hideCoord, allMoves:all, canPick:(r,c,p) => !gameOver && p.color===myColor && (isMyTurn ? (getAllMoves(board,myColor,chainPiece).some(m=>m.from[0]===r&&m.from[1]===c) && (!chainPiece||(chainPiece[0]===r&&chainPiece[1]===c))) : !chainPiece), onPick:(r,c) => { selected=[r,c]; legalMoves = isMyTurn ? getAllMoves(board,myColor,chainPiece).filter(m=>m.from[0]===r&&m.from[1]===c) : getPseudoPremoveMoves(board,r,c,myColor); renderBoard(); }, onTarget:(r,c) => { if (isMyTurn) { const m=legalMoves.find(x=>x.to[0]===r&&x.to[1]===c); if (m) commitPlayMove(m); } else if (selected) { premove={from:selected,to:[r,c]}; selected=null; legalMoves=[]; updatePremoveUI(); renderBoard(); } }, onCommitMove:m => { if (isMyTurn) commitPlayMove(m); else { premove={from:m.from,to:m.to}; selected=null; legalMoves=[]; updatePremoveUI(); renderBoard(); } } }); }
+    function renderBoard(hideCoord = null) { const myColor = onlineActive ? onlineRole : "white", isMyTurn = !gameOver && !animating && !matchWaiting && turn===myColor, canQueuePremove = !gameOver && !matchWaiting && !isMyTurn && !chainPiece; const all = isMyTurn ? getAllMoves(board, myColor, chainPiece) : (canQueuePremove && selected ? getPseudoPremoveMoves(board,selected[0],selected[1],myColor) : []); renderGridInto(document.getElementById("boardGrid"), board, { flipped, lastMove, premove, selected, legalMoves:isMyTurn?legalMoves:all, hideCoord, allMoves:all, canPick:(r,c,p) => !gameOver && !matchWaiting && p.color===myColor && (isMyTurn ? (getAllMoves(board,myColor,chainPiece).some(m=>m.from[0]===r&&m.from[1]===c) && (!chainPiece||(chainPiece[0]===r&&chainPiece[1]===c))) : !chainPiece), onPick:(r,c) => { selected=[r,c]; legalMoves = isMyTurn ? getAllMoves(board,myColor,chainPiece).filter(m=>m.from[0]===r&&m.from[1]===c) : getPseudoPremoveMoves(board,r,c,myColor); renderBoard(); }, onTarget:(r,c) => { if (isMyTurn) { const m=legalMoves.find(x=>x.to[0]===r&&x.to[1]===c); if (m) commitPlayMove(m); } else if (selected) { premove={from:selected,to:[r,c]}; selected=null; legalMoves=[]; updatePremoveUI(); renderBoard(); } }, onCommitMove:m => { if (isMyTurn) commitPlayMove(m); else { premove={from:m.from,to:m.to}; selected=null; legalMoves=[]; updatePremoveUI(); renderBoard(); } } }); }
 
     const renderPreview = () => renderGridInto(document.getElementById("previewGrid"), createInitialBoard(), {});
 
@@ -829,11 +833,11 @@
     closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
 
     async function signInWithGoogle() { authMsg.textContent = ""; if (!sb?.auth) { authMsg.textContent = "Supabase Auth is not available."; return; } const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } }); if (error) authMsg.textContent = error.message; }
-    async function signOutAll() { stopMatchmakingTimers(); await cleanupMatchmakingChannel(); await cleanupOnlineChannel(); await stopInviteWatcher(); await stopPresence(); if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; profileRequestSeq++; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
+    async function signOutAll() { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); await stopInviteWatcher(); await stopPresence(); if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; profileRequestSeq++; matchWaiting=false; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
 
     async function applySession(session) {
       const user = session?.user || null;
-      if (!user) { stopMatchmakingTimers(); await cleanupMatchmakingChannel(); await stopInviteWatcher(); await stopPresence(); authUser = null; myProfile = null; viewedProfileId = null; profileRequestSeq++; syncAccountUI(); return; }
+      if (!user) { stopMatchmakingTimers(); await clearMyQueueRow(); await stopInviteWatcher(); await stopPresence(); authUser = null; myProfile = null; viewedProfileId = null; profileRequestSeq++; syncAccountUI(); return; }
       authUser = user; authModal.classList.remove("open");
       startPresence();
       startInviteWatcher();
@@ -862,62 +866,89 @@
     logoutBtn.addEventListener("click", signOutAll);
     if (sb?.auth) { sb.auth.getSession().then(({data})=>applySession(data?.session)); sb.auth.onAuthStateChange((_e,s)=>applySession(s)); }
 
-    async function cleanupMatchmakingChannel() { if (mmChannel && sb) { try { await sb.removeChannel(mmChannel); } catch {} } mmChannel = null; }
     async function startMatchmaking() {
       if (!requireAuth(() => {}) || !sb) return;
       stopMatchmakingTimers();
-      await cleanupMatchmakingChannel();
+      await clearMyQueueRow();
       await cleanupOnlineChannel();
-      botMode = false; selectedBot = null; onlineActive = false;
+      botMode = false; selectedBot = null; onlineActive = false; matchWaiting = true;
       switchView("playView", true); startNewGame(false);
       setMmQueueUI(true);
 
-      const startedAt = Date.now();
       const statusEl = document.getElementById("statusBox");
-      statusEl.textContent = `Searching for ${timeControl.pool} opponent... (0s)`;
-      mmTimer = setInterval(() => {
-        const sec = Math.floor((Date.now() - startedAt) / 1000);
-        statusEl.textContent = `Searching for ${timeControl.pool} opponent... (${sec}s)`;
-      }, 1000);
-      mmTimeoutTimer = setTimeout(() => {
-        statusEl.textContent = "No opponent found yet. Cancel Search or click Play Bot.";
-      }, 20000);
+      const pool = timeControl.pool;
+      statusEl.textContent = `Searching ${pool} queue...`;
 
-      const poolKey = `mm_${timeControl.pool}_${timeControl.baseSec}_${timeControl.incSec}`;
-      mmChannel = sb.channel(poolKey, { config: { presence: { key: authUser.id } } });
-      let matched = false;
-      mmChannel.on("presence", { event: "sync" }, async () => {
-        if (matched) return;
-        const peers = Object.keys(mmChannel.presenceState() || {}).filter(id => id !== authUser.id);
-        if (!peers.length) return;
-        matched = true;
+      await sb.from("match_queue").delete().eq("user_id", authUser.id);
+
+      const { data: waiting } = await sb
+        .from("match_queue")
+        .select("*")
+        .eq("pool", pool)
+        .is("room_name", null)
+        .neq("user_id", authUser.id)
+        .order("created_at", { ascending: true })
+        .limit(1);
+
+      if (waiting && waiting.length) {
+        const opp = waiting[0];
+        const roomName = "q:" + [authUser.id, opp.user_id].sort().join("_") + "_" + Date.now().toString(36);
+        await sb.from("match_queue").update({ room_name: roomName, matched_with: authUser.id }).eq("id", opp.id);
         stopMatchmakingTimers();
-        const oppId = peers[0];
-        const roomName = "mm:" + [authUser.id, oppId].sort().join("_");
-        const role = authUser.id < oppId ? "white" : "black";
-        let oppName = "Opponent";
-        try {
-          const { data: prof } = await sb.from("profiles").select("username").eq("id", oppId).maybeSingle();
-          if (prof?.username) oppName = prof.username;
-        } catch {}
-        await cleanupMatchmakingChannel();
-        await subscribeSupabaseRoom(roomName, role, oppName, "", oppId);
-      });
-      mmChannel.subscribe(async status => {
-        if (status === "SUBSCRIBED") {
-          await mmChannel.track({ user_id: authUser.id, pool: timeControl.pool, at: Date.now() });
+        await subscribeSupabaseRoom(roomName, "black", opp.username || "Opponent", "", opp.user_id);
+        return;
+      }
+
+      const { data: inserted, error } = await sb
+        .from("match_queue")
+        .insert({ user_id: authUser.id, username: myProfile?.username || "Player", pool, room_name: null })
+        .select()
+        .single();
+
+      if (error || !inserted) {
+        stopMatchmakingTimers();
+        statusEl.textContent = error?.message || "Queue error.";
+        return;
+      }
+      mmRowId = inserted.id;
+
+      let sec = 0;
+      mmTimer = setInterval(async () => {
+        sec += 2;
+        statusEl.textContent = `Searching ${pool} queue... (${sec}s)`;
+        const { data: row } = await sb.from("match_queue").select("*").eq("id", inserted.id).maybeSingle();
+        if (row?.room_name) {
+          stopMatchmakingTimers();
+          let oppName = "Opponent";
+          if (row.matched_with) {
+            try {
+              const { data: prof } = await sb.from("profiles").select("username").eq("id", row.matched_with).maybeSingle();
+              if (prof?.username) oppName = prof.username;
+            } catch {}
+          }
+          await clearMyQueueRow();
+          await subscribeSupabaseRoom(row.room_name, "white", oppName, "", row.matched_with || null);
         }
-      });
+      }, 2000);
+
+      mmTimeoutTimer = setTimeout(async () => {
+        stopMatchmakingTimers();
+        await clearMyQueueRow();
+        statusEl.textContent = "No opponent found. Click Play Bot or try again.";
+      }, 25000);
     }
 
     document.getElementById("cancelMmBtn").addEventListener("click", async () => {
       stopMatchmakingTimers();
-      await cleanupMatchmakingChannel();
+      await clearMyQueueRow();
+      matchWaiting = false;
+      renderClocks();
       document.getElementById("statusBox").textContent = "Search cancelled.";
     });
     document.getElementById("mmFallbackBotBtn").addEventListener("click", async () => {
       stopMatchmakingTimers();
-      await cleanupMatchmakingChannel();
+      await clearMyQueueRow();
+      matchWaiting = false;
       botMode = true;
       selectedBot = BOTS[0];
       flipped = false;
@@ -942,28 +973,24 @@
     puzzleNextBtn.addEventListener("click",()=>loadPuzzle(currentPuzzleIdx+1));
 
     async function cleanupOnlineChannel() { if (onlineChannel && sb) { try { await sb.removeChannel(onlineChannel); } catch {} } onlineChannel = null; }
-    async function leaveInviteMatch() {
-      stopMatchmakingTimers();
-      if (onlineActive) sendOnlinePayload({ type:"end", result:"win", reason:"Opponent left the match" });
-      await cleanupOnlineChannel();
-      onlineActive = false; botMode = false; selectedBot = null; flipped = false;
-      activeGameId = ""; currentRoom = ""; onlineOpponentName = ""; onlineOpponentId = null;
-      syncAccountUI();
-    }
     async function subscribeSupabaseRoom(channelName, role, opponentName = "", gameId = "", opponentId = null) {
       if (!requireAuth(() => {})) return;
       stopMatchmakingTimers();
-      await cleanupMatchmakingChannel();
+      await clearMyQueueRow();
       await cleanupOnlineChannel();
-      botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; flipped=role==="black";
+      botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; matchWaiting=true; flipped=role==="black";
       if (sb) {
         onlineChannel = sb.channel(channelName, { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"game_event" }, ({ payload }) => {
           if (!payload || payload.senderId===clientId) return;
           if (payload.type==="ready") {
+            matchWaiting = false;
+            renderClocks();
+            renderBoard();
             document.getElementById("statusBox").textContent = onlineRole==="white" ? "Opponent connected. Your turn!" : "Opponent connected. Waiting for White...";
             return;
           }
           if (payload.type==="move" && payload.color!==onlineRole) {
+            matchWaiting = false;
             const m=payload.move, p=board[m.from[0]]?.[m.from[1]]; if (!p) return;
             glideMove(m, {...p}, () => { applyMove(m); const cont = m.capture ? getPieceMoves(board,m.to[0],m.to[1],true).filter(x=>x.capture) : []; if (cont.length) { renderBoard(); return; } turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !tryExecutePremove()) document.getElementById("statusBox").textContent="Your turn!"; });
           } else if (payload.type==="draw_offer" && payload.from!==onlineRole) { playSfx("notify"); document.getElementById("drawBanner").classList.add("active"); }
@@ -973,7 +1000,7 @@
           else if (payload.type==="end") finishGame(payload.result, payload.reason || "Opponent left");
         }).subscribe(async status => {
           if (status === "SUBSCRIBED") {
-            document.getElementById("statusBox").textContent = role === "white" ? "Matched as White. Your turn!" : "Matched as Black. Waiting for White...";
+            document.getElementById("statusBox").textContent = "Connecting to opponent...";
             await onlineChannel.send({ type:"broadcast", event:"game_event", payload:{ type:"ready", senderId:clientId } });
           }
         });
