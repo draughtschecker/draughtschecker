@@ -78,7 +78,6 @@
     .piece:active { cursor: grabbing; }
     .piece::before { content: ""; width: 78%; height: 78%; border-radius: 50%; pointer-events: none; }
 
-    /* Şəkildəki oymalı konsentrik halqalı taxta daşları */
     body.set-wood .piece.white {
       background:
         repeating-radial-gradient(circle at 50% 50%,
@@ -425,6 +424,7 @@
         <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" maxlength="32" autocomplete="current-password" /></div>
         <div class="auth-msg" id="authMsg"></div>
         <button class="btn" id="authSubmitBtn" type="submit">Sign In</button>
+        <button class="btn secondary" style="margin-top:8px;" id="googleAuthBtn" type="button">Continue with Google</button>
         <button class="btn secondary" style="margin-top:8px;" id="closeAuthBtn" type="button">Cancel</button>
       </form>
     </div>
@@ -528,6 +528,7 @@
 
     let activeKey = normUser(localStorage.getItem(K_SES) || "");
     if (activeKey && !accounts[activeKey]) activeKey = "";
+    let googleUser = null;
 
     let selectedBot = null;
     let botMode = false;
@@ -669,7 +670,7 @@
       document.getElementById("mobileElo").textContent = String(curElo);
       document.getElementById("railAccountName").innerHTML = formatNamedTitle(u.name, u.rapid);
       document.getElementById("railEloSummary").textContent = `Bu:${u.bullet} • Bl:${u.blitz} • Rp:${u.rapid}`;
-      document.getElementById("logoutBtn").classList.toggle("hidden-btn", !getActiveUser());
+      document.getElementById("logoutBtn").classList.toggle("hidden-btn", !(getActiveUser() || googleUser));
       document.getElementById("meName").innerHTML = formatNamedTitle(u.name, curElo);
       document.getElementById("meMeta").textContent = `${timeControl.pool.toUpperCase()} • ${curElo} ELO (${onlineActive ? onlineRole.toUpperCase() : "WHITE"})`;
       if (onlineActive) {
@@ -1251,7 +1252,44 @@
     closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
     loginTab.addEventListener("click", () => openAuth("login"));
     registerTab.addEventListener("click", () => openAuth("register"));
-    logoutBtn.addEventListener("click", () => { activeKey = ""; localStorage.removeItem(K_SES); syncAccountUI(); });
+
+    async function signInWithGoogle() {
+      authMsg.textContent = "";
+      if (!sb || !sb.auth) { authMsg.textContent = "Supabase Auth hazır deyil."; return; }
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+      if (error) authMsg.textContent = error.message;
+    }
+
+    async function signOutAll() {
+      if (sb && sb.auth) { try { await sb.auth.signOut(); } catch {} }
+      googleUser = null; activeKey = ""; localStorage.removeItem(K_SES); syncAccountUI();
+    }
+
+    function applyGoogleSession(session) {
+      const user = session?.user || null;
+      if (!user) { googleUser = null; syncAccountUI(); return; }
+      const displayName = user.user_metadata?.full_name || user.user_metadata?.name || (user.email ? user.email.split("@")[0] : "Google User");
+      const key = normUser("google_" + (user.email || user.id));
+      if (!accounts[key]) {
+        accounts[key] = { name: displayName, password: "", bullet: BASE_ELO.bullet, blitz: BASE_ELO.blitz, rapid: BASE_ELO.rapid, wins: 0, losses: 0 };
+      } else {
+        accounts[key].name = displayName;
+      }
+      saveJ(K_ACC, accounts);
+      googleUser = { id: user.id, email: user.email || "", name: displayName, key };
+      activeKey = key; localStorage.setItem(K_SES, key);
+      authModal.classList.remove("open");
+      syncAccountUI();
+    }
+
+    document.getElementById("googleAuthBtn").addEventListener("click", signInWithGoogle);
+    logoutBtn.addEventListener("click", signOutAll);
+
+    if (sb && sb.auth) {
+      sb.auth.getSession().then(({ data }) => applyGoogleSession(data?.session));
+      sb.auth.onAuthStateChange((_event, session) => applyGoogleSession(session));
+    }
 
     authForm.addEventListener("submit", e => {
       e.preventDefault();
@@ -1274,11 +1312,17 @@
     homePlayBtn.addEventListener("click", () => { botMode = false; selectedBot = null; switchView("playView"); startNewGame(false); });
     homePuzzleBtn.addEventListener("click", () => switchView("puzzleView"));
     newGameBtn.addEventListener("click", () => startNewGame(true));
-    drawBtn.addEventListener("click", () => { sendOnlinePayload({ type: "end", result: "draw", reason: "Draw agreed" }); finishGame("draw", "Draw agreed"); });
+
+    drawBtn.addEventListener("click", () => {
+      if (gameOver) return;
+      if (!onlineActive) { finishGame("draw", "Draw agreed"); return; }
+      sendOnlinePayload({ type: "draw_offer", from: onlineRole });
+      document.getElementById("statusBox").textContent = "Draw offer sent to opponent...";
+    });
+
     resignBtn.addEventListener("click", () => {
       if (onlineActive) {
-        const oppRes = onlineRole === "white" ? "win" : "win";
-        sendOnlinePayload({ type: "end", result: oppRes, reason: "Opponent resigned" });
+        sendOnlinePayload({ type: "end", result: "win", reason: "Opponent resigned" });
         finishGame("loss", "Resigned");
       } else {
         finishGame("loss", "Resigned");
@@ -1297,9 +1341,7 @@
     puzzleNextBtn.addEventListener("click", () => loadPuzzle(currentPuzzleIdx + 1));
 
     async function cleanupOnlineChannel() {
-      if (onlineChannel && sb) {
-        try { await sb.removeChannel(onlineChannel); } catch {}
-      }
+      if (onlineChannel && sb) { try { await sb.removeChannel(onlineChannel); } catch {} }
       onlineChannel = null;
     }
 
@@ -1311,14 +1353,8 @@
 
     async function subscribeSupabaseRoom(channelName, role, opponentName = "", gameId = "") {
       await cleanupOnlineChannel();
-      botMode = false;
-      selectedBot = null;
-      activeGameId = gameId;
-      currentRoom = channelName;
-      onlineRole = role;
-      onlineOpponentName = opponentName;
-      onlineActive = true;
-      flipped = role === "black";
+      botMode = false; selectedBot = null; activeGameId = gameId; currentRoom = channelName;
+      onlineRole = role; onlineOpponentName = opponentName; onlineActive = true; flipped = role === "black";
 
       if (sb) {
         onlineChannel = sb.channel(channelName)
@@ -1336,6 +1372,19 @@
                   if (!tryExecutePremove()) document.getElementById("statusBox").textContent = "Your turn!";
                 }
               });
+            } else if (payload.type === "draw_offer" && payload.from !== onlineRole) {
+              const accepted = confirm("Opponent offers a draw. Accept?");
+              if (accepted) {
+                sendOnlinePayload({ type: "draw_accept" });
+                finishGame("draw", "Draw agreed");
+              } else {
+                sendOnlinePayload({ type: "draw_decline" });
+                document.getElementById("statusBox").textContent = "Draw declined.";
+              }
+            } else if (payload.type === "draw_accept") {
+              finishGame("draw", "Draw agreed");
+            } else if (payload.type === "draw_decline") {
+              document.getElementById("statusBox").textContent = "Opponent declined draw.";
             } else if (payload.type === "reset") {
               startNewGame(false);
             } else if (payload.type === "end") {
@@ -1354,9 +1403,7 @@
     }
 
     async function startMatchmaking() {
-      stopMatchmaking();
-      botMode = false;
-      selectedBot = null;
+      stopMatchmaking(); botMode = false; selectedBot = null;
       const u = getActiveUser();
       const userId = activeKey || ("guest_" + Math.random().toString(36).slice(2, 8));
       const username = u ? u.name : "Guest";
@@ -1431,8 +1478,7 @@
     document.getElementById("findMatchBtn").addEventListener("click", startMatchmaking);
     document.getElementById("cancelMatchBtn").addEventListener("click", async () => {
       if (mmQueueId && sb) await sb.from("match_queue").delete().eq("id", mmQueueId);
-      mmQueueId = null;
-      stopMatchmaking();
+      mmQueueId = null; stopMatchmaking();
       document.getElementById("mmTitle").textContent = "Multiplayer Matchmaking";
       document.getElementById("statusBox").textContent = "Search cancelled.";
     });
@@ -1448,13 +1494,11 @@
       await subscribeSupabaseRoom(code, "black", "Host");
     });
     leaveRoomBtn.addEventListener("click", async () => {
-      stopMatchmaking();
-      await cleanupOnlineChannel();
+      stopMatchmaking(); await cleanupOnlineChannel();
       onlineActive = false; botMode = false; selectedBot = null; flipped = false; activeGameId = ""; currentRoom = ""; onlineOpponentName = "";
       document.getElementById("onlineModeLabel").textContent = "Offline";
       document.getElementById("mmTitle").textContent = "Multiplayer Matchmaking";
-      syncAccountUI();
-      startNewGame(false);
+      syncAccountUI(); startNewGame(false);
     });
 
     board = createInitialBoard(); snapHistory = [cloneB(board)]; loadAnalysisFromHistory();
