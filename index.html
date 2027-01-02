@@ -76,36 +76,21 @@
     .cell.hint-cell { box-shadow: inset 0 0 0 4px #38bdf8; }
     .cell.premove-cell { box-shadow: inset 0 0 0 999px rgba(56, 189, 248, 0.34), inset 0 0 0 3px var(--premove); }
     .cell.valid-move::after { content: ""; width: 30%; height: 30%; border-radius: 50%; background: rgba(255, 255, 255, 0.78); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); }
-
     .piece { width: 84%; height: 84%; border-radius: 50%; cursor: grab; position: relative; display: grid; place-items: center; touch-action: none; }
     .piece:active { cursor: grabbing; }
     .piece::before { content: ""; width: 78%; height: 78%; border-radius: 50%; pointer-events: none; }
-
-    body.set-wood .piece.white {
-      background:
-        repeating-radial-gradient(circle at 50% 50%, rgba(165, 134, 92, 0.38) 0px, rgba(165, 134, 92, 0.38) 2px, rgba(246, 232, 204, 0.92) 3px, rgba(225, 198, 156, 0.92) 8px),
-        radial-gradient(circle at 35% 30%, #faf0da, #d4b483 78%);
-      border: 3px solid #9d7b4c; box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 1px 2px rgba(255,255,255,0.65);
-    }
-    body.set-wood .piece.white::before { border: 2px solid rgba(130, 99, 60, 0.48); box-shadow: inset 0 0 0 4px rgba(250, 240, 218, 0.35), inset 0 0 0 6px rgba(130, 99, 60, 0.38); }
-    body.set-wood .piece.black {
-      background:
-        repeating-radial-gradient(circle at 50% 50%, rgba(22, 14, 10, 0.55) 0px, rgba(22, 14, 10, 0.55) 2px, rgba(92, 66, 50, 0.92) 3px, rgba(56, 38, 28, 0.95) 8px),
-        radial-gradient(circle at 35% 30%, #6d503e, #251711 78%);
-      border: 3px solid #1b110c; box-shadow: 0 4px 8px rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.16);
-    }
-    body.set-wood .piece.black::before { border: 2px solid rgba(18, 11, 8, 0.65); box-shadow: inset 0 0 0 4px rgba(110, 82, 64, 0.25), inset 0 0 0 6px rgba(18, 11, 8, 0.55); }
-    body.set-classic .piece.white { background: radial-gradient(circle at 35% 30%, #fffef9, #d9ccb2 70%); border: 3px solid #9d8d6c; box-shadow: 0 3px 6px rgba(0,0,0,0.35); }
-    body.set-classic .piece.black { background: radial-gradient(circle at 35% 30%, #e44b4b, #8b1616 70%); border: 3px solid #4c0909; box-shadow: 0 3px 6px rgba(0,0,0,0.35); }
-    body.set-glass .piece.white { background: radial-gradient(circle at 35% 30%, #b8f7ff, #0284c7 70%); border: 3px solid #7dd3fc; box-shadow: 0 3px 8px rgba(2,132,199,0.45); }
-    body.set-glass .piece.black { background: radial-gradient(circle at 35% 30%, #ffd09b, #c2410c 70%); border: 3px solid #fdba74; box-shadow: 0 3px 8px rgba(194,65,12,0.45); }
-    body.set-obsidian .piece.white { background: radial-gradient(circle at 35% 30%, #ffffff, #9ca3af 70%); border: 3px solid #6b7280; box-shadow: 0 3px 7px rgba(0,0,0,0.45); }
-    body.set-obsidian .piece.black { background: radial-gradient(circle at 35% 30%, #4b5563, #030712 70%); border: 3px solid #1f2937; box-shadow: 0 3px 7px rgba(0,0,0,0.65); }
-    body.set-marble .piece.white { background: radial-gradient(circle at 30% 25%, #ffffff, #e5e7eb 55%, #cbd5e1 100%); border: 3px solid #94a3b8; box-shadow: 0 3px 7px rgba(0,0,0,0.35); }
-    body.set-marble .piece.black { background: radial-gradient(circle at 30% 25%, #334155, #0f172a 65%, #020617 100%); border: 3px solid #475569; box-shadow: 0 3px 7px rgba(0,0,0,0.55); }
-    body.set-emerald .piece.white { background: radial-gradient(circle at 35% 30%, #ecfdf5, #6ee7b7 72%); border: 3px solid #059669; box-shadow: 0 3px 7px rgba(5,150,105,0.4); }
-    body.set-emerald .piece.black { background: radial-gradient(circle at 35% 30%, #065f46, #022c22 75%); border: 3px solid #064e3b; box-shadow: 0 3px 7px rgba(0,0,0,0.55); }
-
+    body.set-wood .piece.white { background: repeating-radial-gradient(circle at 50% 50%, rgba(165, 134, 92, 0.38) 0px, rgba(165, 134, 92, 0.38) 2px, rgba(246, 232, 204, 0.92) 3px, rgba(225, 198, 156, 0.92) 8px), radial-gradient(circle at 35% 30%, #faf0da, #d4b483 78%); border: 3px solid #9d7b4c; box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 1px 2px rgba(255,255,255,0.65); }
+    body.set-wood .piece.black { background: repeating-radial-gradient(circle at 50% 50%, rgba(22, 14, 10, 0.55) 0px, rgba(22, 14, 10, 0.55) 2px, rgba(92, 66, 50, 0.92) 3px, rgba(56, 38, 28, 0.95) 8px), radial-gradient(circle at 35% 30%, #6d503e, #251711 78%); border: 3px solid #1b110c; box-shadow: 0 4px 8px rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.16); }
+    body.set-classic .piece.white { background: radial-gradient(circle at 35% 30%, #fffef9, #d9ccb2 70%); border: 3px solid #9d8d6c; }
+    body.set-classic .piece.black { background: radial-gradient(circle at 35% 30%, #e44b4b, #8b1616 70%); border: 3px solid #4c0909; }
+    body.set-glass .piece.white { background: radial-gradient(circle at 35% 30%, #b8f7ff, #0284c7 70%); border: 3px solid #7dd3fc; }
+    body.set-glass .piece.black { background: radial-gradient(circle at 35% 30%, #ffd09b, #c2410c 70%); border: 3px solid #fdba74; }
+    body.set-obsidian .piece.white { background: radial-gradient(circle at 35% 30%, #ffffff, #9ca3af 70%); border: 3px solid #6b7280; }
+    body.set-obsidian .piece.black { background: radial-gradient(circle at 35% 30%, #4b5563, #030712 70%); border: 3px solid #1f2937; }
+    body.set-marble .piece.white { background: radial-gradient(circle at 30% 25%, #ffffff, #e5e7eb 55%, #cbd5e1 100%); border: 3px solid #94a3b8; }
+    body.set-marble .piece.black { background: radial-gradient(circle at 30% 25%, #334155, #0f172a 65%, #020617 100%); border: 3px solid #475569; }
+    body.set-emerald .piece.white { background: radial-gradient(circle at 35% 30%, #ecfdf5, #6ee7b7 72%); border: 3px solid #059669; }
+    body.set-emerald .piece.black { background: radial-gradient(circle at 35% 30%, #065f46, #022c22 75%); border: 3px solid #064e3b; }
     .piece.king::after { content: "♔"; position: absolute; font-size: clamp(16px, 4vw, 26px); color: var(--gold); text-shadow: 0 2px 4px rgba(0,0,0,0.85); }
     .glide-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
     .glide-piece { position: absolute; border-radius: 50%; transition: left var(--glide-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1), top var(--glide-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1); z-index: 26; }
@@ -201,17 +186,7 @@
         <div class="card">
           <h2 style="font-size:20px;margin-bottom:8px;" data-i18n="about_title">About draughtschecker.com</h2>
           <p class="muted">Titles: <strong>GM</strong> (1000+ ELO), <strong>FM</strong> (600+ ELO), <strong>IM</strong> (350+ ELO), <strong>IFM</strong> (200+ ELO). Sign in with Google to play matches, keep your ELO, add friends, and send challenges.</p>
-          <div class="tc-group-title">Legendary Players</div>
-          <div class="tags">
-            <span class="tag">GM Anatoly Gantvarg</span><span class="tag">GM Nikolay Mishuchkov</span><span class="tag">GM Ton Sijbrands</span>
-            <span class="tag">GM Marion Tinsley</span><span class="tag">GM Alex Moiseyev</span>
-          </div>
-          <div class="tc-group-title">Most Active Countries</div>
-          <div class="tags">
-            <span class="tag">🇦🇿 Azerbaijan</span><span class="tag">🇷🇺 Russia</span><span class="tag">🇺🇦 Ukraine</span>
-            <span class="tag">🇧🇾 Belarus</span><span class="tag">🇳🇱 Netherlands</span><span class="tag">🇺🇸 USA</span>
-          </div>
-          <div class="clock-row"><span data-i18n="solved_label">Solved</span><strong id="homePuzzleProgress">0 / 50</strong></div>
+          <div class="clock-row" style="margin-top:12px;"><span data-i18n="solved_label">Solved</span><strong id="homePuzzleProgress">0 / 50</strong></div>
         </div>
       </div>
     </section>
@@ -280,19 +255,13 @@
             <div class="stat-box"><div class="muted">Blitz</div><strong id="profBlitz">150</strong></div>
             <div class="stat-box"><div class="muted">Rapid</div><strong id="profRapid">200</strong></div>
           </div>
-          <div class="clock-row" style="margin-bottom:10px;">
-            <span>Record (W / L)</span>
-            <strong id="profRecord">0 / 0</strong>
-          </div>
+          <div class="clock-row" style="margin-bottom:10px;"><span>Record (W / L)</span><strong id="profRecord">0 / 0</strong></div>
           <div id="profActions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
         </div>
         <div class="card">
           <h3 style="margin-bottom:10px;">Match History</h3>
           <div style="overflow-x:auto;">
-            <table class="lb-table">
-              <thead><tr><th>Date</th><th>Match</th><th>Pool</th><th>Result</th></tr></thead>
-              <tbody id="profileGamesBody"></tbody>
-            </table>
+            <table class="lb-table"><thead><tr><th>Date</th><th>Match</th><th>Pool</th><th>Result</th></tr></thead><tbody id="profileGamesBody"></tbody></table>
           </div>
         </div>
       </div>
@@ -319,16 +288,8 @@
 
     <section class="view" id="historyView">
       <div class="card">
-        <div class="lb-header">
-          <h2 style="font-size:21px;" data-i18n="nav_history">History</h2>
-          <button class="small-btn" id="clearHistoryBtn" type="button">Clear</button>
-        </div>
-        <div style="overflow-x:auto;">
-          <table class="lb-table">
-            <thead><tr><th>Date</th><th>Opponent</th><th>Pool</th><th>Result</th><th>ELO</th><th>Review</th></tr></thead>
-            <tbody id="historyBody"></tbody>
-          </table>
-        </div>
+        <div class="lb-header"><h2 style="font-size:21px;" data-i18n="nav_history">History</h2><button class="small-btn" id="clearHistoryBtn" type="button">Clear</button></div>
+        <div style="overflow-x:auto;"><table class="lb-table"><thead><tr><th>Date</th><th>Opponent</th><th>Pool</th><th>Result</th><th>ELO</th><th>Review</th></tr></thead><tbody id="historyBody"></tbody></table></div>
       </div>
     </section>
 
@@ -351,11 +312,7 @@
         <div class="card side-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="font-size:19px;" id="puzzleTitle">Puzzle #1</h2><span class="pill" id="puzzleDiff">Easy</span></div>
           <p class="muted" id="puzzleDesc">Unique puzzle position.</p>
-          <div style="display:flex;gap:7px;">
-            <button class="btn secondary" id="puzzleHintBtn" type="button">Hint</button>
-            <button class="btn secondary" id="puzzleResetBtn" type="button" data-i18n="reset">Reset</button>
-            <button class="btn" id="puzzleNextBtn" type="button" data-i18n="next">Next</button>
-          </div>
+          <div style="display:flex;gap:7px;"><button class="btn secondary" id="puzzleHintBtn" type="button">Hint</button><button class="btn secondary" id="puzzleResetBtn" type="button" data-i18n="reset">Reset</button><button class="btn" id="puzzleNextBtn" type="button" data-i18n="next">Next</button></div>
           <div class="puzzle-grid" id="puzzleList"></div>
         </div>
       </div>
@@ -372,12 +329,7 @@
             <button class="opt-btn" data-lbpool="rapid">Rapid</button>
           </div>
         </div>
-        <div style="overflow-x:auto;">
-          <table class="lb-table">
-            <thead><tr><th>#</th><th>Player</th><th>Bullet</th><th>Blitz</th><th>Rapid</th></tr></thead>
-            <tbody id="leaderboardBody"></tbody>
-          </table>
-        </div>
+        <div style="overflow-x:auto;"><table class="lb-table"><thead><tr><th>#</th><th>Player</th><th>Bullet</th><th>Blitz</th><th>Rapid</th></tr></thead><tbody id="leaderboardBody"></tbody></table></div>
       </div>
     </section>
 
@@ -409,7 +361,6 @@
         <div class="board-stage"><div class="board-grid" id="analysisGrid"></div></div>
         <div class="card side-panel">
           <h2 style="font-size:19px;" data-i18n="nav_analysis">Analysis</h2>
-          <p class="muted" style="font-size:12px;">Drag or click any piece (White or Black) to test moves.</p>
           <div class="clock-row"><span>Eval</span><span class="pill" id="evalPill">0.0</span></div>
           <div class="move-log" id="analysisLog"></div>
           <div style="display:flex;gap:8px;"><button class="btn secondary" id="prevMoveBtn" type="button">Prev</button><button class="btn secondary" id="nextMoveBtn" type="button">Next</button></div>
@@ -424,31 +375,17 @@
           <h2 style="font-size:21px;margin-bottom:10px;" data-i18n="nav_settings">Settings</h2>
           <div class="tc-group-title" data-i18n="lang_label">Language</div>
           <select id="langSelect" style="margin-bottom:12px;">
-            <option value="en">English</option>
-            <option value="az">Azərbaycan</option>
-            <option value="tr">Türkçe</option>
-            <option value="ru">Русский</option>
-            <option value="es">Español</option>
+            <option value="en">English</option><option value="az">Azərbaycan</option><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="es">Español</option>
           </select>
           <div class="tc-group-title" data-i18n="theme_label">Theme</div>
           <div class="tc-grid" style="margin-bottom:12px;"><button class="opt-btn active" type="button" data-theme="dark">Dark</button><button class="opt-btn" type="button" data-theme="light">Light</button></div>
           <div class="tc-group-title">Board</div>
           <div class="tc-grid" style="margin-bottom:12px;">
-            <button class="opt-btn active" type="button" data-board="green">Green</button>
-            <button class="opt-btn" type="button" data-board="wood">Wood</button>
-            <button class="opt-btn" type="button" data-board="tournament">Blue</button>
-            <button class="opt-btn" type="button" data-board="dark">Slate</button>
-            <button class="opt-btn" type="button" data-board="walnut">Walnut</button>
-            <button class="opt-btn" type="button" data-board="ivory">Ivory</button>
+            <button class="opt-btn active" type="button" data-board="green">Green</button><button class="opt-btn" type="button" data-board="wood">Wood</button><button class="opt-btn" type="button" data-board="tournament">Blue</button><button class="opt-btn" type="button" data-board="dark">Slate</button><button class="opt-btn" type="button" data-board="walnut">Walnut</button><button class="opt-btn" type="button" data-board="ivory">Ivory</button>
           </div>
           <div class="tc-group-title">Pieces</div>
           <div class="tc-grid" style="margin-bottom:12px;">
-            <button class="opt-btn active" type="button" data-pieceset="wood">Wood</button>
-            <button class="opt-btn" type="button" data-pieceset="classic">Classic</button>
-            <button class="opt-btn" type="button" data-pieceset="glass">Glass</button>
-            <button class="opt-btn" type="button" data-pieceset="obsidian">Obsidian</button>
-            <button class="opt-btn" type="button" data-pieceset="marble">Marble</button>
-            <button class="opt-btn" type="button" data-pieceset="emerald">Emerald</button>
+            <button class="opt-btn active" type="button" data-pieceset="wood">Wood</button><button class="opt-btn" type="button" data-pieceset="classic">Classic</button><button class="opt-btn" type="button" data-pieceset="glass">Glass</button><button class="opt-btn" type="button" data-pieceset="obsidian">Obsidian</button><button class="opt-btn" type="button" data-pieceset="marble">Marble</button><button class="opt-btn" type="button" data-pieceset="emerald">Emerald</button>
           </div>
           <div class="tc-group-title">Graphics &amp; Audio</div>
           <div class="tc-grid"><button class="opt-btn active" type="button" id="toggleCoordsBtn">Coords: ON</button><button class="opt-btn active" type="button" id="toggleSpeedBtn">Glide: Normal</button><button class="opt-btn active" type="button" id="toggleSoundBtn">Sound: ON</button></div>
@@ -469,7 +406,6 @@
     <button class="nav-btn" data-view="settingsView">Set</button>
   </nav>
 
-  <!-- Only Google Sign In -->
   <div class="modal-backdrop" id="authModal">
     <div class="card modal">
       <h3 style="margin-bottom:6px;">Sign In with Google</h3>
@@ -480,11 +416,10 @@
     </div>
   </div>
 
-  <!-- Custom Display Name Modal after Google Sign In -->
   <div class="modal-backdrop" id="nameModal">
     <div class="card modal">
       <h3 style="margin-bottom:6px;">Write your name</h3>
-      <p class="muted" style="margin-bottom:12px;">Choose your display name for your profile and leaderboard.</p>
+      <p class="muted" style="margin-bottom:12px;">Shown only once for your new account.</p>
       <form id="nameForm">
         <div class="field"><label for="customNameInput">Display Name</label><input id="customNameInput" required maxlength="24" placeholder="e.g. Murad" /></div>
         <div class="auth-msg" id="nameMsg"></div>
@@ -519,7 +454,7 @@
       walnut: { light:"#d6b48c", dark:"#4a2c18", frame:"#24140a" }, ivory: { light:"#faf6ec", dark:"#8c7a6b", frame:"#3f352c" }
     };
     const PIECE_SETS = ["wood", "classic", "glass", "obsidian", "marble", "emerald"];
-    const K_HIS = "dr_v5_his", K_GFX = "dr_v5_gfx", K_PZS = "dr_v5_pzs";
+    const K_HIS = "dr_v6_his", K_GFX = "dr_v6_gfx", K_PZS = "dr_v6_pzs";
     const loadJ = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } };
     const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -538,7 +473,7 @@
     let snapHistory = [], moveList = [], viewIdx = 0, flipped = false, anBoard = [], anSel = null, anMoves = [], anTurn = "white";
     let tutIdx = 0, tutBoard = [], tutSel = null, tutMoves = [], tutHint = null, currentPuzzleIdx = 0, puzzleBoard = [], puzzleSel = null, puzzleMoves = [], puzzleChain = null, puzzleHint = null, dragState = null;
 
-    // Chess.com-like crisp Web Audio SFX
+    // Chess.com-style tactile Web Audio SFX
     let audioCtx = null;
     function ensureAudio() {
       if (!gfx.sound) return null;
@@ -546,57 +481,40 @@
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
-    function playNoiseBurst(dur, filterFreq, gainVal, delay = 0) {
+    function playWoodKnock(freq, dur, gainVal, delay = 0) {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const start = ctx.currentTime + delay;
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(freq, start); o.frequency.exponentialRampToValueAtTime(freq * 0.48, start + dur);
+      f.type = "bandpass"; f.frequency.setValueAtTime(freq * 2.2, start); f.Q.setValueAtTime(2.4, start);
+      g.gain.setValueAtTime(0.0008, start); g.gain.linearRampToValueAtTime(gainVal, start + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+      o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + dur + 0.01);
+    }
+    function playSnapNoise(dur, freq, gainVal, delay = 0) {
       const ctx = ensureAudio(); if (!ctx) return;
       const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
       const src = ctx.createBufferSource(); src.buffer = buf;
-      const flt = ctx.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = filterFreq; flt.Q.value = 1.6;
-      const g = ctx.createGain();
-      const start = ctx.currentTime + delay;
-      g.gain.setValueAtTime(gainVal, start);
-      g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
-      src.connect(flt); flt.connect(g); g.connect(ctx.destination);
-      src.start(start); src.stop(start + dur + 0.01);
+      const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      const g = ctx.createGain(); const start = ctx.currentTime + delay;
+      g.gain.setValueAtTime(gainVal, start); g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(start); src.stop(start + dur + 0.01);
     }
-    function playTone(freq, dur, type = "sine", gainVal = 0.14, delay = 0, endMul = 0.72) {
+    function playChime(freq, dur, gainVal, delay = 0) {
       const ctx = ensureAudio(); if (!ctx) return;
       const start = ctx.currentTime + delay;
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, start);
-      o.frequency.exponentialRampToValueAtTime(Math.max(50, freq * endMul), start + dur);
-      g.gain.setValueAtTime(0.0008, start);
-      g.gain.linearRampToValueAtTime(gainVal, start + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(start); o.stop(start + dur + 0.01);
+      o.type = "sine"; o.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.0008, start); g.gain.linearRampToValueAtTime(gainVal, start + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + dur + 0.01);
     }
     function playSfx(kind) {
-      if (kind === "move") {
-        // Crisp Chess.com-style wooden piece tap
-        playTone(235, 0.055, "triangle", 0.24, 0, 0.58);
-        playNoiseBurst(0.035, 1650, 0.12, 0);
-      } else if (kind === "capture") {
-        // Punchy capture thud + snap
-        playTone(150, 0.08, "triangle", 0.28, 0, 0.45);
-        playNoiseBurst(0.06, 2200, 0.22, 0.005);
-        playTone(520, 0.05, "sine", 0.11, 0.025, 0.85);
-      } else if (kind === "king") {
-        // Promotion chime
-        playTone(587.33, 0.08, "sine", 0.15, 0, 1.0);
-        playTone(783.99, 0.1, "sine", 0.15, 0.065, 1.0);
-        playTone(1046.5, 0.16, "sine", 0.16, 0.13, 1.0);
-      } else if (kind === "notify") {
-        playTone(659.25, 0.07, "sine", 0.13, 0, 1.0);
-        playTone(880, 0.11, "sine", 0.13, 0.075, 1.0);
-      } else if (kind === "gameEnd") {
-        playTone(523.25, 0.11, "triangle", 0.15, 0, 0.96);
-        playTone(392.0, 0.14, "triangle", 0.14, 0.1, 0.92);
-        playTone(329.63, 0.22, "triangle", 0.14, 0.21, 0.88);
-      }
+      if (kind === "move") { playWoodKnock(210, 0.055, 0.34, 0); playSnapNoise(0.025, 1900, 0.14, 0); }
+      else if (kind === "capture") { playWoodKnock(145, 0.085, 0.42, 0); playSnapNoise(0.055, 2400, 0.28, 0.004); playWoodKnock(280, 0.04, 0.16, 0.03); }
+      else if (kind === "king") { playChime(587.33, 0.12, 0.16, 0); playChime(783.99, 0.14, 0.16, 0.07); playChime(1046.5, 0.22, 0.18, 0.14); }
+      else if (kind === "notify") { playChime(659.25, 0.09, 0.13, 0); playChime(880, 0.14, 0.13, 0.08); }
+      else if (kind === "gameEnd") { playChime(523.25, 0.14, 0.15, 0); playChime(392, 0.18, 0.14, 0.11); playChime(329.63, 0.26, 0.14, 0.23); }
     }
 
     const DIRS = [[-1,-1],[-1,1],[1,-1],[1,1]], cloneB = b => b.map(r => r.map(c => c ? { ...c } : null)), inB = (r, c) => r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
@@ -655,35 +573,17 @@
     document.getElementById("toggleSpeedBtn").addEventListener("click", () => { gfx.fastGlide = !gfx.fastGlide; applyGfx(false); });
     document.getElementById("toggleSoundBtn").addEventListener("click", () => { gfx.sound = !gfx.sound; applyGfx(false); });
 
-    function requireAuth(actionFn) {
-      if (authUser) { actionFn(); return true; }
-      authMsg.textContent = "Sign in with Google to play matches.";
-      authModal.classList.add("open");
-      return false;
-    }
-
-    function getMyElo(pool = timeControl.pool) {
-      if (!myProfile) return BASE_ELO[pool];
-      if (pool === "bullet") return myProfile.bullet_elo ?? BASE_ELO.bullet;
-      if (pool === "rapid") return myProfile.rapid_elo ?? BASE_ELO.rapid;
-      return myProfile.blitz_elo ?? BASE_ELO.blitz;
-    }
+    function requireAuth(actionFn) { if (authUser) { actionFn(); return true; } authMsg.textContent = "Sign in with Google to play matches."; authModal.classList.add("open"); return false; }
+    function getMyElo(pool = timeControl.pool) { if (!myProfile) return BASE_ELO[pool]; return pool === "bullet" ? myProfile.bullet_elo : pool === "rapid" ? myProfile.rapid_elo : myProfile.blitz_elo; }
 
     function syncAccountUI() {
-      const signedIn = Boolean(authUser);
-      const name = myProfile?.username || "Guest";
-      const bu = myProfile?.bullet_elo ?? BASE_ELO.bullet;
-      const bl = myProfile?.blitz_elo ?? BASE_ELO.blitz;
-      const rp = myProfile?.rapid_elo ?? BASE_ELO.rapid;
-      const curElo = getMyElo(timeControl.pool);
-
+      const signedIn = Boolean(authUser), name = myProfile?.username || "Guest";
+      const bu = myProfile?.bullet_elo ?? BASE_ELO.bullet, bl = myProfile?.blitz_elo ?? BASE_ELO.blitz, rp = myProfile?.rapid_elo ?? BASE_ELO.rapid, curElo = getMyElo(timeControl.pool);
       document.getElementById("mobileElo").textContent = String(curElo);
       document.getElementById("railAccountName").innerHTML = formatNamedTitle(name, rp);
       document.getElementById("railEloSummary").textContent = `Bu:${bu} • Bl:${bl} • Rp:${rp}`;
-      openAuthBtn.classList.toggle("hidden-btn", signedIn);
-      logoutBtn.classList.toggle("hidden-btn", !signedIn);
+      openAuthBtn.classList.toggle("hidden-btn", signedIn); logoutBtn.classList.toggle("hidden-btn", !signedIn);
       mobileAuthBtn.textContent = signedIn ? "Out" : "Sign In";
-
       document.getElementById("meName").innerHTML = formatNamedTitle(name, curElo);
       document.getElementById("meMeta").textContent = `${timeControl.pool.toUpperCase()} • ${curElo} ELO (${onlineActive ? onlineRole.toUpperCase() : "WHITE"})`;
       if (onlineActive) { document.getElementById("oppName").innerHTML = onlineOpponentName || `Room ${currentRoom}`; document.getElementById("oppStyle").textContent = `Online • ${onlineRole==="white"?"Black":"White"}`; }
@@ -694,13 +594,7 @@
       renderLeaderboard(); renderHistory();
     }
 
-    async function loadCloudLeaderboard() {
-      if (!sb) return;
-      const { data } = await sb.from("profiles").select("id,username,bullet_elo,blitz_elo,rapid_elo,wins,losses,created_at").order("blitz_elo", { ascending: false }).limit(50);
-      leaderboardProfiles = Array.isArray(data) ? data : [];
-      renderLeaderboard();
-    }
-
+    async function loadCloudLeaderboard() { if (!sb) return; const { data } = await sb.from("profiles").select("id,username,bullet_elo,blitz_elo,rapid_elo,wins,losses,created_at").order("blitz_elo", { ascending: false }).limit(50); leaderboardProfiles = Array.isArray(data) ? data : []; renderLeaderboard(); }
     function renderLeaderboard() {
       const tb = document.getElementById("leaderboardBody");
       const list = leaderboardProfiles.slice().sort((a, b) => lbPool==="all" ? (b.bullet_elo+b.blitz_elo+b.rapid_elo)-(a.bullet_elo+a.blitz_elo+a.rapid_elo) : b[`${lbPool}_elo`]-a[`${lbPool}_elo`]);
@@ -709,105 +603,46 @@
     document.querySelectorAll("[data-lbpool]").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("[data-lbpool]").forEach(x => x.classList.remove("active")); b.classList.add("active"); lbPool = b.dataset.lbpool; renderLeaderboard(); }));
 
     async function openProfile(profileId) {
-      const targetId = profileId || myProfile?.id;
-      if (!targetId || !sb) { switchView("profileView"); return; }
-      viewedProfileId = targetId;
-      switchView("profileView", true);
-
-      const { data: prof } = await sb.from("profiles").select("*").eq("id", targetId).single();
-      if (!prof) return;
+      const targetId = profileId || myProfile?.id; if (!targetId || !sb) { switchView("profileView"); return; }
+      viewedProfileId = targetId; switchView("profileView", true);
+      const { data: prof } = await sb.from("profiles").select("*").eq("id", targetId).single(); if (!prof) return;
       const { count: likesCount } = await sb.from("profile_likes").select("*", { count: "exact", head: true }).eq("profile_id", targetId);
       let likedByMe = false;
-      if (authUser) {
-        const { data: myLike } = await sb.from("profile_likes").select("profile_id").eq("profile_id", targetId).eq("liker_id", authUser.id).maybeSingle();
-        likedByMe = Boolean(myLike);
-      }
-
+      if (authUser) { const { data: myLike } = await sb.from("profile_likes").select("profile_id").eq("profile_id", targetId).eq("liker_id", authUser.id).maybeSingle(); likedByMe = Boolean(myLike); }
       document.getElementById("profName").innerHTML = formatNamedTitle(prof.username, prof.rapid_elo);
       document.getElementById("profJoined").textContent = `Joined: ${new Date(prof.created_at).toLocaleDateString()}`;
-      document.getElementById("profBullet").textContent = prof.bullet_elo;
-      document.getElementById("profBlitz").textContent = prof.blitz_elo;
-      document.getElementById("profRapid").textContent = prof.rapid_elo;
+      document.getElementById("profBullet").textContent = prof.bullet_elo; document.getElementById("profBlitz").textContent = prof.blitz_elo; document.getElementById("profRapid").textContent = prof.rapid_elo;
       document.getElementById("profRecord").textContent = `${prof.wins} / ${prof.losses}`;
       document.getElementById("likeProfileBtn").textContent = `${likedByMe ? "Liked" : "Like"} (${likesCount || 0})`;
       document.getElementById("backToMyProfileBtn").classList.toggle("hidden-btn", !myProfile || targetId === myProfile.id);
-
-      const actEl = document.getElementById("profActions");
-      actEl.innerHTML = (authUser && targetId !== authUser.id)
-        ? `<button class="btn" style="width:auto;" onclick="sendMatchInvite('${prof.id}','${prof.username.replace(/'/g,"")}')">Challenge to Match</button>`
-        : "";
-
+      document.getElementById("profActions").innerHTML = (authUser && targetId !== authUser.id) ? `<button class="btn" style="width:auto;" onclick="sendMatchInvite('${prof.id}','${prof.username.replace(/'/g,"")}')">Challenge to Match</button>` : "";
       const { data: games } = await sb.from("games").select("*").or(`white_id.eq.${targetId},black_id.eq.${targetId}`).order("played_at", { ascending: false }).limit(20);
-      const gt = document.getElementById("profileGamesBody");
-      gt.innerHTML = (games && games.length)
-        ? games.map(g => `<tr><td>${new Date(g.played_at || g.created_at).toLocaleDateString()}</td><td>${g.white_user || "White"} vs ${g.black_user || "Black"}</td><td>${g.pool}</td><td>${g.result || "—"}</td></tr>`).join("")
-        : `<tr><td colspan="4" class="muted">No cloud matches yet.</td></tr>`;
+      document.getElementById("profileGamesBody").innerHTML = (games && games.length) ? games.map(g => `<tr><td>${new Date(g.played_at || g.created_at).toLocaleDateString()}</td><td>${g.white_user || "White"} vs ${g.black_user || "Black"}</td><td>${g.pool}</td><td>${g.result || "—"}</td></tr>`).join("") : `<tr><td colspan="4" class="muted">No cloud matches yet.</td></tr>`;
     }
     document.getElementById("backToMyProfileBtn").addEventListener("click", () => { if (myProfile) openProfile(myProfile.id); });
-
-    document.getElementById("likeProfileBtn").addEventListener("click", async () => {
-      if (!requireAuth(() => {}) || !viewedProfileId || !sb) return;
-      const { data: existing } = await sb.from("profile_likes").select("profile_id").eq("profile_id", viewedProfileId).eq("liker_id", authUser.id).maybeSingle();
-      if (existing) await sb.from("profile_likes").delete().eq("profile_id", viewedProfileId).eq("liker_id", authUser.id);
-      else await sb.from("profile_likes").insert({ profile_id: viewedProfileId, liker_id: authUser.id });
-      playSfx("notify");
-      openProfile(viewedProfileId);
-    });
+    document.getElementById("likeProfileBtn").addEventListener("click", async () => { if (!requireAuth(() => {}) || !viewedProfileId || !sb) return; const { data: existing } = await sb.from("profile_likes").select("profile_id").eq("profile_id", viewedProfileId).eq("liker_id", authUser.id).maybeSingle(); if (existing) await sb.from("profile_likes").delete().eq("profile_id", viewedProfileId).eq("liker_id", authUser.id); else await sb.from("profile_likes").insert({ profile_id: viewedProfileId, liker_id: authUser.id }); playSfx("notify"); openProfile(viewedProfileId); });
 
     async function loadFriendsAndInvites() {
       if (!authUser || !sb) return;
       const { data: frRows } = await sb.from("friendships").select("friend_id").eq("user_id", authUser.id);
       const ids = (frRows || []).map(r => r.friend_id);
-      if (ids.length) { const { data: profs } = await sb.from("profiles").select("*").in("id", ids); friendProfiles = profs || []; }
-      else friendProfiles = [];
-
-      document.getElementById("friendsList").innerHTML = friendProfiles.length
-        ? friendProfiles.map(p => `<div class="friend-card"><div class="bot-top"><strong>${formatNamedTitle(p.username, p.rapid_elo)}</strong><span class="bot-rating">${p.blitz_elo} Blitz</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="small-btn" onclick="openProfile('${p.id}')">View Profile</button><button class="btn" style="width:auto;padding:7px 12px;" onclick="sendMatchInvite('${p.id}','${p.username.replace(/'/g,"")}')">Challenge</button></div></div>`).join("")
-        : `<div class="muted">No friends yet. Search by username on the left.</div>`;
-
+      if (ids.length) { const { data: profs } = await sb.from("profiles").select("*").in("id", ids); friendProfiles = profs || []; } else friendProfiles = [];
+      document.getElementById("friendsList").innerHTML = friendProfiles.length ? friendProfiles.map(p => `<div class="friend-card"><div class="bot-top"><strong>${formatNamedTitle(p.username, p.rapid_elo)}</strong><span class="bot-rating">${p.blitz_elo} Blitz</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="small-btn" onclick="openProfile('${p.id}')">View Profile</button><button class="btn" style="width:auto;padding:7px 12px;" onclick="sendMatchInvite('${p.id}','${p.username.replace(/'/g,"")}')">Challenge</button></div></div>`).join("") : `<div class="muted">No friends yet. Search by username on the left.</div>`;
       const { data: invs } = await sb.from("match_invites").select("*, profiles!match_invites_from_user_fkey(username,blitz_elo)").eq("to_user", authUser.id).eq("status", "pending").order("created_at", { ascending: false });
       incomingInvites = invs || [];
-      document.getElementById("incomingInvitesList").innerHTML = incomingInvites.length
-        ? incomingInvites.map(inv => `<div class="friend-card"><div><strong>${inv.profiles?.username || "Player"}</strong> invited you (${inv.pool})</div><div style="display:flex;gap:8px;"><button class="btn" style="width:auto;padding:7px 12px;" onclick="acceptInvite('${inv.id}','${inv.room_name}','${(inv.profiles?.username||"Opponent").replace(/'/g,"")}','${inv.from_user}')">Accept</button><button class="small-btn" onclick="declineInvite('${inv.id}')">Decline</button></div></div>`).join("")
-        : `<div class="muted">No pending invites.</div>`;
+      document.getElementById("incomingInvitesList").innerHTML = incomingInvites.length ? incomingInvites.map(inv => `<div class="friend-card"><div><strong>${inv.profiles?.username || "Player"}</strong> invited you (${inv.pool})</div><div style="display:flex;gap:8px;"><button class="btn" style="width:auto;padding:7px 12px;" onclick="acceptInvite('${inv.id}','${inv.room_name}','${(inv.profiles?.username||"Opponent").replace(/'/g,"")}','${inv.from_user}')">Accept</button><button class="small-btn" onclick="declineInvite('${inv.id}')">Decline</button></div></div>`).join("") : `<div class="muted">No pending invites.</div>`;
     }
-
-    document.getElementById("friendSearchBtn").addEventListener("click", async () => {
-      const q = document.getElementById("friendSearchInput").value.trim();
-      if (!q || !sb) return;
-      const { data } = await sb.from("profiles").select("*").ilike("username", `%${q}%`).limit(15);
-      const list = (data || []).filter(p => p.id !== authUser?.id);
-      document.getElementById("friendSearchResults").innerHTML = list.length
-        ? list.map(p => `<div class="friend-card"><div class="bot-top"><strong>${p.username}</strong><span class="bot-rating">${p.blitz_elo} Blitz</span></div><div style="display:flex;gap:8px;"><button class="small-btn" onclick="openProfile('${p.id}')">Profile</button><button class="btn" style="width:auto;padding:7px 12px;" onclick="addFriend('${p.id}')">Add Friend</button></div></div>`).join("")
-        : `<div class="muted">No players found.</div>`;
-    });
-
+    document.getElementById("friendSearchBtn").addEventListener("click", async () => { const q = document.getElementById("friendSearchInput").value.trim(); if (!q || !sb) return; const { data } = await sb.from("profiles").select("*").ilike("username", `%${q}%`).limit(15); const list = (data || []).filter(p => p.id !== authUser?.id); document.getElementById("friendSearchResults").innerHTML = list.length ? list.map(p => `<div class="friend-card"><div class="bot-top"><strong>${p.username}</strong><span class="bot-rating">${p.blitz_elo} Blitz</span></div><div style="display:flex;gap:8px;"><button class="small-btn" onclick="openProfile('${p.id}')">Profile</button><button class="btn" style="width:auto;padding:7px 12px;" onclick="addFriend('${p.id}')">Add Friend</button></div></div>`).join("") : `<div class="muted">No players found.</div>`; });
     async function addFriend(friendId) { if (!requireAuth(() => {}) || !sb) return; await sb.from("friendships").upsert({ user_id: authUser.id, friend_id: friendId }); playSfx("notify"); loadFriendsAndInvites(); }
-    async function sendMatchInvite(toUserId, toUsername) {
-      if (!requireAuth(() => {}) || !sb) return;
-      const roomName = "invite:" + authUser.id.slice(0, 6) + "_" + toUserId.slice(0, 6) + "_" + Date.now().toString(36);
-      const { error } = await sb.from("match_invites").insert({ from_user: authUser.id, to_user: toUserId, pool: timeControl.pool, status: "pending", room_name: roomName });
-      if (error) { alert(error.message); return; }
-      playSfx("notify");
-      await subscribeSupabaseRoom(roomName, "white", toUsername, "", toUserId);
-    }
+    async function sendMatchInvite(toUserId, toUsername) { if (!requireAuth(() => {}) || !sb) return; const roomName = "invite:" + authUser.id.slice(0, 6) + "_" + toUserId.slice(0, 6) + "_" + Date.now().toString(36); const { error } = await sb.from("match_invites").insert({ from_user: authUser.id, to_user: toUserId, pool: timeControl.pool, status: "pending", room_name: roomName }); if (error) { alert(error.message); return; } playSfx("notify"); await subscribeSupabaseRoom(roomName, "white", toUsername, "", toUserId); }
     async function acceptInvite(inviteId, roomName, fromUsername, fromUserId) { if (!sb) return; await sb.from("match_invites").update({ status: "accepted" }).eq("id", inviteId); loadFriendsAndInvites(); await subscribeSupabaseRoom(roomName, "black", fromUsername, "", fromUserId); }
     async function declineInvite(inviteId) { if (!sb) return; await sb.from("match_invites").update({ status: "declined" }).eq("id", inviteId); loadFriendsAndInvites(); }
 
-    function renderHistory() {
-      const tb = document.getElementById("historyBody");
-      tb.innerHTML = historyGames.length ? historyGames.map((g, i) => `<tr><td>${g.date}</td><td>${g.opponent}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("") : `<tr><td colspan="6" class="muted">—</td></tr>`;
-      tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => { const g = historyGames[Number(btn.dataset.hi)]; if (!g?.snapshots?.length) return; snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves||[])]; viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView"); }));
-    }
+    function renderHistory() { const tb = document.getElementById("historyBody"); tb.innerHTML = historyGames.length ? historyGames.map((g, i) => `<tr><td>${g.date}</td><td>${g.opponent}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("") : `<tr><td colspan="6" class="muted">—</td></tr>`; tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => { const g = historyGames[Number(btn.dataset.hi)]; if (!g?.snapshots?.length) return; snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves||[])]; viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView"); })); }
     document.getElementById("clearHistoryBtn").addEventListener("click", () => { historyGames = []; saveJ(K_HIS, historyGames); renderHistory(); });
 
     const botsGrid = document.getElementById("botsGrid");
-    BOTS.forEach(bot => {
-      const card = document.createElement("div"); card.className = "bot-card";
-      card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`;
-      card.querySelector("button").addEventListener("click", () => requireAuth(() => { stopMatchmaking(); cleanupOnlineChannel(); onlineActive = false; botMode = true; flipped = false; selectedBot = bot; document.getElementById("mmTitle").textContent = `Bot Match: ${bot.name}`; syncAccountUI(); switchView("playView", true); startNewGame(false); }));
-      botsGrid.appendChild(card);
-    });
+    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(() => { stopMatchmaking(); cleanupOnlineChannel(); onlineActive = false; botMode = true; flipped = false; selectedBot = bot; document.getElementById("mmTitle").textContent = `Bot Match: ${bot.name}`; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
 
     document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number); timeControl = { pool:btn.dataset.pool, baseSec, incSec, label:btn.textContent.trim() }; whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI(); }));
     const fmtClock = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
@@ -920,7 +755,18 @@
     const sendOnlinePayload = payload => { if (onlineActive && onlineChannel) onlineChannel.send({ type:"broadcast", event:"game_event", payload:{ ...payload, senderId:clientId } }); };
     function commitPlayMove(move) {
       const [r,c] = move.to, piece = { ...board[move.from[0]][move.from[1]] }; selected = null; legalMoves = []; renderBoard(move.from);
-      glideMove(move, piece, () => { applyMove(move); sendOnlinePayload({ type:"move", color:piece.color, move }); const cont = move.capture ? getPieceMoves(board,r,c,true).filter(m=>m.capture) : []; if (cont.length) { chainPiece=[r,c]; selected=[r,c]; legalMoves=cont; renderBoard(); return; } chainPiece=null; if (turn==="white") whiteTime+=timeControl.incSec; else blackTime+=timeControl.incSec; turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !onlineActive && botMode) scheduleAi(); else if (!gameOver && onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn..."; });
+      glideMove(move, piece, () => {
+        applyMove(move);
+        sendOnlinePayload({ type:"move", color:piece.color, move });
+        const cont = move.capture ? getPieceMoves(board,r,c,true).filter(m=>m.capture) : [];
+        if (cont.length) { chainPiece=[r,c]; selected=[r,c]; legalMoves=cont; renderBoard(); document.getElementById("statusBox").textContent="Multi-capture! Continue jumping."; return; }
+        chainPiece=null;
+        if (turn==="white") whiteTime+=timeControl.incSec; else blackTime+=timeControl.incSec;
+        turn=turn==="white"?"black":"white";
+        renderClocks(); renderBoard();
+        if (!checkGame() && !onlineActive && botMode) scheduleAi();
+        else if (!gameOver && onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn...";
+      });
     }
 
     function renderBoard(hideCoord = null) {
@@ -938,13 +784,7 @@
     const renderPreview = () => renderGridInto(document.getElementById("previewGrid"), createInitialBoard(), {});
     function loadAnalysisFromHistory() { if (!snapHistory.length) snapHistory=[createInitialBoard()]; viewIdx=Math.max(0,Math.min(viewIdx,snapHistory.length-1)); anBoard=cloneB(snapHistory[viewIdx]); anSel=null; anMoves=[]; anTurn="white"; }
     function commitAnalysisMove(m) { const [r,c]=m.to, p=anBoard[m.from[0]][m.from[1]]; anBoard[r][c]=p; anBoard[m.from[0]][m.from[1]]=null; if (m.capture) anBoard[m.capture[0]][m.capture[1]]=null; if ((p.color==="white"&&r===0)||(p.color==="black"&&r===7)) p.king=true; anSel=null; anMoves=[]; anTurn=anTurn==="white"?"black":"white"; renderAnalysis(); }
-    function renderAnalysis() {
-      if (!anBoard.length) loadAnalysisFromHistory(); const all = getAllMoves(anBoard, anTurn, null); let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p=anBoard[r][c]; if (!p) continue; const v=p.king?4.2:1; if (p.color==="white") w+=v; else b+=v; }
-      renderGridInto(document.getElementById("analysisGrid"), anBoard, { flipped, selected:anSel, legalMoves:anMoves, allMoves:all, canPick:(r,c,p)=>p.color===anTurn&&all.some(m=>m.from[0]===r&&m.from[1]===c), onPick:(r,c)=>{anSel=[r,c];anMoves=all.filter(m=>m.from[0]===r&&m.from[1]===c);renderAnalysis();}, onTarget:(r,c)=>{const m=anMoves.find(x=>x.to[0]===r&&x.to[1]===c);if(m)commitAnalysisMove(m);}, onCommitMove:commitAnalysisMove });
-      const d=(w-b).toFixed(1); document.getElementById("evalPill").textContent=d>0?`+${d}`:d; const log=document.getElementById("analysisLog");
-      log.innerHTML = moveList.length ? moveList.map((m,i)=>`<div class="move-item ${i+1===viewIdx?"active":""}" data-vi="${i+1}">${i+1}. ${m}</div>`).join("") : "Interactive sandbox";
-      log.querySelectorAll("[data-vi]").forEach(el=>el.addEventListener("click",()=>{viewIdx=Number(el.dataset.vi);loadAnalysisFromHistory();renderAnalysis();}));
-    }
+    function renderAnalysis() { if (!anBoard.length) loadAnalysisFromHistory(); const all = getAllMoves(anBoard, anTurn, null); let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p=anBoard[r][c]; if (!p) continue; const v=p.king?4.2:1; if (p.color==="white") w+=v; else b+=v; } renderGridInto(document.getElementById("analysisGrid"), anBoard, { flipped, selected:anSel, legalMoves:anMoves, allMoves:all, canPick:(r,c,p)=>p.color===anTurn&&all.some(m=>m.from[0]===r&&m.from[1]===c), onPick:(r,c)=>{anSel=[r,c];anMoves=all.filter(m=>m.from[0]===r&&m.from[1]===c);renderAnalysis();}, onTarget:(r,c)=>{const m=anMoves.find(x=>x.to[0]===r&&x.to[1]===c);if(m)commitAnalysisMove(m);}, onCommitMove:commitAnalysisMove }); const d=(w-b).toFixed(1); document.getElementById("evalPill").textContent=d>0?`+${d}`:d; const log=document.getElementById("analysisLog"); log.innerHTML = moveList.length ? moveList.map((m,i)=>`<div class="move-item ${i+1===viewIdx?"active":""}" data-vi="${i+1}">${i+1}. ${m}</div>`).join("") : "Interactive sandbox"; log.querySelectorAll("[data-vi]").forEach(el=>el.addEventListener("click",()=>{viewIdx=Number(el.dataset.vi);loadAnalysisFromHistory();renderAnalysis();})); }
 
     const TUTORIALS = [
       { title:"Lesson 1: Capture", desc:"Capture the black piece.", setup:()=>{const b=Array.from({length:8},()=>Array(8).fill(null));b[5][2]={color:"white",king:false};b[4][3]={color:"black",king:false};return b;} },
@@ -964,11 +804,7 @@
 
     function startNewGame(broadcast = true) { clearAi(); board=createInitialBoard(); turn="white"; selected=null; legalMoves=[]; chainPiece=null; lastMove=null; premove=null; updatePremoveUI(); document.getElementById("drawBanner").classList.remove("active"); gameOver=false; animating=false; whiteTime=blackTime=timeControl.baseSec; snapHistory=[cloneB(board)]; moveList=[]; viewIdx=0; loadAnalysisFromHistory(); document.getElementById("liveMoveList").textContent="No moves yet."; document.getElementById("newGameBtn").classList.add("hidden-btn"); if (onlineActive && broadcast) sendOnlinePayload({ type:"reset" }); syncAccountUI(); renderClocks(); startClock(); renderBoard(); }
     function switchView(id, bypassAuthGuard = false) {
-      if (id === "playView" && !bypassAuthGuard && !authUser) {
-        authMsg.textContent = "Sign in with Google to enter Play.";
-        authModal.classList.add("open");
-        return;
-      }
+      if (id === "playView" && !bypassAuthGuard && !authUser) { authMsg.textContent = "Sign in with Google to enter Play."; authModal.classList.add("open"); return; }
       document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
       document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
       if (id==="analysisView"){loadAnalysisFromHistory();renderAnalysis();}
@@ -986,40 +822,30 @@
     mobileAuthBtn.addEventListener("click", () => { if (authUser) signOutAll(); else { authMsg.textContent = ""; authModal.classList.add("open"); } });
     closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
 
-    async function signInWithGoogle() {
-      authMsg.textContent = "";
-      if (!sb?.auth) { authMsg.textContent = "Supabase Auth is not available."; return; }
-      const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } });
-      if (error) authMsg.textContent = error.message;
-    }
+    async function signInWithGoogle() { authMsg.textContent = ""; if (!sb?.auth) { authMsg.textContent = "Supabase Auth is not available."; return; } const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } }); if (error) authMsg.textContent = error.message; }
     async function signOutAll() { if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
 
     async function applySession(session) {
       const user = session?.user || null;
       if (!user) { authUser = null; myProfile = null; syncAccountUI(); return; }
-      authUser = user;
-      authModal.classList.remove("open");
-
+      authUser = user; authModal.classList.remove("open");
       const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-      if (prof) {
+      if (prof && prof.username) {
         myProfile = prof; viewedProfileId = prof.id;
+        nameModal.classList.remove("open");
         syncAccountUI(); loadCloudLeaderboard(); loadFriendsAndInvites();
       } else {
-        document.getElementById("customNameInput").value = "";
-        document.getElementById("nameMsg").textContent = "";
+        document.getElementById("customNameInput").value = ""; document.getElementById("nameMsg").textContent = "";
         nameModal.classList.add("open");
       }
     }
 
     document.getElementById("nameForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      if (!authUser || !sb) return;
-      const username = document.getElementById("customNameInput").value.trim();
-      if (!username) return;
+      e.preventDefault(); if (!authUser || !sb) return;
+      const username = document.getElementById("customNameInput").value.trim(); if (!username) return;
       const { data, error } = await sb.from("profiles").insert({ id: authUser.id, username, bullet_elo: BASE_ELO.bullet, blitz_elo: BASE_ELO.blitz, rapid_elo: BASE_ELO.rapid, wins: 0, losses: 0 }).select().single();
       if (error) { document.getElementById("nameMsg").textContent = error.message; return; }
-      myProfile = data; viewedProfileId = data.id;
-      nameModal.classList.remove("open");
+      myProfile = data; viewedProfileId = data.id; nameModal.classList.remove("open");
       syncAccountUI(); loadCloudLeaderboard(); loadFriendsAndInvites();
     });
 
@@ -1057,7 +883,13 @@
           if (!payload || payload.senderId===clientId) return;
           if (payload.type==="move" && payload.color!==onlineRole) {
             const m=payload.move, p=board[m.from[0]]?.[m.from[1]]; if (!p) return;
-            glideMove(m, {...p}, () => { applyMove(m); turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !tryExecutePremove()) document.getElementById("statusBox").textContent="Your turn!"; });
+            glideMove(m, {...p}, () => {
+              applyMove(m);
+              const cont = m.capture ? getPieceMoves(board,m.to[0],m.to[1],true).filter(x=>x.capture) : [];
+              if (cont.length) { renderBoard(); return; }
+              turn=turn==="white"?"black":"white"; renderClocks(); renderBoard();
+              if (!checkGame() && !tryExecutePremove()) document.getElementById("statusBox").textContent="Your turn!";
+            });
           } else if (payload.type==="draw_offer" && payload.from!==onlineRole) { playSfx("notify"); document.getElementById("drawBanner").classList.add("active"); }
           else if (payload.type==="draw_accept") finishGame("draw", "Draw agreed");
           else if (payload.type==="draw_decline") { playSfx("notify"); document.getElementById("statusBox").textContent = "Opponent declined draw."; }
