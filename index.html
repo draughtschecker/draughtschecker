@@ -496,7 +496,15 @@
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
     const getTitle = elo => elo >= 1000 ? "GM" : elo >= 600 ? "FM" : elo >= 350 ? "IM" : elo >= 200 ? "IFM" : "";
     const formatNamedTitle = (name, elo) => { const t = getTitle(elo); const safe = escapeHtml(name); return t ? `<span class="title-badge">${t}</span>${safe}` : safe; };
-    const BOT_NAMES = ["Novice Leo","Rookie Maya","Tariq Mansour","Elena Rostova","Mateo Silva","Sofia Lindholm","Kamran Aliyev","Viktor Koval","Aysel Mammadova","Lukas Weber","Hana Sato","Omar Haddad","Chloe Dubois","Dmitry Volkov","Priya Nair","Jonas Lind","Amara Okafor","Rafael Costa","Mei Lin","Sander Bakker","Zara Khan","Eirik Solberg","Nadia Petrova","Caleb Wright","Ines Morales","Farid Karimov","Klara Novak","Henrik Dahl","Yusuf Demir","Tessa Moore","Gael Moreau","Grandmaster Soren"];
+    const BOT_NAMES = [
+      "elnur_98", "shadow_baku", "mira_xo", "kamil_check", "tural_07",
+      "dama_king", "aylin_k", "niko_blitz", "vugar_99", "sara_playz",
+      "murad_az", "dark_knight", "lale_m", "rashad_pro", "fidan_04",
+      "tomas_88", "zeyneb_x", "orxan_23", "alex_draught", "nigar_11",
+      "samir_fast", "leo_blitz", "emil_baku", "maya_95", "farid_88",
+      "karen_xo", "ilkin_77", "dina_play", "yusuf_01", "nina_pro",
+      "gael_92", "master_soren"
+    ];
     const botStrength = elo => elo <= 140 ? { depth:1, blunder:0.78, noise:3.8 } : elo <= 260 ? { depth:1, blunder:0.55, noise:2.2 } : elo <= 420 ? { depth:2, blunder:0.34, noise:1.2 } : elo <= 650 ? { depth:3, blunder:0.18, noise:0.65 } : elo <= 920 ? { depth:4, blunder:0.07, noise:0.25 } : { depth:5, blunder:0.01, noise:0.05 };
     const BOTS = BOT_NAMES.map((name, i) => { const elo = 100 + i * 37; return { name, elo, ...botStrength(elo) }; });
     const BOARD_THEMES = {
@@ -528,7 +536,7 @@
     let audioCtx = null;
     function ensureAudio() { if (!gfx.sound) return null; audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); return audioCtx; }
     function playWoodKnock(freq, dur, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const start = ctx.currentTime + delay; const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(freq, start); o.frequency.exponentialRampToValueAtTime(freq * 0.48, start + dur); f.type = "bandpass"; f.frequency.setValueAtTime(freq * 2.2, start); f.Q.setValueAtTime(2.4, start); g.gain.setValueAtTime(0.0008, start); g.gain.linearRampToValueAtTime(gainVal, start + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + dur + 0.01); }
-    function playSnapNoise(dur, freq, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const len = Math.max(1, Math.floor(ctx.sampleRate * dur)); const buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28)); const src = ctx.createBufferSource(); src.buffer = buf; const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.setValueAtTime(freq, ctx.currentTime + delay); const g = ctx.createGain(); const start = ctx.currentTime + delay; g.gain.setValueAtTime(gainVal, start); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); src.connect(f); f.connect(g); f.connect(ctx.destination); src.start(start); src.stop(start + dur + 0.01); }
+    function playSnapNoise(dur, freq, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const len = Math.max(1, Math.floor(ctx.sampleRate * dur)); const buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28)); const src = ctx.createBufferSource(); src.buffer = buf; const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.setValueAtTime(freq, ctx.currentTime + delay); const g = ctx.createGain(); const start = ctx.currentTime + delay; g.gain.setValueAtTime(gainVal, start); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(start); src.stop(start + dur + 0.01); }
     function playChime(freq, dur, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const start = ctx.currentTime + delay; const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(freq, start); g.gain.setValueAtTime(0.0008, start); g.gain.linearRampToValueAtTime(gainVal, start + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); o.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + dur + 0.01); }
     function playSfx(kind) { if (kind === "move") { playWoodKnock(210, 0.055, 0.34, 0); playSnapNoise(0.025, 1900, 0.14, 0); } else if (kind === "capture") { playWoodKnock(145, 0.085, 0.42, 0); playSnapNoise(0.055, 2400, 0.28, 0.004); playWoodKnock(280, 0.04, 0.16, 0.03); } else if (kind === "king") { playChime(587.33, 0.12, 0.16, 0); playChime(783.99, 0.14, 0.16, 0.07); playChime(1046.5, 0.22, 0.18, 0.14); } else if (kind === "notify") { playChime(659.25, 0.09, 0.13, 0); playChime(880, 0.14, 0.13, 0.08); } else if (kind === "gameEnd") { playChime(523.25, 0.14, 0.15, 0); playChime(392, 0.18, 0.14, 0.11); playChime(329.63, 0.26, 0.14, 0.23); } }
 
@@ -659,7 +667,7 @@
       document.getElementById("meName").innerHTML = formatNamedTitle(name, curElo);
       document.getElementById("meMeta").textContent = `${timeControl.pool.toUpperCase()} • ${curElo} ELO (${onlineActive ? onlineRole.toUpperCase() : "WHITE"})`;
       if (onlineActive) { document.getElementById("oppName").innerHTML = escapeHtml(onlineOpponentName || `Room ${currentRoom}`); document.getElementById("oppStyle").textContent = `Online • ${onlineRole==="white"?"Black":"White"}`; }
-      else if (botMode && selectedBot) { document.getElementById("oppName").innerHTML = formatNamedTitle(selectedBot.name, selectedBot.elo); document.getElementById("oppStyle").textContent = ratedBotMatch ? `${selectedBot.elo} ELO • Rated Bot` : `${selectedBot.elo} ELO • Bot (Black)`; }
+      else if (botMode && selectedBot) { document.getElementById("oppName").innerHTML = formatNamedTitle(selectedBot.name, selectedBot.elo); document.getElementById("oppStyle").textContent = ratedBotMatch ? `${selectedBot.elo} ELO • Rated Match` : `${selectedBot.elo} ELO • Bot (Black)`; }
       else { document.getElementById("oppName").textContent = "Opponent"; document.getElementById("oppStyle").textContent = "Waiting..."; }
       document.getElementById("homePuzzleProgress").textContent = `${solvedPuzzles.size} / 50`;
       updateInboxBadge(); renderLeaderboard(); renderHistory();
@@ -853,7 +861,57 @@
     function getPseudoPremoveMoves(b, r, c, color) { const p = b[r][c]; if (!p || p.color!==color) return []; const out = []; if (!p.king) { const forwardDirs = color==="white"?[[-1,-1],[-1,1]]:[[1,-1],[1,1]]; for (const [dr,dc] of forwardDirs) { const nr=r+dr,nc=c+dc,jr=r+dr*2,jc=c+dc*2; if (inB(nr,nc)&&!b[nr][nc]) out.push({from:[r,c],to:[nr,nc],capture:null}); if (inB(jr,jc)&&!b[jr][jc]) out.push({from:[r,c],to:[jr,jc],capture:[nr,nc]}); } } else for (const [dr,dc] of DIRS) { let nr=r+dr,nc=c+dc; while (inB(nr,nc)) { if (!b[nr][nc]) out.push({from:[r,c],to:[nr,nc],capture:null}); nr+=dr; nc+=dc; } } return out; }
     function tryExecutePremove() { const myColor = onlineActive ? onlineRole : "white"; if (!premove || gameOver || animating || turn!==myColor) return false; const pm = premove; premove = null; updatePremoveUI(); const exact = getAllMoves(board, myColor, null).find(m => m.from[0]===pm.from[0] && m.from[1]===pm.from[1] && m.to[0]===pm.to[0] && m.to[1]===pm.to[1]); if (!exact) return false; commitPlayMove(exact); return true; }
 
-    function scheduleAi(locked = null) { clearAi(); if (gameOver || onlineActive || !botMode || !selectedBot) return; document.getElementById("statusBox").textContent = `${selectedBot.name} (${selectedBot.elo}) is thinking...`; aiTimer = setTimeout(() => { const moves = getAllMoves(board, "black", locked); if (!moves.length) { turn="white"; renderBoard(); checkGame(); return; } let chosen = moves[Math.floor(Math.random()*moves.length)]; if (Math.random() >= selectedBot.blunder) chosen = moves.map(m => ({ m, sc: minimax(applySimMove(board,m), Math.max(0,selectedBot.depth-1), "white", -1e9, 1e9) + (m.capture?1.8:0) + (Math.random()-0.5)*selectedBot.noise })).sort((a,b)=>b.sc-a.sc)[0].m; const piece = { ...board[chosen.from[0]][chosen.from[1]] }; renderBoard(chosen.from); glideMove(chosen, piece, () => { applyMove(chosen); const cont = chosen.capture ? getPieceMoves(board,chosen.to[0],chosen.to[1],true).filter(m=>m.capture) : []; if (cont.length) { renderBoard(); scheduleAi(chosen.to); return; } blackTime += timeControl.incSec; turn="white"; renderClocks(); renderBoard(); if (!checkGame() && !tryExecutePremove()) document.getElementById("statusBox").textContent = "Your turn (White)."; }); }, 520); }
+    function getBotThinkMs(pool, locked, isCapture) {
+      if (blackTime <= 15) return randInt(500, 1200);
+      if (locked) {
+        if (pool === "bullet") return randInt(450, 900);
+        if (pool === "rapid") return randInt(700, 1400);
+        return randInt(600, 1200);
+      }
+      if (pool === "bullet") return randInt(900, 2200) + (isCapture ? randInt(100, 400) : 0);
+      if (pool === "rapid") return randInt(2800, 6500) + (isCapture ? randInt(200, 800) : 0);
+      return randInt(1500, 4200) + (isCapture ? randInt(200, 600) : 0);
+    }
+
+    function scheduleAi(locked = null) {
+      clearAi();
+      if (gameOver || onlineActive || !botMode || !selectedBot) return;
+      document.getElementById("statusBox").textContent = `${selectedBot.name} (${selectedBot.elo}) is thinking...`;
+      const preMoves = getAllMoves(board, "black", locked);
+      const hasCap = preMoves.some(m => Boolean(m.capture));
+      const thinkMs = getBotThinkMs(timeControl.pool, Boolean(locked), hasCap);
+
+      aiTimer = setTimeout(() => {
+        if (gameOver || onlineActive || !botMode || !selectedBot) return;
+        const moves = getAllMoves(board, "black", locked);
+        if (!moves.length) { turn = "white"; renderBoard(); checkGame(); return; }
+        let chosen = moves[Math.floor(Math.random() * moves.length)];
+        if (Math.random() >= selectedBot.blunder) {
+          chosen = moves
+            .map(m => ({
+              m,
+              sc: minimax(applySimMove(board, m), Math.max(0, selectedBot.depth - 1), "white", -1e9, 1e9)
+                + (m.capture ? 1.8 : 0)
+                + (Math.random() - 0.5) * selectedBot.noise
+            }))
+            .sort((a, b) => b.sc - a.sc)[0].m;
+        }
+        const piece = { ...board[chosen.from[0]][chosen.from[1]] };
+        renderBoard(chosen.from);
+        glideMove(chosen, piece, () => {
+          applyMove(chosen);
+          const cont = chosen.capture ? getPieceMoves(board, chosen.to[0], chosen.to[1], true).filter(m => m.capture) : [];
+          if (cont.length) { renderBoard(); scheduleAi(chosen.to); return; }
+          blackTime += timeControl.incSec;
+          turn = "white";
+          renderClocks();
+          renderBoard();
+          if (!checkGame() && !tryExecutePremove()) {
+            document.getElementById("statusBox").textContent = "Your turn (White).";
+          }
+        });
+      }, thinkMs);
+    }
 
     const toVisualCoord = (r, c, fl) => fl ? { leftCol:7-c, topRow:7-r } : { leftCol:c, topRow:r };
     function glideMove(move, piece, done) { animating = true; const grid = document.getElementById("boardGrid"), size = Math.max(32, grid.clientWidth/BOARD_SIZE), pad = size*0.08, pSize = size*0.84; const fromV = toVisualCoord(move.from[0], move.from[1], flipped), toV = toVisualCoord(move.to[0], move.to[1], flipped); const el = document.createElement("div"); el.className = `glide-piece piece ${piece.color} ${piece.king?"king":""}`; el.style.width = el.style.height = `${pSize}px`; el.style.left = `${fromV.leftCol*size+pad}px`; el.style.top = `${fromV.topRow*size+pad}px`; document.getElementById("glideLayer").appendChild(el); requestAnimationFrame(() => { el.style.left = `${toV.leftCol*size+pad}px`; el.style.top = `${toV.topRow*size+pad}px`; }); setTimeout(() => { el.remove(); animating = false; done(); }, gfx.fastGlide ? 120 : 210); }
