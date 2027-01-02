@@ -461,7 +461,7 @@
       walnut: { light:"#d6b48c", dark:"#4a2c18", frame:"#24140a" }, ivory: { light:"#faf6ec", dark:"#8c7a6b", frame:"#3f352c" }
     };
     const PIECE_SETS = ["wood", "classic", "glass", "obsidian", "marble", "emerald"];
-    const K_HIS = "dr_v14_his", K_GFX = "dr_v14_gfx", K_PZS = "dr_v14_pzs";
+    const K_HIS = "dr_v15_his", K_GFX = "dr_v15_gfx", K_PZS = "dr_v15_pzs";
     const loadJ = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } };
     const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -913,6 +913,9 @@
 
       if (error || !inserted) {
         stopMatchmakingTimers();
+        matchWaiting = false;
+        renderClocks();
+        renderBoard();
         statusEl.textContent = error?.message || "Queue error.";
         return;
       }
@@ -940,6 +943,9 @@
       mmTimeoutTimer = setTimeout(async () => {
         stopMatchmakingTimers();
         await clearMyQueueRow();
+        matchWaiting = false;
+        renderClocks();
+        renderBoard();
         statusEl.textContent = "No opponent found. Click Play Bot or try again.";
       }, 25000);
     }
@@ -949,6 +955,7 @@
       await clearMyQueueRow();
       matchWaiting = false;
       renderClocks();
+      renderBoard();
       document.getElementById("statusBox").textContent = "Search cancelled.";
     });
     document.getElementById("mmFallbackBotBtn").addEventListener("click", async () => {
@@ -984,7 +991,7 @@
       stopMatchmakingTimers();
       await clearMyQueueRow();
       await cleanupOnlineChannel();
-      botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; matchWaiting=true; flipped=role==="black";
+      botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; matchWaiting=false; flipped=role==="black";
       if (sb) {
         onlineChannel = sb.channel(channelName, { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"game_event" }, ({ payload }) => {
           if (!payload || payload.senderId===clientId) return;
@@ -1006,7 +1013,10 @@
           else if (payload.type==="end") finishGame(payload.result, payload.reason || "Opponent left");
         }).subscribe(async status => {
           if (status === "SUBSCRIBED") {
-            document.getElementById("statusBox").textContent = "Connecting to opponent...";
+            matchWaiting = false;
+            renderClocks();
+            renderBoard();
+            document.getElementById("statusBox").textContent = role === "white" ? "Connected as White. Your turn!" : "Connected as Black. Waiting for White...";
             await onlineChannel.send({ type:"broadcast", event:"game_event", payload:{ type:"ready", senderId:clientId } });
           }
         });
