@@ -19,7 +19,16 @@
     body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; overflow-x: hidden; }
     .rail { width: 244px; background: var(--rail); border-right: 1px solid var(--border); padding: 14px 12px; display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
     .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
-    .brand-badge { width: 36px; height: 36px; border-radius: 9px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); background: var(--board-light); }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      background: var(--board-light);
+    }
     .brand-badge svg { width: 100%; height: 100%; display: block; }
     .nav-btn { width: 100%; text-align: left; background: transparent; color: var(--muted); border: none; border-radius: 9px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
     .nav-btn:hover, .nav-btn.active { background: var(--panel-2); color: var(--text); }
@@ -81,9 +90,48 @@
 
     .piece { width: 84%; height: 84%; border-radius: 50%; cursor: grab; position: relative; display: grid; place-items: center; touch-action: none; }
     .piece:active { cursor: grabbing; }
-    .piece::before { content: ""; width: 72%; height: 72%; border-radius: 50%; pointer-events: none; border: 2px solid var(--ring-groove, rgba(0,0,0,0.22)); box-shadow: inset 0 0 0 5px var(--ring-ridge, rgba(255,255,255,0.16)), inset 0 0 0 7px var(--ring-groove, rgba(0,0,0,0.22)), 0 1px 1px var(--ring-hi, rgba(255,255,255,0.25)); }
-    .piece.white { --ring-groove: rgba(120, 88, 52, 0.34); --ring-ridge: rgba(255, 248, 232, 0.38); --ring-hi: rgba(255, 255, 255, 0.55); background: repeating-radial-gradient(circle at 50% 50%, rgba(145, 110, 70, 0.28) 0px, rgba(145, 110, 70, 0.28) 2px, rgba(255, 246, 224, 0.24) 3px, rgba(120, 88, 52, 0.22) 6px, transparent 8px), radial-gradient(circle at 38% 32%, var(--w-hi, #fffaf0), var(--w-mid, #e7d6b5) 68%, var(--w-lo, #c2a373) 100%); border: 2px solid var(--w-edge, #967446); box-shadow: 0 5px 10px rgba(0,0,0,0.48), inset 0 2px 3px rgba(255,255,255,0.65), inset 0 -3px 5px rgba(80,52,24,0.35); }
-    .piece.black { --ring-groove: rgba(10, 6, 4, 0.55); --ring-ridge: rgba(255, 225, 195, 0.14); --ring-hi: rgba(255, 235, 215, 0.18); background: repeating-radial-gradient(circle at 50% 50%, rgba(15, 10, 7, 0.45) 0px, rgba(15, 10, 7, 0.45) 2px, rgba(255, 225, 195, 0.11) 3px, rgba(15, 10, 7, 0.35) 6px, transparent 8px), radial-gradient(circle at 38% 32%, var(--b-hi, #7d5c48), var(--b-mid, #473124) 68%, var(--b-lo, #221610) 100%); border: 2px solid var(--b-edge, #19100b); box-shadow: 0 5px 10px rgba(0,0,0,0.58), inset 0 2px 2px rgba(255,230,205,0.22), inset 0 -3px 5px rgba(0,0,0,0.65); }
+    .piece::before {
+      content: "";
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      pointer-events: none;
+      border: 2px solid var(--ring-groove, rgba(0,0,0,0.22));
+      box-shadow:
+        inset 0 0 0 5px var(--ring-ridge, rgba(255,255,255,0.16)),
+        inset 0 0 0 7px var(--ring-groove, rgba(0,0,0,0.22)),
+        0 1px 1px var(--ring-hi, rgba(255,255,255,0.25));
+    }
+    .piece.white {
+      --ring-groove: rgba(120, 88, 52, 0.34);
+      --ring-ridge: rgba(255, 248, 232, 0.38);
+      --ring-hi: rgba(255, 255, 255, 0.55);
+      background:
+        repeating-radial-gradient(circle at 50% 50%,
+          rgba(145, 110, 70, 0.28) 0px,
+          rgba(145, 110, 70, 0.28) 2px,
+          rgba(255, 246, 224, 0.24) 3px,
+          rgba(120, 88, 52, 0.22) 6px,
+          transparent 8px),
+        radial-gradient(circle at 38% 32%, var(--w-hi, #fffaf0), var(--w-mid, #e7d6b5) 68%, var(--w-lo, #c2a373) 100%);
+      border: 2px solid var(--w-edge, #967446);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.48), inset 0 2px 3px rgba(255,255,255,0.65), inset 0 -3px 5px rgba(80,52,24,0.35);
+    }
+    .piece.black {
+      --ring-groove: rgba(10, 6, 4, 0.55);
+      --ring-ridge: rgba(255, 225, 195, 0.14);
+      --ring-hi: rgba(255, 235, 215, 0.18);
+      background:
+        repeating-radial-gradient(circle at 50% 50%,
+          rgba(15, 10, 7, 0.45) 0px,
+          rgba(15, 10, 7, 0.45) 2px,
+          rgba(255, 225, 195, 0.11) 3px,
+          rgba(15, 10, 7, 0.35) 6px,
+          transparent 8px),
+        radial-gradient(circle at 38% 32%, var(--b-hi, #7d5c48), var(--b-mid, #473124) 68%, var(--b-lo, #221610) 100%);
+      border: 2px solid var(--b-edge, #19100b);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.58), inset 0 2px 2px rgba(255,230,205,0.22), inset 0 -3px 5px rgba(0,0,0,0.65);
+    }
     body.set-wood .piece.white { --w-hi:#fff9ec; --w-mid:#e5d2ad; --w-lo:#be9d6b; --w-edge:#8f6d3e; }
     body.set-wood .piece.black { --b-hi:#7a5945; --b-mid:#452f22; --b-lo:#20140e; --b-edge:#170e09; }
     body.set-classic .piece.white { --w-hi:#fffef9; --w-mid:#e3d7be; --w-lo:#b8a684; --w-edge:#8b7a5a; }
@@ -620,7 +668,7 @@
         const card = document.createElement("div"); card.className = "friend-card";
         card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(p.username, p.rapid_elo)}</strong><span class="status-dot ${on?"online":"offline"}">${on?"Online":"Offline"}</span></div><div class="muted" style="font-size:12px;">${p.blitz_elo} Blitz</div><div class="friend-actions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>`;
         const actions = card.querySelector(".friend-actions");
-        const profBtn = document.createElement("button"); profBtn.className = "small-btn"; profBtn.type = "button"; profBtn.textContent = mode === "search" ? "Profile" : "View Profile";
+        const profBtn = document.createElement("button"); profBtn.className = "small-btn"; profBtn.type="button"; profBtn.textContent = mode === "search" ? "Profile" : "View Profile";
         profBtn.addEventListener("click", () => openProfile(p.id)); actions.appendChild(profBtn);
         if (mode === "search") {
           const addBtn = document.createElement("button"); addBtn.className = "btn"; addBtn.style.cssText = "width:auto;padding:7px 12px;"; addBtn.type = "button"; addBtn.textContent = "Add Friend";
@@ -856,11 +904,7 @@
           else if (payload.type==="draw_decline") { playSfx("notify"); document.getElementById("statusBox").textContent = "Opponent declined draw."; }
           else if (payload.type==="reset") startNewGame(false);
           else if (payload.type==="end") finishGame(payload.result, payload.reason || "Opponent left");
-        }).subscribe(status => {
-          if (status === "SUBSCRIBED") {
-            document.getElementById("statusBox").textContent = role === "white" ? "Invite sent. Waiting for opponent..." : "Connected as Black.";
-          }
-        });
+        }).subscribe();
       }
       switchView("playView", true); startNewGame(false);
     }
