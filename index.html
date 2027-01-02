@@ -19,16 +19,7 @@
     body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; overflow-x: hidden; }
     .rail { width: 244px; background: var(--rail); border-right: 1px solid var(--border); padding: 14px 12px; display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
     .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
-    .brand-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-      background: var(--board-light);
-    }
+    .brand-badge { width: 36px; height: 36px; border-radius: 9px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); background: var(--board-light); }
     .brand-badge svg { width: 100%; height: 100%; display: block; }
     .nav-btn { width: 100%; text-align: left; background: transparent; color: var(--muted); border: none; border-radius: 9px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
     .nav-btn:hover, .nav-btn.active { background: var(--panel-2); color: var(--text); }
@@ -90,48 +81,9 @@
 
     .piece { width: 84%; height: 84%; border-radius: 50%; cursor: grab; position: relative; display: grid; place-items: center; touch-action: none; }
     .piece:active { cursor: grabbing; }
-    .piece::before {
-      content: "";
-      width: 72%;
-      height: 72%;
-      border-radius: 50%;
-      pointer-events: none;
-      border: 2px solid var(--ring-groove, rgba(0,0,0,0.22));
-      box-shadow:
-        inset 0 0 0 5px var(--ring-ridge, rgba(255,255,255,0.16)),
-        inset 0 0 0 7px var(--ring-groove, rgba(0,0,0,0.22)),
-        0 1px 1px var(--ring-hi, rgba(255,255,255,0.25));
-    }
-    .piece.white {
-      --ring-groove: rgba(120, 88, 52, 0.34);
-      --ring-ridge: rgba(255, 248, 232, 0.38);
-      --ring-hi: rgba(255, 255, 255, 0.55);
-      background:
-        repeating-radial-gradient(circle at 50% 50%,
-          rgba(145, 110, 70, 0.28) 0px,
-          rgba(145, 110, 70, 0.28) 2px,
-          rgba(255, 246, 224, 0.24) 3px,
-          rgba(120, 88, 52, 0.22) 6px,
-          transparent 8px),
-        radial-gradient(circle at 38% 32%, var(--w-hi, #fffaf0), var(--w-mid, #e7d6b5) 68%, var(--w-lo, #c2a373) 100%);
-      border: 2px solid var(--w-edge, #967446);
-      box-shadow: 0 5px 10px rgba(0,0,0,0.48), inset 0 2px 3px rgba(255,255,255,0.65), inset 0 -3px 5px rgba(80,52,24,0.35);
-    }
-    .piece.black {
-      --ring-groove: rgba(10, 6, 4, 0.55);
-      --ring-ridge: rgba(255, 225, 195, 0.14);
-      --ring-hi: rgba(255, 235, 215, 0.18);
-      background:
-        repeating-radial-gradient(circle at 50% 50%,
-          rgba(15, 10, 7, 0.45) 0px,
-          rgba(15, 10, 7, 0.45) 2px,
-          rgba(255, 225, 195, 0.11) 3px,
-          rgba(15, 10, 7, 0.35) 6px,
-          transparent 8px),
-        radial-gradient(circle at 38% 32%, var(--b-hi, #7d5c48), var(--b-mid, #473124) 68%, var(--b-lo, #221610) 100%);
-      border: 2px solid var(--b-edge, #19100b);
-      box-shadow: 0 5px 10px rgba(0,0,0,0.58), inset 0 2px 2px rgba(255,230,205,0.22), inset 0 -3px 5px rgba(0,0,0,0.65);
-    }
+    .piece::before { content: ""; width: 72%; height: 72%; border-radius: 50%; pointer-events: none; border: 2px solid var(--ring-groove, rgba(0,0,0,0.22)); box-shadow: inset 0 0 0 5px var(--ring-ridge, rgba(255,255,255,0.16)), inset 0 0 0 7px var(--ring-groove, rgba(0,0,0,0.22)), 0 1px 1px var(--ring-hi, rgba(255,255,255,0.25)); }
+    .piece.white { --ring-groove: rgba(120, 88, 52, 0.34); --ring-ridge: rgba(255, 248, 232, 0.38); --ring-hi: rgba(255, 255, 255, 0.55); background: repeating-radial-gradient(circle at 50% 50%, rgba(145, 110, 70, 0.28) 0px, rgba(145, 110, 70, 0.28) 2px, rgba(255, 246, 224, 0.24) 3px, rgba(120, 88, 52, 0.22) 6px, transparent 8px), radial-gradient(circle at 38% 32%, var(--w-hi, #fffaf0), var(--w-mid, #e7d6b5) 68%, var(--w-lo, #c2a373) 100%); border: 2px solid var(--w-edge, #967446); box-shadow: 0 5px 10px rgba(0,0,0,0.48), inset 0 2px 3px rgba(255,255,255,0.65), inset 0 -3px 5px rgba(80,52,24,0.35); }
+    .piece.black { --ring-groove: rgba(10, 6, 4, 0.55); --ring-ridge: rgba(255, 225, 195, 0.14); --ring-hi: rgba(255, 235, 215, 0.18); background: repeating-radial-gradient(circle at 50% 50%, rgba(15, 10, 7, 0.45) 0px, rgba(15, 10, 7, 0.45) 2px, rgba(255, 225, 195, 0.11) 3px, rgba(15, 10, 7, 0.35) 6px, transparent 8px), radial-gradient(circle at 38% 32%, var(--b-hi, #7d5c48), var(--b-mid, #473124) 68%, var(--b-lo, #221610) 100%); border: 2px solid var(--b-edge, #19100b); box-shadow: 0 5px 10px rgba(0,0,0,0.58), inset 0 2px 2px rgba(255,230,205,0.22), inset 0 -3px 5px rgba(0,0,0,0.65); }
     body.set-wood .piece.white { --w-hi:#fff9ec; --w-mid:#e5d2ad; --w-lo:#be9d6b; --w-edge:#8f6d3e; }
     body.set-wood .piece.black { --b-hi:#7a5945; --b-mid:#452f22; --b-lo:#20140e; --b-edge:#170e09; }
     body.set-classic .piece.white { --w-hi:#fffef9; --w-mid:#e3d7be; --w-lo:#b8a684; --w-edge:#8b7a5a; }
@@ -505,7 +457,7 @@
       walnut: { light:"#d6b48c", dark:"#4a2c18", frame:"#24140a" }, ivory: { light:"#faf6ec", dark:"#8c7a6b", frame:"#3f352c" }
     };
     const PIECE_SETS = ["wood", "classic", "glass", "obsidian", "marble", "emerald"];
-    const K_HIS = "dr_v10_his", K_GFX = "dr_v10_gfx", K_PZS = "dr_v10_pzs";
+    const K_HIS = "dr_v11_his", K_GFX = "dr_v11_gfx", K_PZS = "dr_v11_pzs";
     const loadJ = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } };
     const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -516,7 +468,7 @@
     if (!PIECE_SETS.includes(gfx.pieceSet)) gfx.pieceSet = "wood";
 
     let authUser = null, myProfile = null, viewedProfileId = null, profileRequestSeq = 0, leaderboardProfiles = [], friendProfiles = [], incomingInvites = [];
-    let onlineUserIds = new Set(), presenceChannel = null;
+    let onlineUserIds = new Set(), presenceChannel = null, mmChannel = null;
     let selectedBot = null, botMode = false, lbPool = "all";
     let timeControl = { pool:"blitz", baseSec:180, incSec:0, label:"3 min" }, whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
     let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "", onlineOpponentId = null, activeGameId = null;
@@ -706,14 +658,14 @@
     document.getElementById("friendSearchBtn").addEventListener("click", async () => { if (!requireAuth(() => {}) || !sb) return; const q = document.getElementById("friendSearchInput").value.trim(); if (!q) return; const { data } = await sb.from("profiles").select("*").ilike("username", `%${q}%`).limit(15); const list = (data || []).filter(p => p.id !== authUser.id); renderPlayerCards(document.getElementById("friendSearchResults"), list, "search"); });
     async function addFriend(friendId) { if (!requireAuth(() => {}) || !sb) return; await sb.from("friendships").upsert({ user_id: authUser.id, friend_id: friendId }); playSfx("notify"); loadFriendsAndInvites(); }
     async function sendMatchInvite(toUserId, toUsername) { if (!requireAuth(() => {}) || !sb) return; const roomName = "invite:" + authUser.id.slice(0, 6) + "_" + toUserId.slice(0, 6) + "_" + Date.now().toString(36); const { error } = await sb.from("match_invites").insert({ from_user: authUser.id, to_user: toUserId, pool: timeControl.pool, status: "pending", room_name: roomName }); if (error) { alert(error.message); return; } playSfx("notify"); await subscribeSupabaseRoom(roomName, "white", toUsername, "", toUserId); }
-    async function acceptInvite(inviteId, roomName, fromUsername, fromUserId) { if (!sb) return; await sb.from("match_invites").update({ status: "accepted" }).eq("id", inviteId); loadFriendsAndInvites(); await subscribeSupabaseRoom(roomName, "black", fromUsername, "", fromUserId); }
+    async function acceptInvite(inviteId, roomName, fromUsername, fromUserId) { if (!sb) return; const { error } = await sb.from("match_invites").update({ status: "accepted" }).eq("id", inviteId); if (error) { alert(error.message); return; } loadFriendsAndInvites(); await subscribeSupabaseRoom(roomName, "black", fromUsername, "", fromUserId); }
     async function declineInvite(inviteId) { if (!sb) return; await sb.from("match_invites").update({ status: "declined" }).eq("id", inviteId); loadFriendsAndInvites(); }
 
     function renderHistory() { const tb = document.getElementById("historyBody"); tb.innerHTML = historyGames.length ? historyGames.map((g, i) => `<tr><td>${g.date}</td><td>${escapeHtml(g.opponent)}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("") : `<tr><td colspan="6" class="muted">—</td></tr>`; tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => { const g = historyGames[Number(btn.dataset.hi)]; if (!g?.snapshots?.length) return; snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves||[])]; viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView"); })); }
     document.getElementById("clearHistoryBtn").addEventListener("click", () => { historyGames = []; saveJ(K_HIS, historyGames); renderHistory(); });
 
     const botsGrid = document.getElementById("botsGrid");
-    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(() => { cleanupOnlineChannel(); onlineActive = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
+    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(async () => { await cleanupMatchmakingChannel(); await cleanupOnlineChannel(); onlineActive = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
 
     document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number); timeControl = { pool:btn.dataset.pool, baseSec, incSec, label:btn.textContent.trim() }; whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI(); }));
     const fmtClock = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
@@ -841,11 +793,11 @@
     closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
 
     async function signInWithGoogle() { authMsg.textContent = ""; if (!sb?.auth) { authMsg.textContent = "Supabase Auth is not available."; return; } const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } }); if (error) authMsg.textContent = error.message; }
-    async function signOutAll() { await stopPresence(); if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; profileRequestSeq++; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
+    async function signOutAll() { await cleanupMatchmakingChannel(); await cleanupOnlineChannel(); await stopPresence(); if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; profileRequestSeq++; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
 
     async function applySession(session) {
       const user = session?.user || null;
-      if (!user) { await stopPresence(); authUser = null; myProfile = null; viewedProfileId = null; profileRequestSeq++; syncAccountUI(); return; }
+      if (!user) { await cleanupMatchmakingChannel(); await stopPresence(); authUser = null; myProfile = null; viewedProfileId = null; profileRequestSeq++; syncAccountUI(); return; }
       authUser = user; authModal.classList.remove("open");
       startPresence();
       const { data: prof, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
@@ -873,9 +825,39 @@
     logoutBtn.addEventListener("click", signOutAll);
     if (sb?.auth) { sb.auth.getSession().then(({data})=>applySession(data?.session)); sb.auth.onAuthStateChange((_e,s)=>applySession(s)); }
 
-    homePlayBtn.addEventListener("click",()=>requireAuth(()=>{botMode=false;selectedBot=null;switchView("playView",true);startNewGame(false);}));
-    homePuzzleBtn.addEventListener("click",()=>switchView("puzzleView"));
-    newGameBtn.addEventListener("click",()=>startNewGame(true));
+    async function cleanupMatchmakingChannel() { if (mmChannel && sb) { try { await sb.removeChannel(mmChannel); } catch {} } mmChannel = null; }
+    async function startMatchmaking() {
+      if (!requireAuth(() => {}) || !sb) return;
+      await cleanupMatchmakingChannel();
+      await cleanupOnlineChannel();
+      botMode = false; selectedBot = null; onlineActive = false;
+      switchView("playView", true); startNewGame(false);
+      document.getElementById("statusBox").textContent = `Searching for ${timeControl.pool} opponent...`;
+
+      const poolKey = `mm_${timeControl.pool}_${timeControl.baseSec}_${timeControl.incSec}`;
+      mmChannel = sb.channel(poolKey, { config: { presence: { key: authUser.id } } });
+      let matched = false;
+      mmChannel.on("presence", { event: "sync" }, async () => {
+        if (matched) return;
+        const peers = Object.keys(mmChannel.presenceState() || {}).filter(id => id !== authUser.id);
+        if (!peers.length) return;
+        matched = true;
+        const oppId = peers[0];
+        const roomName = "mm:" + [authUser.id, oppId].sort().join("_");
+        const role = authUser.id < oppId ? "white" : "black";
+        await cleanupMatchmakingChannel();
+        await subscribeSupabaseRoom(roomName, role, "Opponent", "", oppId);
+      });
+      mmChannel.subscribe(async status => {
+        if (status === "SUBSCRIBED") {
+          await mmChannel.track({ user_id: authUser.id, pool: timeControl.pool, at: Date.now() });
+        }
+      });
+    }
+
+    homePlayBtn.addEventListener("click", () => startMatchmaking());
+    homePuzzleBtn.addEventListener("click", () => switchView("puzzleView"));
+    newGameBtn.addEventListener("click", () => { if (onlineActive) startNewGame(true); else startMatchmaking(); });
     drawBtn.addEventListener("click", () => { if (gameOver) return; if (!onlineActive) { finishGame("draw", "Draw agreed"); return; } sendOnlinePayload({ type:"draw_offer", from:onlineRole }); document.getElementById("statusBox").textContent = "Draw offer sent to opponent..."; });
     document.getElementById("acceptDrawBtn").addEventListener("click", () => { document.getElementById("drawBanner").classList.remove("active"); sendOnlinePayload({ type:"draw_accept" }); finishGame("draw", "Draw agreed"); });
     document.getElementById("declineDrawBtn").addEventListener("click", () => { document.getElementById("drawBanner").classList.remove("active"); sendOnlinePayload({ type:"draw_decline" }); document.getElementById("statusBox").textContent = "Draw declined."; });
@@ -890,9 +872,18 @@
     puzzleNextBtn.addEventListener("click",()=>loadPuzzle(currentPuzzleIdx+1));
 
     async function cleanupOnlineChannel() { if (onlineChannel && sb) { try { await sb.removeChannel(onlineChannel); } catch {} } onlineChannel = null; }
+    async function leaveInviteMatch() {
+      if (onlineActive) sendOnlinePayload({ type:"end", result:"win", reason:"Opponent left the match" });
+      await cleanupOnlineChannel();
+      onlineActive = false; botMode = false; selectedBot = null; flipped = false;
+      activeGameId = ""; currentRoom = ""; onlineOpponentName = ""; onlineOpponentId = null;
+      syncAccountUI();
+    }
     async function subscribeSupabaseRoom(channelName, role, opponentName = "", gameId = "", opponentId = null) {
       if (!requireAuth(() => {})) return;
-      await cleanupOnlineChannel(); botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; flipped=role==="black";
+      await cleanupMatchmakingChannel();
+      await cleanupOnlineChannel();
+      botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; flipped=role==="black";
       if (sb) {
         onlineChannel = sb.channel(channelName, { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"game_event" }, ({ payload }) => {
           if (!payload || payload.senderId===clientId) return;
@@ -904,7 +895,11 @@
           else if (payload.type==="draw_decline") { playSfx("notify"); document.getElementById("statusBox").textContent = "Opponent declined draw."; }
           else if (payload.type==="reset") startNewGame(false);
           else if (payload.type==="end") finishGame(payload.result, payload.reason || "Opponent left");
-        }).subscribe();
+        }).subscribe(status => {
+          if (status === "SUBSCRIBED") {
+            document.getElementById("statusBox").textContent = role === "white" ? "Matched as White. Your turn!" : "Matched as Black. Waiting for White...";
+          }
+        });
       }
       switchView("playView", true); startNewGame(false);
     }
