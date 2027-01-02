@@ -1110,26 +1110,73 @@
       switchView("playView", true); startNewGame(false); setMmQueueUI(true);
       const statusEl = document.getElementById("statusBox"), pool = timeControl.pool;
       statusEl.textContent = `Searching ${pool} queue... (0s / 20s)`;
+
+      const staleIso = new Date(Date.now() - 30000).toISOString();
       await sb.from("match_queue").delete().eq("user_id", authUser.id);
-      const { data: waiting } = await sb.from("match_queue").select("*").eq("pool", pool).is("room_name", null).neq("user_id", authUser.id).order("created_at", { ascending: true }).limit(1);
+      await sb.from("match_queue").delete().lt("created_at", staleIso);
+
+      const freshIso = new Date(Date.now() - 25000).toISOString();
+      const { data: waiting } = await sb
+        .from("match_queue")
+        .select("*")
+        .eq("pool", pool)
+        .is("room_name", null)
+        .neq("user_id", authUser.id)
+        .gte("created_at", freshIso)
+        .order("created_at", { ascending: true })
+        .limit(1);
+
       if (waiting && waiting.length) {
-        const opp = waiting[0], roomName = "q:" + [authUser.id, opp.user_id].sort().join("_") + "_" + Date.now().toString(36);
-        await sb.from("match_queue").update({ room_name: roomName, matched_with: authUser.id }).eq("id", opp.id);
-        stopMatchmakingTimers(); await subscribeSupabaseRoom(roomName, "black", opp.username || "Opponent", "", opp.user_id); return;
+        const opp = waiting[0];
+        const roomName = "q:" + [authUser.id, opp.user_id].sort().join("_") + "_" + Date.now().toString(36);
+        const { data: claimed } = await sb
+          .from("match_queue")
+          .update({ room_name: roomName, matched_with: authUser.id })
+          .eq("id", opp.id)
+          .is("room_name", null)
+          .select()
+          .maybeSingle();
+
+        if (claimed) {
+          stopMatchmakingTimers();
+          await subscribeSupabaseRoom(roomName, "black", opp.username || "Opponent", "", opp.user_id);
+          return;
+        }
       }
-      const { data: inserted, error } = await sb.from("match_queue").insert({ user_id: authUser.id, username: myProfile?.username || "Player", pool, variant: VARIANT, room_name: null }).select().single();
-      if (error || !inserted) { stopMatchmakingTimers(); matchWaiting = false; renderClocks(); renderBoard(); statusEl.textContent = error?.message || "Queue error."; return; }
+
+      const { data: inserted, error } = await sb
+        .from("match_queue")
+        .insert({ user_id: authUser.id, username: myProfile?.username || "Player", pool, variant: VARIANT, room_name: null })
+        .select()
+        .single();
+
+      if (error || !inserted) {
+        stopMatchmakingTimers(); matchWaiting = false; renderClocks(); renderBoard();
+        statusEl.textContent = error?.message || "Queue error.";
+        return;
+      }
       mmRowId = inserted.id;
+
       let sec = 0;
       mmTimer = setInterval(async () => {
-        sec += 2; statusEl.textContent = `Searching ${pool} queue... (${sec}s / 20s)`;
+        if (!matchWaiting || onlineActive) return;
+        sec += 2;
+        statusEl.textContent = `Searching ${pool} queue... (${sec}s / 20s)`;
         const { data: row } = await sb.from("match_queue").select("*").eq("id", inserted.id).maybeSingle();
         if (row?.room_name) {
-          stopMatchmakingTimers(); let oppName = "Opponent";
-          if (row.matched_with) { try { const { data: prof } = await sb.from("profiles").select("username").eq("id", row.matched_with).maybeSingle(); if (prof?.username) oppName = prof.username; } catch {} }
-          await clearMyQueueRow(); await subscribeSupabaseRoom(row.room_name, "white", oppName, "", row.matched_with || null);
+          stopMatchmakingTimers();
+          let oppName = "Opponent";
+          if (row.matched_with) {
+            try {
+              const { data: prof } = await sb.from("profiles").select("username").eq("id", row.matched_with).maybeSingle();
+              if (prof?.username) oppName = prof.username;
+            } catch {}
+          }
+          await clearMyQueueRow();
+          await subscribeSupabaseRoom(row.room_name, "white", oppName, "", row.matched_with || null);
         }
       }, 2000);
+
       mmTimeoutTimer = setTimeout(() => { startRatedBotFallback(); }, 20000);
     }
 
