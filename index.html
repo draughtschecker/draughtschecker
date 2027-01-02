@@ -863,7 +863,41 @@
 
     function updatePremoveUI() { const banner = document.getElementById("premoveBanner"); if (premove) { banner.classList.add("active"); document.getElementById("premoveText").textContent = `Premove: ${premove.from[0]},${premove.from[1]} → ${premove.to[0]},${premove.to[1]}`; } else banner.classList.remove("active"); }
     document.getElementById("clearPremoveBtn").addEventListener("click", () => { premove = null; updatePremoveUI(); renderBoard(); });
-    function getPseudoPremoveMoves(b, r, c, color) { const p = b[r][c]; if (!p || p.color!==color) return []; const out = []; if (!p.king) { const forwardDirs = color==="white"?[[-1,-1],[-1,1]]:[[1,-1],[1,1]]; for (const [dr,dc] of forwardDirs) { const nr=r+dr,nc=c+dc,jr=r+dr*2,jc=c+dc*2; if (inB(nr,nc)&&!b[nr][nc]) out.push({from:[r,c],to:[nr,nc],capture:null}); if (inB(jr,jc)&&!b[jr][jc]) out.push({from:[r,c],to:[jr,jc],capture:[nr,nc]}); } } else for (const [dr,dc] of DIRS) { let nr=r+dr,nc=c+dc; while (inB(nr,nc)) { if (!b[nr][nc]) out.push({from:[r,c],to:[nr,nc],capture:null}); nr+=dr; nc+=dc; } } return out; }
+
+    // FIX: Premove zamanı yalnız real 1-xana gediş və ya mövcud rəqib daşı üzərindən vurma göstərilir
+    function getPseudoPremoveMoves(b, r, c, color) {
+      const p = b[r][c];
+      if (!p || p.color !== color) return [];
+      const out = [];
+      if (!p.king) {
+        const forwardDirs = color === "white" ? [[-1, -1], [-1, 1]] : [[1, -1], [1, 1]];
+        for (const [dr, dc] of forwardDirs) {
+          const nr = r + dr, nc = c + dc;
+          if (inB(nr, nc) && !b[nr][nc]) out.push({ from: [r, c], to: [nr, nc], capture: null });
+        }
+        for (const [dr, dc] of DIRS) {
+          const mr = r + dr, mc = c + dc, jr = r + dr * 2, jc = c + dc * 2;
+          if (inB(jr, jc) && b[mr]?.[mc] && b[mr][mc].color !== color && !b[jr][jc]) {
+            out.push({ from: [r, c], to: [jr, jc], capture: [mr, mc] });
+          }
+        }
+      } else {
+        for (const [dr, dc] of DIRS) {
+          let nr = r + dr, nc = c + dc, enemy = null;
+          while (inB(nr, nc)) {
+            if (!b[nr][nc]) {
+              out.push({ from: [r, c], to: [nr, nc], capture: enemy });
+            } else {
+              if (b[nr][nc].color === color || enemy) break;
+              enemy = [nr, nc];
+            }
+            nr += dr; nc += dc;
+          }
+        }
+      }
+      return out;
+    }
+
     function tryExecutePremove() { const myColor = onlineActive ? onlineRole : "white"; if (!premove || gameOver || animating || turn!==myColor) return false; const pm = premove; premove = null; updatePremoveUI(); const exact = getAllMoves(board, myColor, null).find(m => m.from[0]===pm.from[0] && m.from[1]===pm.from[1] && m.to[0]===pm.to[0] && m.to[1]===pm.to[1]); if (!exact) return false; commitPlayMove(exact); return true; }
 
     function getBotThinkMs(pool, locked, isCapture) {
