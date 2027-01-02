@@ -418,8 +418,9 @@
       az: { nav_home:"Ana səhifə", nav_play:"Oyna", nav_history:"Tarixçə", nav_tutorial:"Təlim", nav_puzzle:"Tapmacalar (50)", nav_lb:"Liderlik", nav_online:"Onlayn", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Daxil ol", home_sub:"Düz 8×8 taxta • Rus şaşkisi • Yalnız Google girişi ilə oyun • Bullet (100), Blitz (150), Rapid (200).", play_now:"Oyuna başla", open_puzzles:"50 Tapmaca", about_title:"draughtschecker.com haqqında", solved_label:"Həll olundu", new_game:"Yeni oyun", bots_sub:"100–1260 ELO arası 32 bot.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Növbəti" }
     };
 
+    const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
     const getTitle = elo => elo >= 1000 ? "GM" : elo >= 600 ? "FM" : elo >= 350 ? "IM" : elo >= 200 ? "IFM" : "";
-    const formatNamedTitle = (name, elo) => { const t = getTitle(elo); return t ? `<span class="title-badge">${t}</span>${name}` : name; };
+    const formatNamedTitle = (name, elo) => { const t = getTitle(elo); const safe = escapeHtml(name); return t ? `<span class="title-badge">${t}</span>${safe}` : safe; };
     const BOT_NAMES = ["Novice Leo","Rookie Maya","Tariq Mansour","Elena Rostova","Mateo Silva","Sofia Lindholm","Kamran Aliyev","Viktor Koval","Aysel Mammadova","Lukas Weber","Hana Sato","Omar Haddad","Chloe Dubois","Dmitry Volkov","Priya Nair","Jonas Lind","Amara Okafor","Rafael Costa","Mei Lin","Sander Bakker","Zara Khan","Eirik Solberg","Nadia Petrova","Caleb Wright","Ines Morales","Farid Karimov","Klara Novak","Henrik Dahl","Yusuf Demir","Tessa Moore","Gael Moreau","Grandmaster Soren"];
     const botStrength = elo => elo <= 140 ? { depth:1, blunder:0.78, noise:3.8 } : elo <= 260 ? { depth:1, blunder:0.55, noise:2.2 } : elo <= 420 ? { depth:2, blunder:0.34, noise:1.2 } : elo <= 650 ? { depth:3, blunder:0.18, noise:0.65 } : elo <= 920 ? { depth:4, blunder:0.07, noise:0.25 } : { depth:5, blunder:0.01, noise:0.05 };
     const BOTS = BOT_NAMES.map((name, i) => { const elo = 100 + i * 37; return { name, elo, ...botStrength(elo) }; });
@@ -429,7 +430,7 @@
       walnut: { light:"#d6b48c", dark:"#4a2c18", frame:"#24140a" }, ivory: { light:"#faf6ec", dark:"#8c7a6b", frame:"#3f352c" }
     };
     const PIECE_SETS = ["wood", "classic", "glass", "obsidian", "marble", "emerald"];
-    const K_HIS = "dr_v7_his", K_GFX = "dr_v7_gfx", K_PZS = "dr_v7_pzs";
+    const K_HIS = "dr_v8_his", K_GFX = "dr_v8_gfx", K_PZS = "dr_v8_pzs";
     const loadJ = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } };
     const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -440,7 +441,7 @@
     if (!BOARD_THEMES[gfx.board]) gfx.board = "green";
     if (!PIECE_SETS.includes(gfx.pieceSet)) gfx.pieceSet = "wood";
 
-    let authUser = null, myProfile = null, viewedProfileId = null, leaderboardProfiles = [], friendProfiles = [], incomingInvites = [];
+    let authUser = null, myProfile = null, viewedProfileId = null, profileRequestSeq = 0, leaderboardProfiles = [], friendProfiles = [], incomingInvites = [];
     let selectedBot = null, botMode = false, lbPool = "all";
     let timeControl = { pool:"blitz", baseSec:180, incSec:0, label:"3 min" }, whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
     let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "", onlineOpponentId = null, activeGameId = null;
@@ -493,35 +494,112 @@
     }
 
     async function loadCloudLeaderboard() { if (!authUser || !sb) return; const { data } = await sb.from("profiles").select("id,username,bullet_elo,blitz_elo,rapid_elo,wins,losses,created_at").order("blitz_elo", { ascending: false }).limit(50); leaderboardProfiles = Array.isArray(data) ? data : []; renderLeaderboard(); }
-    function renderLeaderboard() { const tb = document.getElementById("leaderboardBody"); const list = leaderboardProfiles.slice().sort((a, b) => lbPool==="all" ? (b.bullet_elo+b.blitz_elo+b.rapid_elo)-(a.bullet_elo+a.blitz_elo+a.rapid_elo) : b[`${lbPool}_elo`]-a[`${lbPool}_elo`]); tb.innerHTML = list.length ? list.map((p, i) => `<tr class="${p.id===myProfile?.id?"lb-row me":""}"><td><span class="rank-badge ${i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":""}">${i+1}</span></td><td><button class="small-btn" style="margin:0;background:transparent;border:none;color:inherit;padding:0;font-weight:800;" onclick="openProfile('${p.id}')">${formatNamedTitle(p.username, p.rapid_elo)}</button></td><td>${p.bullet_elo}</td><td>${p.blitz_elo}</td><td>${p.rapid_elo}</td></tr>`).join("") : `<tr><td colspan="5" class="muted">Sign in with Google.</td></tr>`; }
+    function renderLeaderboard() {
+      const tb = document.getElementById("leaderboardBody");
+      const list = leaderboardProfiles.slice().sort((a, b) => lbPool==="all" ? (b.bullet_elo+b.blitz_elo+b.rapid_elo)-(a.bullet_elo+a.blitz_elo+a.rapid_elo) : b[`${lbPool}_elo`]-a[`${lbPool}_elo`]);
+      tb.innerHTML = list.length ? list.map((p, i) => `<tr class="${p.id===myProfile?.id?"lb-row me":""}"><td><span class="rank-badge ${i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":""}">${i+1}</span></td><td><button class="small-btn lb-prof-btn" type="button" data-pid="${escapeHtml(p.id)}" style="margin:0;background:transparent;border:none;color:inherit;padding:0;font-weight:800;">${formatNamedTitle(p.username, p.rapid_elo)}</button></td><td>${p.bullet_elo}</td><td>${p.blitz_elo}</td><td>${p.rapid_elo}</td></tr>`).join("") : `<tr><td colspan="5" class="muted">Sign in with Google.</td></tr>`;
+      tb.querySelectorAll(".lb-prof-btn").forEach(btn => btn.addEventListener("click", () => openProfile(btn.dataset.pid)));
+    }
     document.querySelectorAll("[data-lbpool]").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("[data-lbpool]").forEach(x => x.classList.remove("active")); b.classList.add("active"); lbPool = b.dataset.lbpool; renderLeaderboard(); }));
 
     async function openProfile(profileId) {
       if (!requireAuth(() => {}) || !sb) return;
-      const targetId = profileId || myProfile?.id; if (!targetId) return;
-      viewedProfileId = targetId; switchView("profileView", true);
-      const { data: prof } = await sb.from("profiles").select("*").eq("id", targetId).single(); if (!prof) return;
-      const { count: likesCount } = await sb.from("profile_likes").select("*", { count: "exact", head: true }).eq("profile_id", targetId);
-      const { data: myLike } = await sb.from("profile_likes").select("profile_id").eq("profile_id", targetId).eq("liker_id", authUser.id).maybeSingle();
+      const targetId = profileId || myProfile?.id;
+      if (!targetId) return;
+      const reqId = ++profileRequestSeq;
+      viewedProfileId = targetId;
+
+      document.getElementById("profName").textContent = "Loading...";
+      document.getElementById("profJoined").textContent = "Joined: —";
+      document.getElementById("profActions").innerHTML = "";
+      document.getElementById("profileGamesBody").innerHTML = `<tr><td colspan="4" class="muted">Loading...</td></tr>`;
+      switchView("profileView", true);
+
+      const { data: prof, error: profErr } = await sb.from("profiles").select("*").eq("id", targetId).maybeSingle();
+      if (reqId !== profileRequestSeq) return;
+      if (profErr || !prof) { document.getElementById("profName").textContent = "Profile not found"; return; }
+
+      const [{ count: likesCount }, { data: myLike }, { data: games }] = await Promise.all([
+        sb.from("profile_likes").select("*", { count: "exact", head: true }).eq("profile_id", targetId),
+        sb.from("profile_likes").select("profile_id").eq("profile_id", targetId).eq("liker_id", authUser.id).maybeSingle(),
+        sb.from("games").select("*").or(`white_id.eq.${targetId},black_id.eq.${targetId}`).order("played_at", { ascending: false }).limit(20)
+      ]);
+      if (reqId !== profileRequestSeq) return;
+
       document.getElementById("profName").innerHTML = formatNamedTitle(prof.username, prof.rapid_elo);
-      document.getElementById("profJoined").textContent = `Joined: ${new Date(prof.created_at).toLocaleDateString()}`;
-      document.getElementById("profBullet").textContent = prof.bullet_elo; document.getElementById("profBlitz").textContent = prof.blitz_elo; document.getElementById("profRapid").textContent = prof.rapid_elo;
-      document.getElementById("profRecord").textContent = `${prof.wins} / ${prof.losses}`;
+      document.getElementById("profJoined").textContent = `Joined: ${prof.created_at ? new Date(prof.created_at).toLocaleDateString() : "—"}`;
+      document.getElementById("profBullet").textContent = prof.bullet_elo ?? 100;
+      document.getElementById("profBlitz").textContent = prof.blitz_elo ?? 150;
+      document.getElementById("profRapid").textContent = prof.rapid_elo ?? 200;
+      document.getElementById("profRecord").textContent = `${prof.wins ?? 0} / ${prof.losses ?? 0}`;
       document.getElementById("likeProfileBtn").textContent = `${myLike ? "Liked" : "Like"} (${likesCount || 0})`;
       document.getElementById("backToMyProfileBtn").classList.toggle("hidden-btn", !myProfile || targetId === myProfile.id);
-      document.getElementById("profActions").innerHTML = (targetId !== authUser.id) ? `<button class="btn" style="width:auto;" onclick="sendMatchInvite('${prof.id}','${prof.username.replace(/'/g,"")}')">Challenge to Match</button>` : "";
+
+      const actionsEl = document.getElementById("profActions");
+      actionsEl.innerHTML = "";
+      if (targetId !== authUser.id) {
+        const btn = document.createElement("button");
+        btn.className = "btn"; btn.style.width = "auto"; btn.type = "button"; btn.textContent = "Challenge to Match";
+        btn.addEventListener("click", () => sendMatchInvite(prof.id, prof.username));
+        actionsEl.appendChild(btn);
+      }
+
+      document.getElementById("profileGamesBody").innerHTML = (games && games.length)
+        ? games.map(g => `<tr><td>${new Date(g.played_at || g.created_at || Date.now()).toLocaleDateString()}</td><td>${escapeHtml(g.white_user || "White")} vs ${escapeHtml(g.black_user || "Black")}</td><td>${escapeHtml(g.pool || "blitz")}</td><td>${escapeHtml(g.result || "—")}</td></tr>`).join("")
+        : `<tr><td colspan="4" class="muted">No cloud matches yet.</td></tr>`;
     }
     document.getElementById("backToMyProfileBtn").addEventListener("click", () => { if (myProfile) openProfile(myProfile.id); });
     document.getElementById("likeProfileBtn").addEventListener("click", async () => { if (!requireAuth(() => {}) || !viewedProfileId || !sb) return; const { data: existing } = await sb.from("profile_likes").select("profile_id").eq("profile_id", viewedProfileId).eq("liker_id", authUser.id).maybeSingle(); if (existing) await sb.from("profile_likes").delete().eq("profile_id", viewedProfileId).eq("liker_id", authUser.id); else await sb.from("profile_likes").insert({ profile_id: viewedProfileId, liker_id: authUser.id }); playSfx("notify"); openProfile(viewedProfileId); });
 
-    async function loadFriendsAndInvites() { if (!authUser || !sb) return; const { data: frRows } = await sb.from("friendships").select("friend_id").eq("user_id", authUser.id); const ids = (frRows || []).map(r => r.friend_id); if (ids.length) { const { data: profs } = await sb.from("profiles").select("*").in("id", ids); friendProfiles = profs || []; } else friendProfiles = []; document.getElementById("friendsList").innerHTML = friendProfiles.length ? friendProfiles.map(p => `<div class="friend-card"><div class="bot-top"><strong>${formatNamedTitle(p.username, p.rapid_elo)}</strong><span class="bot-rating">${p.blitz_elo} Blitz</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="small-btn" onclick="openProfile('${p.id}')">View Profile</button><button class="btn" style="width:auto;padding:7px 12px;" onclick="sendMatchInvite('${p.id}','${p.username.replace(/'/g,"")}')">Challenge</button></div></div>`).join("") : `<div class="muted">No friends yet.</div>`; const { data: invs } = await sb.from("match_invites").select("*, profiles!match_invites_from_user_fkey(username,blitz_elo)").eq("to_user", authUser.id).eq("status", "pending").order("created_at", { ascending: false }); incomingInvites = invs || []; document.getElementById("incomingInvitesList").innerHTML = incomingInvites.length ? incomingInvites.map(inv => `<div class="friend-card"><div><strong>${inv.profiles?.username || "Player"}</strong> invited you (${inv.pool})</div><div style="display:flex;gap:8px;"><button class="btn" style="width:auto;padding:7px 12px;" onclick="acceptInvite('${inv.id}','${inv.room_name}','${(inv.profiles?.username||"Opponent").replace(/'/g,"")}','${inv.from_user}')">Accept</button><button class="small-btn" onclick="declineInvite('${inv.id}')">Decline</button></div></div>`).join("") : `<div class="muted">No pending invites.</div>`; }
-    document.getElementById("friendSearchBtn").addEventListener("click", async () => { if (!requireAuth(() => {}) || !sb) return; const q = document.getElementById("friendSearchInput").value.trim(); if (!q) return; const { data } = await sb.from("profiles").select("*").ilike("username", `%${q}%`).limit(15); const list = (data || []).filter(p => p.id !== authUser.id); document.getElementById("friendSearchResults").innerHTML = list.length ? list.map(p => `<div class="friend-card"><div class="bot-top"><strong>${p.username}</strong><span class="bot-rating">${p.blitz_elo} Blitz</span></div><div style="display:flex;gap:8px;"><button class="small-btn" onclick="openProfile('${p.id}')">Profile</button><button class="btn" style="width:auto;padding:7px 12px;" onclick="addFriend('${p.id}')">Add Friend</button></div></div>`).join("") : `<div class="muted">No players found.</div>`; });
+    function renderPlayerCards(container, list, mode) {
+      container.innerHTML = "";
+      if (!list.length) { container.innerHTML = `<div class="muted">${mode === "search" ? "No players found." : "No friends yet."}</div>`; return; }
+      list.forEach(p => {
+        const card = document.createElement("div"); card.className = "friend-card";
+        card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(p.username, p.rapid_elo)}</strong><span class="bot-rating">${p.blitz_elo} Blitz</span></div><div class="friend-actions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>`;
+        const actions = card.querySelector(".friend-actions");
+        const profBtn = document.createElement("button"); profBtn.className = "small-btn"; profBtn.type = "button"; profBtn.textContent = mode === "search" ? "Profile" : "View Profile";
+        profBtn.addEventListener("click", () => openProfile(p.id)); actions.appendChild(profBtn);
+        if (mode === "search") {
+          const addBtn = document.createElement("button"); addBtn.className = "btn"; addBtn.style.cssText = "width:auto;padding:7px 12px;"; addBtn.type = "button"; addBtn.textContent = "Add Friend";
+          addBtn.addEventListener("click", () => addFriend(p.id)); actions.appendChild(addBtn);
+        } else {
+          const chBtn = document.createElement("button"); chBtn.className = "btn"; chBtn.style.cssText = "width:auto;padding:7px 12px;"; chBtn.type = "button"; chBtn.textContent = "Challenge";
+          chBtn.addEventListener("click", () => sendMatchInvite(p.id, p.username)); actions.appendChild(chBtn);
+        }
+        container.appendChild(card);
+      });
+    }
+
+    async function loadFriendsAndInvites() {
+      if (!authUser || !sb) return;
+      const { data: frRows } = await sb.from("friendships").select("friend_id").eq("user_id", authUser.id);
+      const ids = (frRows || []).map(r => r.friend_id);
+      if (ids.length) { const { data: profs } = await sb.from("profiles").select("*").in("id", ids); friendProfiles = profs || []; } else friendProfiles = [];
+      renderPlayerCards(document.getElementById("friendsList"), friendProfiles, "friends");
+
+      const { data: invs } = await sb.from("match_invites").select("*, profiles!match_invites_from_user_fkey(username,blitz_elo)").eq("to_user", authUser.id).eq("status", "pending").order("created_at", { ascending: false });
+      incomingInvites = invs || [];
+      const invEl = document.getElementById("incomingInvitesList"); invEl.innerHTML = "";
+      if (!incomingInvites.length) { invEl.innerHTML = `<div class="muted">No pending invites.</div>`; return; }
+      incomingInvites.forEach(inv => {
+        const card = document.createElement("div"); card.className = "friend-card";
+        card.innerHTML = `<div><strong>${escapeHtml(inv.profiles?.username || "Player")}</strong> invited you (${escapeHtml(inv.pool)})</div><div class="inv-actions" style="display:flex;gap:8px;"></div>`;
+        const row = card.querySelector(".inv-actions");
+        const acc = document.createElement("button"); acc.className = "btn"; acc.style.cssText = "width:auto;padding:7px 12px;"; acc.type = "button"; acc.textContent = "Accept";
+        acc.addEventListener("click", () => acceptInvite(inv.id, inv.room_name, inv.profiles?.username || "Opponent", inv.from_user));
+        const dec = document.createElement("button"); dec.className = "small-btn"; dec.type = "button"; dec.textContent = "Decline";
+        dec.addEventListener("click", () => declineInvite(inv.id));
+        row.append(acc, dec); invEl.appendChild(card);
+      });
+    }
+    document.getElementById("friendSearchBtn").addEventListener("click", async () => { if (!requireAuth(() => {}) || !sb) return; const q = document.getElementById("friendSearchInput").value.trim(); if (!q) return; const { data } = await sb.from("profiles").select("*").ilike("username", `%${q}%`).limit(15); const list = (data || []).filter(p => p.id !== authUser.id); renderPlayerCards(document.getElementById("friendSearchResults"), list, "search"); });
     async function addFriend(friendId) { if (!requireAuth(() => {}) || !sb) return; await sb.from("friendships").upsert({ user_id: authUser.id, friend_id: friendId }); playSfx("notify"); loadFriendsAndInvites(); }
     async function sendMatchInvite(toUserId, toUsername) { if (!requireAuth(() => {}) || !sb) return; const roomName = "invite:" + authUser.id.slice(0, 6) + "_" + toUserId.slice(0, 6) + "_" + Date.now().toString(36); const { error } = await sb.from("match_invites").insert({ from_user: authUser.id, to_user: toUserId, pool: timeControl.pool, status: "pending", room_name: roomName }); if (error) { alert(error.message); return; } playSfx("notify"); await subscribeSupabaseRoom(roomName, "white", toUsername, "", toUserId); }
     async function acceptInvite(inviteId, roomName, fromUsername, fromUserId) { if (!sb) return; await sb.from("match_invites").update({ status: "accepted" }).eq("id", inviteId); loadFriendsAndInvites(); await subscribeSupabaseRoom(roomName, "black", fromUsername, "", fromUserId); }
     async function declineInvite(inviteId) { if (!sb) return; await sb.from("match_invites").update({ status: "declined" }).eq("id", inviteId); loadFriendsAndInvites(); }
 
-    function renderHistory() { const tb = document.getElementById("historyBody"); tb.innerHTML = historyGames.length ? historyGames.map((g, i) => `<tr><td>${g.date}</td><td>${g.opponent}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("") : `<tr><td colspan="6" class="muted">—</td></tr>`; tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => { const g = historyGames[Number(btn.dataset.hi)]; if (!g?.snapshots?.length) return; snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves||[])]; viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView"); })); }
+    function renderHistory() { const tb = document.getElementById("historyBody"); tb.innerHTML = historyGames.length ? historyGames.map((g, i) => `<tr><td>${g.date}</td><td>${escapeHtml(g.opponent)}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("") : `<tr><td colspan="6" class="muted">—</td></tr>`; tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => { const g = historyGames[Number(btn.dataset.hi)]; if (!g?.snapshots?.length) return; snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves||[])]; viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView"); })); }
     document.getElementById("clearHistoryBtn").addEventListener("click", () => { historyGames = []; saveJ(K_HIS, historyGames); renderHistory(); });
 
     const botsGrid = document.getElementById("botsGrid");
@@ -594,7 +672,7 @@
       if (id==="puzzleView")loadPuzzle(currentPuzzleIdx);
       if (id==="leaderboardView")loadCloudLeaderboard();
       if (id==="historyView")renderHistory();
-      if (id==="profileView")openProfile(viewedProfileId || myProfile?.id);
+      if (id==="profileView" && !bypassAuthGuard) openProfile(viewedProfileId || myProfile?.id);
       if (id==="friendsView")loadFriendsAndInvites();
     }
     document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
@@ -604,11 +682,11 @@
     closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
 
     async function signInWithGoogle() { authMsg.textContent = ""; if (!sb?.auth) { authMsg.textContent = "Supabase Auth is not available."; return; } const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } }); if (error) authMsg.textContent = error.message; }
-    async function signOutAll() { if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
+    async function signOutAll() { if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; profileRequestSeq++; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
 
     async function applySession(session) {
       const user = session?.user || null;
-      if (!user) { authUser = null; myProfile = null; syncAccountUI(); return; }
+      if (!user) { authUser = null; myProfile = null; viewedProfileId = null; profileRequestSeq++; syncAccountUI(); return; }
       authUser = user; authModal.classList.remove("open");
       const { data: prof, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
       if (prof && prof.username) {
@@ -674,7 +752,6 @@
       switchView("playView", true); startNewGame(false);
     }
 
-    // Matchmaking disabled by request
     async function startMatchmaking() { return; }
 
     createRoomBtn.addEventListener("click", async () => requireAuth(async () => { await subscribeSupabaseRoom("room:"+(roomCodeInput.value||"ROOM101").trim().toUpperCase(),"white","Guest"); }));
