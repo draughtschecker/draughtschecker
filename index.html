@@ -66,7 +66,6 @@
     .pz-btn { padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 800; font-size: 12px; cursor: pointer; }
     .pz-btn.solved { border-color: var(--accent); color: var(--accent); } .pz-btn.active { background: var(--accent); color: #111; border-color: transparent; }
 
-    /* Achievements */
     .ach-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 14px; }
     .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
     .ach-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 6px; opacity: 0.65; }
@@ -79,7 +78,6 @@
     .ach-progress { height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; border: 1px solid var(--border); }
     .ach-progress > span { display: block; height: 100%; background: var(--accent); transition: width 0.25s ease; }
 
-    /* Steam-style Toast Stack */
     .steam-toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 1200; display: flex; flex-direction: column; gap: 10px; pointer-events: none; max-width: min(92vw, 370px); }
     .steam-toast {
       background: linear-gradient(135deg, #1b222c 0%, #12161d 100%);
@@ -163,6 +161,7 @@
     .move-item { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
     .move-item.active { background: rgba(129,182,76,0.2); color: var(--accent); font-weight: 700; }
     .win-txt { color: var(--accent); font-weight: 800; } .loss-txt { color: var(--danger); font-weight: 800; }
+    .mm-queue-bar { display: flex; gap: 7px; align-items: center; }
     .hidden-btn { display: none !important; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
     .modal-backdrop.open { display: flex; }
@@ -292,7 +291,7 @@
           </div>
           <div class="premove-banner" id="premoveBanner"><span id="premoveText">Premove queued</span><button class="small-btn" style="margin:0;padding:3px 8px;" id="clearPremoveBtn" type="button">Cancel</button></div>
           <div class="move-log" id="statusBox">Ready.</div>
-          <div id="mmQueueBar" class="hidden-btn" style="display:flex;gap:7px;align-items:center;">
+          <div id="mmQueueBar" class="mm-queue-bar hidden-btn">
             <button class="btn secondary" id="cancelMmBtn" type="button">Cancel Search</button>
             <button class="btn secondary" id="mmFallbackBotBtn" type="button">Play Rated Bot Now</button>
           </div>
@@ -536,6 +535,7 @@
   <script>
     const SUPABASE_URL = "https://ubofyszuvvxybqkewvcz.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TjUZESMm4Y-iMqLm7PH77w_qpu55WHD";
+    const ACH_SOUND_URL = ""; // İsteğe bağlı: kendi ses dosyanın URL'sini yazabilirsin
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
     const clientId = "c_" + Math.random().toString(36).slice(2, 10);
 
@@ -583,7 +583,6 @@
     };
 
     const ACHIEVEMENTS = [
-      // 15 Easy
       { id:"first_game", tier:"easy", icon:"🎮", goal:1, en:{title:"First Step",desc:"Complete your first match."}, az:{title:"İlk Addım",desc:"İlk matçını tamamla."} },
       { id:"first_capture", tier:"easy", icon:"⚔️", goal:1, en:{title:"First Blood",desc:"Capture your first opponent piece."}, az:{title:"İlk Qan",desc:"İlk rəqib daşını vur."} },
       { id:"first_king", tier:"easy", icon:"👑", goal:1, en:{title:"Crowned",desc:"Promote your first king."}, az:{title:"Tac Geymə",desc:"İlk damkanı əldə et."} },
@@ -599,8 +598,6 @@
       { id:"rapid_1", tier:"easy", icon:"⏳", goal:1, en:{title:"Rapid Patience",desc:"Complete 1 Rapid match."}, az:{title:"Rapid Səbri",desc:"1 Rapid matçı tamamla."} },
       { id:"bot_low", tier:"easy", icon:"🤖", goal:1, en:{title:"Bot Hunter",desc:"Beat a bot under 300 ELO."}, az:{title:"Bot Ovçusu",desc:"300 ELO-dan aşağı botu məğlub et."} },
       { id:"collector", tier:"easy", icon:"🎨", goal:1, en:{title:"Collector",desc:"Change board or piece set in Settings."}, az:{title:"Kolleksiyaçı",desc:"Ayarlarda taxta və ya daş dəstini dəyiş."} },
-
-      // 10 Hard
       { id:"chain_3", tier:"hard", icon:"⛓️", goal:3, en:{title:"Chain Reaction",desc:"Capture 3+ pieces in one turn."}, az:{title:"Zəncirvari Vuruş",desc:"Tək turda 3+ daş vur."} },
       { id:"king_multi_2", tier:"hard", icon:"👸", goal:2, en:{title:"King's Rampage",desc:"Capture 2+ pieces with a king in one turn."}, az:{title:"Damka Hücumu",desc:"Damka ilə tək turda 2+ daş vur."} },
       { id:"bot_600", tier:"hard", icon:"🛡️", goal:1, en:{title:"Middleweight",desc:"Beat a 600+ ELO bot."}, az:{title:"Orta Çəki",desc:"600+ ELO botu məğlub et."} },
@@ -611,8 +608,6 @@
       { id:"triple_pool", tier:"hard", icon:"🏅", goal:3, en:{title:"Triple Threat",desc:"Win at least once in Bullet, Blitz & Rapid."}, az:{title:"Üçlü Təhdid",desc:"Bullet, Blitz və Rapid-də 1 qələbə al."} },
       { id:"quick_win", tier:"hard", icon:"🗡️", goal:1, en:{title:"Swift Execution",desc:"Win a match in under 15 moves."}, az:{title:"Sürətli Sonluq",desc:"15 gedişdən tez qazan."} },
       { id:"lb_top20", tier:"hard", icon:"📊", goal:1, en:{title:"Leaderboard Radar",desc:"Reach Top 20 on the leaderboard."}, az:{title:"Liderlik Radarı",desc:"Liderlik cədvəlində Top 20-yə düş."} },
-
-      // 5 Impossible
       { id:"chain_4", tier:"impossible", icon:"💥", goal:4, en:{title:"Chain Quadruple",desc:"Capture 4 opponent pieces in one combo/chain."}, az:{title:"Zəncirleme Dörtlü",desc:"Tək zəncir/kombinasiyada rəqibin 4 daşını vur."} },
       { id:"bot_1200", tier:"impossible", icon:"🐉", goal:1, en:{title:"GM Slayer",desc:"Beat a 1200+ ELO bot."}, az:{title:"Qrossmeyster Qatili",desc:"1200+ ELO botu məğlub et."} },
       { id:"puzzle_50", tier:"impossible", icon:"🌟", goal:50, en:{title:"50/50 Legend",desc:"Solve all 50 puzzles."}, az:{title:"50/50 Əfsanə",desc:"Bütün 50 tapmacanı həll et."} },
@@ -663,7 +658,6 @@
     let achFilter = "all";
     let toastQueue = [], toastShowing = false;
 
-    // Per-match tracking
     let matchCapturesByMe = 0, matchKingsByMe = 0, matchMovesByMe = 0, currentChainCaptures = 0, currentChainKingUsed = false;
 
     let authUser = null, myProfile = null, viewedProfileId = null, profileRequestSeq = 0, leaderboardProfiles = [], friendProfiles = [], friendIds = new Set(), incomingFriendRequests = [], incomingInvites = [];
@@ -682,13 +676,60 @@
     function playWoodKnock(freq, dur, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const start = ctx.currentTime + delay; const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(freq, start); o.frequency.exponentialRampToValueAtTime(freq * 0.48, start + dur); f.type = "bandpass"; f.frequency.setValueAtTime(freq * 2.2, start); f.Q.setValueAtTime(2.4, start); g.gain.setValueAtTime(0.0008, start); g.gain.linearRampToValueAtTime(gainVal, start + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + dur + 0.01); }
     function playSnapNoise(dur, freq, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const len = Math.max(1, Math.floor(ctx.sampleRate * dur)); const buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28)); const src = ctx.createBufferSource(); src.buffer = buf; const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.setValueAtTime(freq, ctx.currentTime + delay); const g = ctx.createGain(); const start = ctx.currentTime + delay; g.gain.setValueAtTime(gainVal, start); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(start); src.stop(start + dur + 0.01); }
     function playChime(freq, dur, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const start = ctx.currentTime + delay; const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(freq, start); g.gain.setValueAtTime(0.0008, start); g.gain.linearRampToValueAtTime(gainVal, start + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); o.connect(g); o.connect(ctx.destination); o.start(start); o.stop(start + dur + 0.01); }
-    function playSfx(kind) { if (kind === "move") { playWoodKnock(210, 0.055, 0.34, 0); playSnapNoise(0.025, 1900, 0.14, 0); } else if (kind === "capture") { playWoodKnock(145, 0.085, 0.42, 0); playSnapNoise(0.055, 2400, 0.28, 0.004); playWoodKnock(280, 0.04, 0.16, 0.03); } else if (kind === "king") { playChime(587.33, 0.12, 0.16, 0); playChime(783.99, 0.14, 0.16, 0.07); playChime(1046.5, 0.22, 0.18, 0.14); } else if (kind === "notify") { playChime(659.25, 0.09, 0.13, 0); playChime(880, 0.14, 0.13, 0.08); } else if (kind === "gameEnd") { playChime(523.25, 0.14, 0.15, 0); playChime(392, 0.18, 0.14, 0.11); playChime(329.63, 0.26, 0.14, 0.23); } else if (kind === "ach") { playChime(523.25, 0.12, 0.16, 0); playChime(659.25, 0.14, 0.16, 0.08); playChime(783.99, 0.16, 0.18, 0.16); playChime(1046.5, 0.32, 0.2, 0.25); } }
+    function playAchievementFanfare() {
+      if (!gfx.sound) return;
+      if (ACH_SOUND_URL) {
+        try {
+          const audio = new Audio(ACH_SOUND_URL);
+          audio.volume = 0.85;
+          audio.play().catch(() => {});
+          return;
+        } catch {}
+      }
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Sinematik yükseliş (swell) + altın akor vuruşu
+      const swell = ctx.createOscillator(), swellGain = ctx.createGain(), swellFilter = ctx.createBiquadFilter();
+      swell.type = "sawtooth";
+      swell.frequency.setValueAtTime(196, now);
+      swell.frequency.exponentialRampToValueAtTime(392, now + 0.42);
+      swellFilter.type = "lowpass";
+      swellFilter.frequency.setValueAtTime(380, now);
+      swellFilter.frequency.exponentialRampToValueAtTime(2400, now + 0.44);
+      swellGain.gain.setValueAtTime(0.0008, now);
+      swellGain.gain.linearRampToValueAtTime(0.11, now + 0.36);
+      swellGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.52);
+      swell.connect(swellFilter); swellFilter.connect(swellGain); swellGain.connect(ctx.destination);
+      swell.start(now); swell.stop(now + 0.55);
+
+      playSnapNoise(0.26, 700, 0.14, 0.24);
+      const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      chord.forEach((freq, idx) => {
+        const start = now + 0.40 + idx * 0.025;
+        const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+        o.type = idx < 2 ? "triangle" : "sine";
+        o.frequency.setValueAtTime(freq, start);
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(3600, start);
+        g.gain.setValueAtTime(0.0008, start);
+        g.gain.linearRampToValueAtTime(idx === 3 ? 0.18 : 0.11, start + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0008, start + 1.25);
+        o.connect(lp); lp.connect(g); g.connect(ctx.destination);
+        o.start(start); o.stop(start + 1.3);
+      });
+    }
+    function playSfx(kind) {
+      if (kind === "move") { playWoodKnock(210, 0.055, 0.34, 0); playSnapNoise(0.025, 1900, 0.14, 0); }
+      else if (kind === "capture") { playWoodKnock(145, 0.085, 0.42, 0); playSnapNoise(0.055, 2400, 0.28, 0.004); playWoodKnock(280, 0.04, 0.16, 0.03); }
+      else if (kind === "king") { playChime(587.33, 0.12, 0.16, 0); playChime(783.99, 0.14, 0.16, 0.07); playChime(1046.5, 0.22, 0.18, 0.14); }
+      else if (kind === "notify") { playChime(659.25, 0.09, 0.13, 0); playChime(880, 0.14, 0.13, 0.08); }
+      else if (kind === "gameEnd") { playChime(523.25, 0.14, 0.15, 0); playChime(392, 0.18, 0.14, 0.11); playChime(329.63, 0.26, 0.14, 0.23); }
+      else if (kind === "ach") { playAchievementFanfare(); }
+    }
 
     function saveAch() { achState.unlocked = [...achUnlockedSet]; saveJ(K_ACH, achState); }
-    function enqueueSteamToast(ach) {
-      toastQueue.push(ach);
-      drainToastQueue();
-    }
+    function enqueueSteamToast(ach) { toastQueue.push(ach); drainToastQueue(); }
     function drainToastQueue() {
       if (toastShowing || !toastQueue.length) return;
       toastShowing = true;
@@ -737,8 +778,7 @@
         case "blitz_1": return s.poolPlayed.blitz ? 1 : 0;
         case "rapid_1": return s.poolPlayed.rapid ? 1 : 0;
         case "triple_pool": return (s.poolWins.bullet?1:0)+(s.poolWins.blitz?1:0)+(s.poolWins.rapid?1:0);
-        case "chain_3": return Math.min(ach.goal, currentChainCaptures);
-        case "chain_4": return Math.min(ach.goal, currentChainCaptures);
+        case "chain_3": case "chain_4": return Math.min(ach.goal, currentChainCaptures);
         case "streak_3": case "streak_10": return Math.min(ach.goal, s.ratedStreak);
         default: return 0;
       }
@@ -1026,10 +1066,49 @@
 
     document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number); timeControl = { pool:btn.dataset.pool, baseSec, incSec, label:btn.textContent.trim() }; whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI(); }));
     const fmtClock = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
-    function renderClocks() { const w = document.getElementById("whiteClock"), b = document.getElementById("blackClock"); w.textContent = fmtClock(whiteTime); b.textContent = fmtClock(blackTime); w.className = `clock-box ${!gameOver && !matchWaiting && turn==="white"?"active":""} ${whiteTime<=15?"low":""}`; b.className = `clock-box ${!gameOver && !matchWaiting && turn==="black"?"active":""} ${blackTime<=15?"low":""}`; }
+
+    function renderClocks() {
+      const topBox = document.getElementById("blackClock");
+      const botBox = document.getElementById("whiteClock");
+
+      const myColor = onlineActive ? onlineRole : "white";
+      const myTime = myColor === "white" ? whiteTime : blackTime;
+      const oppTime = myColor === "white" ? blackTime : whiteTime;
+
+      const myTurnNow = !gameOver && !matchWaiting && turn === myColor;
+      const oppTurnNow = !gameOver && !matchWaiting && turn !== myColor;
+
+      topBox.textContent = fmtClock(oppTime);
+      botBox.textContent = fmtClock(myTime);
+
+      topBox.className = `clock-box ${oppTurnNow ? "active" : ""} ${oppTime <= 15 ? "low" : ""}`;
+      botBox.className = `clock-box ${myTurnNow ? "active" : ""} ${myTime <= 15 ? "low" : ""}`;
+    }
+
     const stopClock = () => { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } };
     const clearAi = () => { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } };
-    function startClock() { stopClock(); clockTimer = setInterval(() => { if (gameOver || animating || matchWaiting) return; if (turn==="white") whiteTime = Math.max(0, whiteTime-0.1); else blackTime = Math.max(0, blackTime-0.1); renderClocks(); if (whiteTime<=0) finishGame(onlineActive?(onlineRole==="black"?"win":"loss"):"loss","Time"); else if (blackTime<=0) finishGame(onlineActive?(onlineRole==="white"?"win":"loss"):"win","Time"); }, 100); }
+
+    function startClock() {
+      stopClock();
+      clockTimer = setInterval(() => {
+        if (gameOver || animating || matchWaiting) return;
+        if (turn === "white") whiteTime = Math.max(0, whiteTime - 0.1);
+        else blackTime = Math.max(0, blackTime - 0.1);
+        renderClocks();
+
+        if (onlineActive) {
+          const myTime = onlineRole === "white" ? whiteTime : blackTime;
+          if (myTime <= 0) {
+            sendOnlinePayload({ type: "end", result: "win", reason: "Opponent ran out of time" });
+            finishGame("loss", "Time");
+          }
+          return;
+        }
+
+        if (whiteTime <= 0) finishGame("loss", "Time");
+        else if (blackTime <= 0) finishGame("win", "Time");
+      }, 100);
+    }
 
     const applySimMove = (b, m) => { const nb = cloneB(b), p = nb[m.from[0]][m.from[1]]; if (!p) return nb; nb[m.to[0]][m.to[1]] = p; nb[m.from[0]][m.from[1]] = null; if (m.capture) nb[m.capture[0]][m.capture[1]] = null; if (p.color==="white"&&m.to[0]===0) p.king=true; if (p.color==="black"&&m.to[0]===7) p.king=true; return nb; };
     const evalBoard = b => { let s=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p=b[r][c]; if (!p) continue; const v=p.king?4.2:1.0; s+=p.color==="black"?v:-v; } return s; };
@@ -1156,7 +1235,6 @@
       const deltaNum = isRated ? calcEloDelta(timeControl.pool, result) : 0;
       const deltaStr = deltaNum > 0 ? `+${deltaNum}` : String(deltaNum);
 
-      // Achievements evaluation
       const s = achState.stats;
       s.gamesPlayed += 1;
       s.poolPlayed[timeControl.pool] = true;
@@ -1257,11 +1335,12 @@
       dragHideCoord = null; const [r,c] = move.to, piece = { ...board[move.from[0]][move.from[1]] };
       selected = null; legalMoves = []; renderBoard(move.from);
       glideMove(move, piece, () => {
-        applyMove(move); dragHideCoord = null; sendOnlinePayload({ type:"move", color:piece.color, move });
+        applyMove(move); dragHideCoord = null;
+        if (turn==="white") whiteTime+=timeControl.incSec; else blackTime+=timeControl.incSec;
+        sendOnlinePayload({ type:"move", color:piece.color, move, clocks:{ whiteTime, blackTime } });
         const cont = move.capture ? getPieceMoves(board,r,c,true).filter(m=>m.capture) : [];
         if (cont.length) { chainPiece=[r,c]; selected=[r,c]; legalMoves=cont; renderBoard(); return; }
         chainPiece=null; currentChainCaptures = 0; currentChainKingUsed = false;
-        if (turn==="white") whiteTime+=timeControl.incSec; else blackTime+=timeControl.incSec;
         turn=turn==="white"?"black":"white"; renderClocks(); renderBoard();
         if (!checkGame()) { if (!onlineActive && botMode) scheduleAi(); else if (onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn..."; else document.getElementById("statusBox").textContent = turn === "white" ? "Your turn (White)." : "Black's turn."; }
       });
@@ -1453,7 +1532,13 @@
           if (!payload || payload.senderId===clientId) return;
           if (payload.type==="ready") { opponentReadySeen = true; clearRoomReadyTimer(); matchWaiting=false; renderClocks(); renderBoard(); document.getElementById("statusBox").textContent = onlineRole==="white" ? "Opponent connected. Your turn!" : "Opponent connected. Waiting for White..."; return; }
           if (payload.type==="move" && payload.color!==onlineRole) {
-            opponentReadySeen = true; clearRoomReadyTimer(); matchWaiting=false; const m=payload.move, p=board[m.from[0]]?.[m.from[1]]; if (!p) return;
+            opponentReadySeen = true; clearRoomReadyTimer(); matchWaiting=false;
+            if (payload.clocks && typeof payload.clocks.whiteTime === "number" && typeof payload.clocks.blackTime === "number") {
+              whiteTime = Math.max(0, Math.min(whiteTime, payload.clocks.whiteTime));
+              blackTime = Math.max(0, Math.min(blackTime, payload.clocks.blackTime));
+              renderClocks();
+            }
+            const m=payload.move, p=board[m.from[0]]?.[m.from[1]]; if (!p) return;
             dragHideCoord = null; renderBoard(m.from);
             glideMove(m, {...p}, () => {
               applyMove(m); dragHideCoord = null;
@@ -1466,7 +1551,11 @@
           else if (payload.type==="draw_accept") finishGame("draw", "Draw agreed");
           else if (payload.type==="draw_decline") { playSfx("notify"); document.getElementById("statusBox").textContent = "Opponent declined draw."; }
           else if (payload.type==="reset") startNewGame(false);
-          else if (payload.type==="end") finishGame(payload.result, payload.reason || "Opponent left");
+          else if (payload.type==="end") {
+            const oppTime = onlineRole === "white" ? blackTime : whiteTime;
+            if (payload.reason === "Opponent ran out of time" && oppTime > 0.5) return;
+            finishGame(payload.result, payload.reason || "Opponent left");
+          }
         }).subscribe(async status => {
           if (status === "SUBSCRIBED") {
             matchWaiting=false; renderClocks(); renderBoard();
