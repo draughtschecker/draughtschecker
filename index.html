@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>draughtschecker.com — American Checkers &amp; Russian Draughts</title>
+  <title>draughtschecker.com — Russian Draughts</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234e6d31'/%3E%3Ctext x='50%25' y='58%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%E2%99%9B%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0f0f0f; --rail: #181818; --panel: #212121; --panel-2: #2b2b2b;
@@ -55,14 +56,10 @@
     .bot-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 5px; }
     .bot-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .bot-rating { color: var(--accent); font-weight: 800; font-size: 12.5px; white-space: nowrap; }
-    .tv-channels { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 9px; margin-bottom: 12px; }
-    .tv-ch { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; text-align: left; color: var(--text); }
-    .tv-ch.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-    .tv-live { display: inline-block; background: #e11d48; color: #fff; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px; margin-right: 6px; }
-    .tv-var { display: inline-block; background: rgba(129,182,76,0.18); color: var(--accent); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; margin-left: 4px; }
     .puzzle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin-top: 10px; max-height: 260px; overflow-y: auto; }
     .pz-btn { padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 800; font-size: 12px; cursor: pointer; }
     .pz-btn.solved { border-color: var(--accent); color: var(--accent); } .pz-btn.active { background: var(--accent); color: #111; border-color: transparent; }
+    .match-bar { margin-bottom: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
     .board-wrap { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
     .board-stage { position: relative; width: min(94vw, 540px); aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; border: 5px solid var(--board-frame); touch-action: none; }
     .board-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
@@ -114,7 +111,7 @@
       body { flex-direction: column; padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
       .rail { display: none; }
       .mobile-top { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; background: var(--rail); border-bottom: 1px solid var(--border); padding: 10px 14px; }
-      .mobile-nav { display: grid; grid-template-columns: repeat(9, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: var(--rail); border-top: 1px solid var(--border); padding: 5px 1px calc(5px + env(safe-area-inset-bottom)); }
+      .mobile-nav { display: grid; grid-template-columns: repeat(8, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: var(--rail); border-top: 1px solid var(--border); padding: 5px 1px calc(5px + env(safe-area-inset-bottom)); }
       .mobile-nav .nav-btn { text-align: center; padding: 7px 0; font-size: 8.5px; border-radius: 6px; }
       .main { padding: 12px; } .grid-2 { grid-template-columns: 1fr; }
     }
@@ -140,7 +137,6 @@
     <button class="nav-btn active" data-view="homeView" data-i18n="nav_home">Home</button>
     <button class="nav-btn" data-view="playView" data-i18n="nav_play">Play</button>
     <button class="nav-btn" data-view="historyView" data-i18n="nav_history">History</button>
-    <button class="nav-btn" data-view="tvView" data-i18n="nav_tv">Draughts TV</button>
     <button class="nav-btn" data-view="tutorialView" data-i18n="nav_tutorial">Tutorial</button>
     <button class="nav-btn" data-view="puzzleView" data-i18n="nav_puzzle">Puzzles (50)</button>
     <button class="nav-btn" data-view="leaderboardView" data-i18n="nav_lb">Leaderboard</button>
@@ -164,12 +160,7 @@
       <div class="grid-2">
         <div class="card">
           <h1 style="font-size:28px;margin-bottom:6px;">draughtschecker.com</h1>
-          <p class="muted" style="margin-bottom:12px;" data-i18n="home_sub">Flat 8×8 board • American Checkers &amp; Russian Draughts • Premove • Bullet (100), Blitz (150) &amp; Rapid (200) ELO.</p>
-          <div class="tc-group-title" data-i18n="variant_label">Variant</div>
-          <div class="tc-grid" style="margin-bottom:10px;">
-            <button class="opt-btn active" type="button" data-variant="checkers">American Checkers</button>
-            <button class="opt-btn" type="button" data-variant="russian">Russian Draughts</button>
-          </div>
+          <p class="muted" style="margin-bottom:12px;" data-i18n="home_sub">Flat 8×8 board • Russian Draughts • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150) &amp; Rapid (200) ELO.</p>
           <div class="tc-group-title">Bullet (100 ELO)</div>
           <div class="tc-grid"><button class="tc-btn" type="button" data-pool="bullet" data-tc="60,0">1 min</button></div>
           <div class="tc-group-title">Blitz (150 ELO)</div>
@@ -182,7 +173,6 @@
           <div class="tc-grid" style="margin-bottom:14px;"><button class="tc-btn" type="button" data-pool="rapid" data-tc="600,0">10 min</button></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn" id="homePlayBtn" type="button" data-i18n="play_now">Play Match</button>
-            <button class="btn secondary" id="homeTvBtn" type="button" data-i18n="nav_tv">Draughts TV</button>
             <button class="btn secondary" id="homePuzzleBtn" type="button" data-i18n="open_puzzles">50 Puzzles</button>
           </div>
         </div>
@@ -191,14 +181,13 @@
           <p class="muted">Titles: <strong>GM</strong> (1000+ ELO), <strong>FM</strong> (600+ ELO), <strong>IM</strong> (350+ ELO), <strong>IFM</strong> (200+ ELO). Premove works while opponent thinks. Hold left click or tap to move.</p>
           <div class="tc-group-title">Legendary Players</div>
           <div class="tags">
-            <span class="tag">GM Marion Tinsley</span><span class="tag">GM Chin Kee Lee</span><span class="tag">GM Alex Moiseyev</span>
             <span class="tag">GM Anatoly Gantvarg</span><span class="tag">GM Nikolay Mishuchkov</span><span class="tag">GM Ton Sijbrands</span>
+            <span class="tag">GM Marion Tinsley</span><span class="tag">GM Alex Moiseyev</span>
           </div>
           <div class="tc-group-title">Most Active Countries</div>
           <div class="tags">
-            <span class="tag">🇺🇸 USA</span><span class="tag">🇷🇺 Russia</span><span class="tag">🇳🇱 Netherlands</span>
-            <span class="tag">🇧🇷 Brazil</span><span class="tag">🇺🇦 Ukraine</span><span class="tag">🇧🇾 Belarus</span>
-            <span class="tag">🇵🇱 Poland</span><span class="tag">🇨🇳 China</span><span class="tag">🇦🇿 Azerbaijan</span>
+            <span class="tag">🇦🇿 Azerbaijan</span><span class="tag">🇷🇺 Russia</span><span class="tag">🇺🇦 Ukraine</span>
+            <span class="tag">🇧🇾 Belarus</span><span class="tag">🇳🇱 Netherlands</span><span class="tag">🇺🇸 USA</span>
           </div>
           <div class="clock-row"><span data-i18n="solved_label">Solved</span><strong id="homePuzzleProgress">0 / 50</strong></div>
         </div>
@@ -206,6 +195,17 @@
     </section>
 
     <section class="view" id="playView">
+      <div class="card match-bar" id="matchBar">
+        <div>
+          <strong id="mmTitle">Multiplayer Matchmaking</strong>
+          <div class="muted" id="mmSub" style="font-size:12.5px;">Blitz 3 min • Russian Draughts • Ready</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" style="width:auto;" id="findMatchBtn" type="button">Find Opponent</button>
+          <button class="btn secondary hidden-btn" style="width:auto;" id="cancelMatchBtn" type="button">Cancel</button>
+        </div>
+      </div>
+
       <div class="board-wrap">
         <div class="board-stage" id="boardStage">
           <div class="board-grid" id="boardGrid"></div>
@@ -245,27 +245,6 @@
             <thead><tr><th>Date</th><th>Opponent</th><th>Pool</th><th>Result</th><th>ELO</th><th>Review</th></tr></thead>
             <tbody id="historyBody"></tbody>
           </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="view" id="tvView">
-      <div class="card" style="margin-bottom:14px;">
-        <div class="lb-header">
-          <div><h2 style="font-size:21px;" data-i18n="nav_tv">Draughts TV</h2><p class="muted">CH 1–4: Russian Draughts • CH 5–8: American Checkers</p></div>
-          <div style="display:flex;gap:8px;">
-            <button class="opt-btn active" id="tvSpeedBtn" type="button">Speed: 1×</button>
-            <button class="small-btn" id="tvToAnalysisBtn" type="button">Open in Analysis</button>
-          </div>
-        </div>
-        <div class="tv-channels" id="tvChannels"></div>
-      </div>
-      <div class="board-wrap">
-        <div class="board-stage"><div class="board-grid" id="tvGrid"></div></div>
-        <div class="card side-panel">
-          <div class="clock-row"><strong id="tvBlackName">Black</strong><span class="pill" id="tvBlackCount">12</span></div>
-          <div class="move-log" id="tvLog">Tuning in...</div>
-          <div class="clock-row"><strong id="tvWhiteName">White</strong><span class="pill" id="tvWhiteCount">12</span></div>
         </div>
       </div>
     </section>
@@ -365,8 +344,6 @@
           <select id="langSelect" style="margin-bottom:12px;"><option value="az">Azərbaycan</option><option value="tr">Türkçe</option><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option></select>
           <div class="tc-group-title" data-i18n="theme_label">Theme</div>
           <div class="tc-grid" style="margin-bottom:12px;"><button class="opt-btn active" type="button" data-theme="dark">Dark</button><button class="opt-btn" type="button" data-theme="light">Light</button></div>
-          <div class="tc-group-title" data-i18n="variant_label">Variant</div>
-          <div class="tc-grid" style="margin-bottom:12px;"><button class="opt-btn active" type="button" data-variant="checkers">American Checkers</button><button class="opt-btn" type="button" data-variant="russian">Russian Draughts</button></div>
           <div class="tc-group-title">Board</div>
           <div class="tc-grid" style="margin-bottom:12px;"><button class="opt-btn active" type="button" data-board="green">Green</button><button class="opt-btn" type="button" data-board="wood">Wood</button><button class="opt-btn" type="button" data-board="tournament">Blue</button><button class="opt-btn" type="button" data-board="dark">Slate</button></div>
           <div class="tc-group-title">Pieces</div>
@@ -383,7 +360,6 @@
     <button class="nav-btn active" data-view="homeView">Home</button>
     <button class="nav-btn" data-view="playView">Play</button>
     <button class="nav-btn" data-view="historyView">Hist</button>
-    <button class="nav-btn" data-view="tvView">TV</button>
     <button class="nav-btn" data-view="tutorialView">Tut</button>
     <button class="nav-btn" data-view="puzzleView">50 Pz</button>
     <button class="nav-btn" data-view="leaderboardView">Top</button>
@@ -405,16 +381,21 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://ubofyszuvvxybqkewvcz.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TjUZESMm4Y-iMqLm7PH77w_qpu55WHD";
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+
     const BOARD_SIZE = 8;
+    const VARIANT = "russian";
     const BASE_ELO = { bullet: 100, blitz: 150, rapid: 200 };
     const WIN_ELO = 25, LOSS_ELO = 20;
 
     const I18N = {
-      az: { nav_home:"Ana səhifə", nav_play:"Oyna", nav_history:"Tarixçə", nav_tv:"Draughts TV", nav_tutorial:"Təlim", nav_puzzle:"Tapmacalar (50)", nav_lb:"Liderlik", nav_online:"Onlayn", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Daxil ol / Qeydiyyat", home_sub:"Düz 8×8 taxta • American Checkers & Rus şaşki • Premove • Bullet (100), Blitz (150), Rapid (200).", variant_label:"Oyun növü", play_now:"Oyuna başla", open_puzzles:"50 Tapmaca", about_title:"draughtschecker.com haqqında", solved_label:"Həll olundu", new_game:"Yeni oyun", auto_match:"Avto rəqib", bots_sub:"100–1260 ELO arası 32 bot; reytinqə görə güc.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Növbəti" },
-      tr: { nav_home:"Ana Sayfa", nav_play:"Oyna", nav_history:"Geçmiş", nav_tv:"Draughts TV", nav_tutorial:"Eğitim", nav_puzzle:"Bulmacalar (50)", nav_lb:"Sıralama", nav_online:"Çevrimiçi", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Giriş / Kayıt", home_sub:"Düz 8×8 tahta • American Checkers & Rus daması • Premove • Bullet (100), Blitz (150), Rapid (200).", variant_label:"Varyant", play_now:"Maç Başlat", open_puzzles:"50 Bulmaca", about_title:"draughtschecker.com Hakkında", solved_label:"Çözüldü", new_game:"Yeni Oyun", auto_match:"Oto Eşleşme", bots_sub:"100–1260 ELO arası 32 bot; ELO'ya göre güç.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Sonraki" },
-      en: { nav_home:"Home", nav_play:"Play", nav_history:"History", nav_tv:"Draughts TV", nav_tutorial:"Tutorial", nav_puzzle:"Puzzles (50)", nav_lb:"Leaderboard", nav_online:"Online", nav_bots:"Bots (32)", nav_analysis:"Analysis", nav_settings:"Settings", auth_open:"Sign In / Register", home_sub:"Flat 8×8 board • American Checkers & Russian Draughts • Premove • Bullet (100), Blitz (150) & Rapid (200).", variant_label:"Variant", play_now:"Play Match", open_puzzles:"50 Puzzles", about_title:"About draughtschecker.com", solved_label:"Solved", new_game:"New Game", auto_match:"Auto Match", bots_sub:"32 rated bots (100–1260 ELO) with scaled strength.", lang_label:"Language", theme_label:"Theme", reset:"Reset", next:"Next" },
-      ru: { nav_home:"Главная", nav_play:"Играть", nav_history:"История", nav_tv:"Draughts TV", nav_tutorial:"Обучение", nav_puzzle:"Задачи (50)", nav_lb:"Рейтинг", nav_online:"Онлайн", nav_bots:"Боты (32)", nav_analysis:"Анализ", nav_settings:"Настройки", auth_open:"Вход / Регистрация", home_sub:"Плоская доска 8×8 • American Checkers и русские шашки • Premove • Bullet (100), Blitz (150), Rapid (200).", variant_label:"Вариант", play_now:"Начать матч", open_puzzles:"50 Задач", about_title:"О draughtschecker.com", solved_label:"Решено", new_game:"Новая игра", auto_match:"Автоподбор", bots_sub:"32 бота (100–1260 ELO) с силой по рейтингу.", lang_label:"Язык", theme_label:"Тема", reset:"Сброс", next:"Далее" },
-      es: { nav_home:"Inicio", nav_play:"Jugar", nav_history:"Historial", nav_tv:"Draughts TV", nav_tutorial:"Tutorial", nav_puzzle:"Puzles (50)", nav_lb:"Clasificación", nav_online:"En línea", nav_bots:"Bots (32)", nav_analysis:"Análisis", nav_settings:"Ajustes", auth_open:"Entrar / Registro", home_sub:"Tablero plano 8×8 • American Checkers y damas rusas • Premove • Bullet (100), Blitz (150), Rapid (200).", variant_label:"Variante", play_now:"Jugar", open_puzzles:"50 Puzles", about_title:"Sobre draughtschecker.com", solved_label:"Resueltos", new_game:"Nueva partida", auto_match:"Emparejar", bots_sub:"32 bots (100–1260 ELO) con fuerza escalada.", lang_label:"Idioma", theme_label:"Tema", reset:"Reiniciar", next:"Siguiente" }
+      az: { nav_home:"Ana səhifə", nav_play:"Oyna", nav_history:"Tarixçə", nav_tutorial:"Təlim", nav_puzzle:"Tapmacalar (50)", nav_lb:"Liderlik", nav_online:"Onlayn", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Daxil ol / Qeydiyyat", home_sub:"Düz 8×8 taxta • Rus şaşkisi • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150), Rapid (200).", play_now:"Oyuna başla", open_puzzles:"50 Tapmaca", about_title:"draughtschecker.com haqqında", solved_label:"Həll olundu", new_game:"Yeni oyun", auto_match:"Avto rəqib", bots_sub:"100–1260 ELO arası 32 bot; reytinqə görə güc.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Növbəti" },
+      tr: { nav_home:"Ana Sayfa", nav_play:"Oyna", nav_history:"Geçmiş", nav_tutorial:"Eğitim", nav_puzzle:"Bulmacalar (50)", nav_lb:"Sıralama", nav_online:"Çevrimiçi", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Giriş / Kayıt", home_sub:"Düz 8×8 tahta • Rus daması • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150), Rapid (200).", play_now:"Maç Başlat", open_puzzles:"50 Bulmaca", about_title:"draughtschecker.com Hakkında", solved_label:"Çözüldü", new_game:"Yeni Oyun", auto_match:"Oto Eşleşme", bots_sub:"100–1260 ELO arası 32 bot; ELO'ya göre güç.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Sonraki" },
+      en: { nav_home:"Home", nav_play:"Play", nav_history:"History", nav_tutorial:"Tutorial", nav_puzzle:"Puzzles (50)", nav_lb:"Leaderboard", nav_online:"Online", nav_bots:"Bots (32)", nav_analysis:"Analysis", nav_settings:"Settings", auth_open:"Sign In / Register", home_sub:"Flat 8×8 board • Russian Draughts • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150) & Rapid (200) ELO.", play_now:"Play Match", open_puzzles:"50 Puzzles", about_title:"About draughtschecker.com", solved_label:"Solved", new_game:"New Game", auto_match:"Auto Match", bots_sub:"32 rated bots (100–1260 ELO) with scaled strength.", lang_label:"Language", theme_label:"Theme", reset:"Reset", next:"Next" },
+      ru: { nav_home:"Главная", nav_play:"Играть", nav_history:"История", nav_tutorial:"Обучение", nav_puzzle:"Задачи (50)", nav_lb:"Рейтинг", nav_online:"Онлайн", nav_bots:"Боты (32)", nav_analysis:"Анализ", nav_settings:"Настройки", auth_open:"Вход / Регистрация", home_sub:"Плоская доска 8×8 • Русские шашки • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150), Rapid (200).", play_now:"Начать матч", open_puzzles:"50 Задач", about_title:"О draughtschecker.com", solved_label:"Решено", new_game:"Новая игра", auto_match:"Автоподбор", bots_sub:"32 бота (100–1260 ELO) с силой по рейтингу.", lang_label:"Язык", theme_label:"Тема", reset:"Сброс", next:"Далее" },
+      es: { nav_home:"Inicio", nav_play:"Jugar", nav_history:"Historial", nav_tutorial:"Tutorial", nav_puzzle:"Puzles (50)", nav_lb:"Clasificación", nav_online:"En línea", nav_bots:"Bots (32)", nav_analysis:"Análisis", nav_settings:"Ajustes", auth_open:"Entrar / Registro", home_sub:"Tablero plano 8×8 • Damas rusas • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150), Rapid (200).", play_now:"Jugar", open_puzzles:"50 Puzles", about_title:"Sobre draughtschecker.com", solved_label:"Resueltos", new_game:"Nueva partida", auto_match:"Emparejar", bots_sub:"32 bots (100–1260 ELO) con fuerza escalada.", lang_label:"Idioma", theme_label:"Tema", reset:"Reiniciar", next:"Siguiente" }
     };
 
     function getTitle(elo) {
@@ -447,8 +428,7 @@
 
     const BOTS = BOT_NAMES.map((name, i) => {
       const elo = 100 + i * 37;
-      const st = botStrength(elo);
-      return { name, elo, ...st };
+      return { name, elo, ...botStrength(elo) };
     });
 
     const FIRST_NAMES = ["Ali","Nigar","Murad","Lala","Rashid","Zeynab","Tural","Gunel","Orkhan","Sabina","Elvin","Amina","Kenan","Leyla","Samir","Fidan","Vusal","Nermin","Cavid","Aygun","Rauf","Sevda","Ilkin","Jale","Emin","Turkan","Fuad","Khadija","Zaur","Afaq","Mirza","Banu","David","Noah","Liam","Emma","Mia","Lucas","Aria","Leo","Chloe","Ethan","Maya","Owen","Zoe","Hugo","Nora","Ivan","Olga","Pavel","Daria","Max","Alina","Yaroslav","Sofiya","Jan","Maja","Piotr","Ewa","Henrik","Astrid","Sven","Freja","Mateo","Valeria","Diego","Camila","Thiago","Beatriz","Kenji","Yumi","Haruto","Sakura","Rohan","Ananya","Arjun","Diya","Tariq","Noor","Youssef","Salma"];
@@ -460,8 +440,7 @@
       const ln = LAST_NAMES[(i * 11 + 5) % LAST_NAMES.length];
       const fl = FLAGS[(i * 13) % FLAGS.length];
       const elo = 100 + ((i * 37 + (i % 5) * 19) % 1161);
-      const st = botStrength(elo);
-      return { name: `${fl} ${fn} ${ln} #${i + 1}`, elo, ...st };
+      return { name: `${fl} ${fn} ${ln} #${i + 1}`, elo, ...botStrength(elo) };
     });
 
     const BOARD_THEMES = {
@@ -501,7 +480,8 @@
     let historyGames = Array.isArray(loadJ(K_HIS, [])) ? loadJ(K_HIS, []) : [];
     let solvedPuzzles = new Set(Array.isArray(loadJ(K_PZS, [])) ? loadJ(K_PZS, []) : []);
     let recentMatchNames = Array.isArray(loadJ(K_REC, [])) ? loadJ(K_REC, []) : [];
-    let gfx = Object.assign({ lang: "az", theme: "dark", variant: "checkers", board: "green", pieceSet: "wood", coords: true, fastGlide: false, sound: true }, loadJ(K_GFX, {}));
+    let gfx = Object.assign({ lang: "az", theme: "dark", variant: VARIANT, board: "green", pieceSet: "wood", coords: true, fastGlide: false, sound: true }, loadJ(K_GFX, {}));
+    gfx.variant = VARIANT;
     let activeKey = normUser(localStorage.getItem(K_SES) || "");
     if (activeKey && !accounts[activeKey]) activeKey = "";
 
@@ -509,7 +489,9 @@
     let lbPool = "all";
     let timeControl = { pool: "blitz", baseSec: 180, incSec: 0, label: "3 min" };
     let whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
-    let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "";
+
+    let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "";
+    let mmPoll = null, mmQueueId = null, activeGameId = null;
 
     let board = [], turn = "white", selected = null, legalMoves = [], chainPiece = null, lastMove = null, premove = null;
     let gameOver = false, animating = false;
@@ -547,54 +529,47 @@
       return b;
     }
 
-    function getPieceMoves(b, r, c, capOnly = false, variant = gfx.variant) {
+    function getPieceMoves(b, r, c, capOnly = false) {
       const p = b[r][c]; if (!p) return [];
-      const isRus = variant === "russian";
       const caps = [], norms = [];
       if (!p.king) {
-        const capDirs = isRus ? DIRS : (p.color === "white" ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
-        for (const [dr, dc] of capDirs) {
-          const mr = r + dr, mc = c + dc, jr = r + dr*2, jc = c + dc*2;
-          if (inB(jr, jc) && b[mr][mc] && b[mr][mc].color !== p.color && !b[jr][jc]) caps.push({ from:[r,c], to:[jr,jc], capture:[mr,mc] });
+        for (const [dr, dc] of DIRS) {
+          const mr = r + dr, mc = c + dc, jr = r + dr * 2, jc = c + dc * 2;
+          if (inB(jr, jc) && b[mr][mc] && b[mr][mc].color !== p.color && !b[jr][jc]) {
+            caps.push({ from: [r, c], to: [jr, jc], capture: [mr, mc] });
+          }
         }
         if (!capOnly) {
           const stepDirs = p.color === "white" ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]];
           for (const [dr, dc] of stepDirs) {
             const nr = r + dr, nc = c + dc;
-            if (inB(nr, nc) && !b[nr][nc]) norms.push({ from:[r,c], to:[nr,nc], capture:null });
+            if (inB(nr, nc) && !b[nr][nc]) norms.push({ from: [r, c], to: [nr, nc], capture: null });
           }
         }
       } else {
         for (const [dr, dc] of DIRS) {
-          if (!isRus) {
-            const nr = r+dr, nc = c+dc;
-            if (inB(nr,nc) && !b[nr][nc] && !capOnly) norms.push({ from:[r,c], to:[nr,nc], capture:null });
-            const mr=r+dr, mc=c+dc, jr=r+dr*2, jc=c+dc*2;
-            if (inB(jr,jc) && b[mr][mc] && b[mr][mc].color !== p.color && !b[jr][jc]) caps.push({ from:[r,c], to:[jr,jc], capture:[mr,mc] });
-          } else {
-            let nr=r+dr, nc=c+dc, enemy=null;
-            while (inB(nr,nc)) {
-              if (!b[nr][nc]) {
-                if (enemy) caps.push({ from:[r,c], to:[nr,nc], capture:enemy });
-                else if (!capOnly) norms.push({ from:[r,c], to:[nr,nc], capture:null });
-              } else {
-                if (b[nr][nc].color === p.color || enemy) break;
-                enemy = [nr,nc];
-              }
-              nr+=dr; nc+=dc;
+          let nr = r + dr, nc = c + dc, enemy = null;
+          while (inB(nr, nc)) {
+            if (!b[nr][nc]) {
+              if (enemy) caps.push({ from: [r, c], to: [nr, nc], capture: enemy });
+              else if (!capOnly) norms.push({ from: [r, c], to: [nr, nc], capture: null });
+            } else {
+              if (b[nr][nc].color === p.color || enemy) break;
+              enemy = [nr, nc];
             }
+            nr += dr; nc += dc;
           }
         }
       }
       return caps.length ? caps : norms;
     }
 
-    function getAllMoves(b, color, locked = null, variant = gfx.variant) {
-      if (locked) return getPieceMoves(b, locked[0], locked[1], true, variant);
+    function getAllMoves(b, color, locked = null) {
+      if (locked) return getPieceMoves(b, locked[0], locked[1], true);
       const caps = [], norms = [];
       for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) {
         if (b[r][c]?.color !== color) continue;
-        for (const m of getPieceMoves(b, r, c, false, variant)) (m.capture ? caps : norms).push(m);
+        for (const m of getPieceMoves(b, r, c, false)) (m.capture ? caps : norms).push(m);
       }
       return caps.length ? caps : norms;
     }
@@ -609,6 +584,7 @@
     }
 
     function applyGfx(resetGame = false) {
+      gfx.variant = VARIANT;
       const t = BOARD_THEMES[gfx.board] || BOARD_THEMES.green;
       document.documentElement.style.setProperty("--board-light", t.light);
       document.documentElement.style.setProperty("--board-dark", t.dark);
@@ -620,7 +596,6 @@
       document.body.classList.add(`set-${gfx.pieceSet}`);
       document.getElementById("langSelect").value = gfx.lang;
       document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === gfx.theme));
-      document.querySelectorAll("[data-variant]").forEach(b => b.classList.toggle("active", b.dataset.variant === gfx.variant));
       document.querySelectorAll("[data-board]").forEach(b => b.classList.toggle("active", b.dataset.board === gfx.board));
       document.querySelectorAll("[data-pieceset]").forEach(b => b.classList.toggle("active", b.dataset.pieceset === gfx.pieceSet));
       document.getElementById("toggleCoordsBtn").textContent = `Coords: ${gfx.coords ? "ON" : "OFF"}`;
@@ -633,7 +608,6 @@
 
     document.getElementById("langSelect").addEventListener("change", e => { gfx.lang = e.target.value; applyGfx(false); });
     document.querySelectorAll("[data-theme]").forEach(b => b.addEventListener("click", () => { gfx.theme = b.dataset.theme; applyGfx(false); }));
-    document.querySelectorAll("[data-variant]").forEach(b => b.addEventListener("click", () => { if (gfx.variant === b.dataset.variant) return; gfx.variant = b.dataset.variant; applyGfx(true); }));
     document.querySelectorAll("[data-board]").forEach(b => b.addEventListener("click", () => { gfx.board = b.dataset.board; applyGfx(false); }));
     document.querySelectorAll("[data-pieceset]").forEach(b => b.addEventListener("click", () => { gfx.pieceSet = b.dataset.pieceset; applyGfx(false); }));
     document.getElementById("toggleCoordsBtn").addEventListener("click", () => { gfx.coords = !gfx.coords; applyGfx(false); });
@@ -650,10 +624,13 @@
       document.getElementById("railEloSummary").textContent = `Bu:${u.bullet} • Bl:${u.blitz} • Rp:${u.rapid}`;
       document.getElementById("logoutBtn").classList.toggle("hidden-btn", !getActiveUser());
       document.getElementById("meName").innerHTML = formatNamedTitle(u.name, curElo);
-      document.getElementById("meMeta").textContent = `${timeControl.pool.toUpperCase()} • ${curElo} ELO`;
-      document.getElementById("oppName").innerHTML = onlineActive ? `Room ${currentRoom}` : formatNamedTitle(selectedBot.name, selectedBot.elo);
-      document.getElementById("oppStyle").textContent = onlineActive ? "Online" : `${selectedBot.elo} ELO • Black`;
+      document.getElementById("meMeta").textContent = `${timeControl.pool.toUpperCase()} • ${curElo} ELO (${onlineActive ? onlineRole.toUpperCase() : "WHITE"})`;
+      document.getElementById("oppName").innerHTML = onlineActive ? (onlineOpponentName || `Room ${currentRoom}`) : formatNamedTitle(selectedBot.name, selectedBot.elo);
+      document.getElementById("oppStyle").textContent = onlineActive ? `Online • ${onlineRole === "white" ? "Black" : "White"}` : `${selectedBot.elo} ELO • Black`;
       document.getElementById("homePuzzleProgress").textContent = `${solvedPuzzles.size} / 50`;
+      if (!mmPoll && !onlineActive) {
+        document.getElementById("mmSub").textContent = `${timeControl.label} • Russian Draughts • ${curElo} ELO`;
+      }
       renderLeaderboard(); renderHistory();
     }
 
@@ -701,7 +678,11 @@
     BOTS.forEach(bot => {
       const card = document.createElement("div"); card.className = "bot-card";
       card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`;
-      card.querySelector("button").addEventListener("click", () => { onlineActive = false; selectedBot = bot; syncAccountUI(); switchView("playView"); startNewGame(false); });
+      card.querySelector("button").addEventListener("click", () => {
+        stopMatchmaking(); cleanupOnlineChannel();
+        onlineActive = false; flipped = false; selectedBot = bot;
+        syncAccountUI(); switchView("playView"); startNewGame(false);
+      });
       botsGrid.appendChild(card);
     });
 
@@ -741,12 +722,12 @@
         if (turn === "white") whiteTime = Math.max(0, whiteTime - 0.1);
         else blackTime = Math.max(0, blackTime - 0.1);
         renderClocks();
-        if (whiteTime <= 0) finishGame("loss", "Time");
-        else if (blackTime <= 0) finishGame("win", "Time");
+        if (whiteTime <= 0) finishGame(onlineActive ? (onlineRole === "black" ? "win" : "loss") : "loss", "Time");
+        else if (blackTime <= 0) finishGame(onlineActive ? (onlineRole === "white" ? "win" : "loss") : "win", "Time");
       }, 100);
     }
 
-    function applySimMove(b, m, variant) {
+    function applySimMove(b, m) {
       const nb = cloneB(b);
       const p = nb[m.from[0]][m.from[1]];
       if (!p) return nb;
@@ -757,7 +738,7 @@
       if (m.capture) {
         let cur = m.to;
         for (let step = 0; step < 6; step++) {
-          const nextCaps = getPieceMoves(nb, cur[0], cur[1], true, variant).filter(x => x.capture);
+          const nextCaps = getPieceMoves(nb, cur[0], cur[1], true).filter(x => x.capture);
           if (!nextCaps.length) break;
           const nm = nextCaps[0];
           const np = nb[cur[0]][cur[1]];
@@ -771,30 +752,28 @@
       return nb;
     }
 
-    function evalBoard(b, variant) {
+    function evalBoard(b) {
       let s = 0;
-      const kingVal = variant === "russian" ? 4.2 : 3.4;
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const p = b[r][c]; if (!p) continue;
         const center = (c >= 2 && c <= 5) ? 0.14 : 0;
         const adv = p.color === "black" ? r * 0.08 : (7 - r) * 0.08;
         const backRow = (!p.king && ((p.color === "black" && r === 0) || (p.color === "white" && r === 7))) ? 0.18 : 0;
-        const v = (p.king ? kingVal : 1.0) + center + adv + backRow;
+        const v = (p.king ? 4.2 : 1.0) + center + adv + backRow;
         s += p.color === "black" ? v : -v;
       }
       return s;
     }
 
-    function minimax(b, depth, color, alpha, beta, variant) {
-      const moves = getAllMoves(b, color, null, variant);
+    function minimax(b, depth, color, alpha, beta) {
+      const moves = getAllMoves(b, color, null);
       if (!moves.length) return color === "black" ? -120 : 120;
-      if (depth === 0) return evalBoard(b, variant);
+      if (depth === 0) return evalBoard(b);
       const ordered = moves.slice().sort((a, c) => (c.capture ? 1 : 0) - (a.capture ? 1 : 0)).slice(0, 14);
       if (color === "black") {
         let best = -1e9;
         for (const m of ordered) {
-          const nb = applySimMove(b, m, variant);
-          const sc = minimax(nb, depth - 1, "white", alpha, beta, variant);
+          const sc = minimax(applySimMove(b, m), depth - 1, "white", alpha, beta);
           if (sc > best) best = sc;
           if (best > alpha) alpha = best;
           if (beta <= alpha) break;
@@ -803,8 +782,7 @@
       } else {
         let best = 1e9;
         for (const m of ordered) {
-          const nb = applySimMove(b, m, variant);
-          const sc = minimax(nb, depth - 1, "black", alpha, beta, variant);
+          const sc = minimax(applySimMove(b, m), depth - 1, "black", alpha, beta);
           if (sc < best) best = sc;
           if (best < beta) beta = best;
           if (beta <= alpha) break;
@@ -832,24 +810,22 @@
     }
     document.getElementById("clearPremoveBtn").addEventListener("click", () => { premove = null; updatePremoveUI(); renderBoard(); });
 
-    function getPseudoPremoveMoves(b, r, c, color, variant) {
+    function getPseudoPremoveMoves(b, r, c, color) {
       const p = b[r][c]; if (!p || p.color !== color) return [];
       const out = [];
-      const isRus = variant === "russian";
       if (!p.king) {
-        const dirs = isRus ? DIRS : (color === "white" ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
-        for (const [dr, dc] of dirs) {
-          const nr = r+dr, nc = c+dc;
-          if (inB(nr,nc) && !b[nr][nc]) out.push({ from:[r,c], to:[nr,nc], capture:null });
-          const jr = r+dr*2, jc = c+dc*2;
-          if (inB(jr,jc) && !b[jr][jc]) out.push({ from:[r,c], to:[jr,jc], capture:[nr,mc] });
+        for (const [dr, dc] of DIRS) {
+          const nr = r + dr, nc = c + dc;
+          if (inB(nr, nc) && !b[nr][nc]) out.push({ from: [r, c], to: [nr, nc], capture: null });
+          const jr = r + dr * 2, jc = c + dc * 2;
+          if (inB(jr, jc) && !b[jr][jc]) out.push({ from: [r, c], to: [jr, jc], capture: [nr, nc] });
         }
       } else {
         for (const [dr, dc] of DIRS) {
-          let nr = r+dr, nc = c+dc;
-          while (inB(nr,nc)) {
-            if (!b[nr][nc]) out.push({ from:[r,c], to:[nr,nc], capture:null });
-            nr+=dr; nc+=dc;
+          let nr = r + dr, nc = c + dc;
+          while (inB(nr, nc)) {
+            if (!b[nr][nc]) out.push({ from: [r, c], to: [nr, nc], capture: null });
+            nr += dr; nc += dc;
           }
         }
       }
@@ -857,9 +833,10 @@
     }
 
     function tryExecutePremove() {
-      if (!premove || gameOver || animating || turn !== "white") return false;
+      const myColor = onlineActive ? onlineRole : "white";
+      if (!premove || gameOver || animating || turn !== myColor) return false;
       const pm = premove; premove = null; updatePremoveUI();
-      const legal = getAllMoves(board, "white", null, gfx.variant);
+      const legal = getAllMoves(board, myColor, null);
       const exact = legal.find(m => m.from[0]===pm.from[0] && m.from[1]===pm.from[1] && m.to[0]===pm.to[0] && m.to[1]===pm.to[1]);
       if (!exact) return false;
       commitPlayMove(exact);
@@ -871,13 +848,13 @@
       if (gameOver || onlineActive) return;
       document.getElementById("statusBox").textContent = `${selectedBot.name} (${selectedBot.elo}) is thinking...`;
       aiTimer = setTimeout(() => {
-        const moves = getAllMoves(board, "black", locked, gfx.variant);
+        const moves = getAllMoves(board, "black", locked);
         if (!moves.length) { turn = "white"; renderBoard(); checkGame(); return; }
         let chosen = moves[Math.floor(Math.random() * moves.length)];
         if (Math.random() >= selectedBot.blunder) {
           const scored = moves.map(m => {
-            const nb = applySimMove(board, m, gfx.variant);
-            const sc = minimax(nb, Math.max(0, selectedBot.depth - 1), "white", -1e9, 1e9, gfx.variant) + (m.capture ? 1.8 : 0);
+            const nb = applySimMove(board, m);
+            const sc = minimax(nb, Math.max(0, selectedBot.depth - 1), "white", -1e9, 1e9) + (m.capture ? 1.8 : 0);
             return { m, sc: sc + (Math.random() - 0.5) * selectedBot.noise };
           }).sort((a, b) => b.sc - a.sc);
           chosen = scored[0].m;
@@ -886,7 +863,7 @@
         renderBoard(chosen.from);
         glideMove(chosen, piece, () => {
           applyMove(chosen);
-          const cont = chosen.capture ? getPieceMoves(board, chosen.to[0], chosen.to[1], true, gfx.variant).filter(m => m.capture) : [];
+          const cont = chosen.capture ? getPieceMoves(board, chosen.to[0], chosen.to[1], true).filter(m => m.capture) : [];
           if (cont.length) { renderBoard(); scheduleAi(chosen.to); return; }
           blackTime += timeControl.incSec;
           turn = "white"; renderClocks(); renderBoard();
@@ -897,16 +874,23 @@
       }, getAiDelay(Boolean(locked)));
     }
 
+    function toVisualCoord(r, c, fl) {
+      if (!fl) return { leftCol: c, topRow: r };
+      return { leftCol: 7 - c, topRow: 7 - r };
+    }
+
     function glideMove(move, piece, done) {
       animating = true;
       const grid = document.getElementById("boardGrid");
       const size = Math.max(32, grid.clientWidth / BOARD_SIZE), pad = size * 0.09, pSize = size * 0.82;
+      const fromV = toVisualCoord(move.from[0], move.from[1], flipped);
+      const toV = toVisualCoord(move.to[0], move.to[1], flipped);
       const el = document.createElement("div");
       el.className = `glide-piece piece ${piece.color} ${piece.king ? "king" : ""}`;
       el.style.width = `${pSize}px`; el.style.height = `${pSize}px`;
-      el.style.left = `${move.from[1]*size+pad}px`; el.style.top = `${move.from[0]*size+pad}px`;
+      el.style.left = `${fromV.leftCol * size + pad}px`; el.style.top = `${fromV.topRow * size + pad}px`;
       document.getElementById("glideLayer").appendChild(el);
-      requestAnimationFrame(() => { el.style.left = `${move.to[1]*size+pad}px`; el.style.top = `${move.to[0]*size+pad}px`; });
+      requestAnimationFrame(() => { el.style.left = `${toV.leftCol * size + pad}px`; el.style.top = `${toV.topRow * size + pad}px`; });
       setTimeout(() => { el.remove(); animating = false; done(); }, gfx.fastGlide ? 120 : 210);
     }
 
@@ -937,7 +921,9 @@
         saveJ(K_ACC, accounts);
       }
       historyGames.unshift({
-        player: u ? u.name : "Guest", opponent: selectedBot.name, pool: timeControl.pool,
+        player: u ? u.name : "Guest",
+        opponent: onlineActive ? (onlineOpponentName || `Room ${currentRoom}`) : selectedBot.name,
+        pool: timeControl.pool,
         result: result === "win" ? "Win" : result === "draw" ? "Draw" : "Loss", delta, date: new Date().toLocaleDateString(),
         snapshots: snapHistory.map(cloneB), moves: [...moveList]
       });
@@ -950,13 +936,17 @@
     function checkGame() {
       let w = 0, b = 0;
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { if (board[r][c]?.color==="white") w++; if (board[r][c]?.color==="black") b++; }
-      if (b === 0) { finishGame("win"); return true; }
-      if (w === 0) { finishGame("loss"); return true; }
-      if (getAllMoves(board, turn, null, gfx.variant).length === 0) { finishGame(turn === "black" ? "win" : "loss"); return true; }
+      if (b === 0) { finishGame(onlineActive ? (onlineRole === "white" ? "win" : "loss") : "win"); return true; }
+      if (w === 0) { finishGame(onlineActive ? (onlineRole === "black" ? "win" : "loss") : "loss"); return true; }
+      if (getAllMoves(board, turn, null).length === 0) {
+        const winner = turn === "black" ? "white" : "black";
+        finishGame(onlineActive ? (onlineRole === winner ? "win" : "loss") : (winner === "white" ? "win" : "loss"));
+        return true;
+      }
       return false;
     }
 
-    function startPieceDrag(e, gridEl, r, c, p, pieceMoves, onCommitMove) {
+    function startPieceDrag(e, gridEl, r, c, p, pieceMoves, onCommitMove, fl = false) {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       const rect = gridEl.getBoundingClientRect();
       const size = rect.width / BOARD_SIZE;
@@ -965,7 +955,7 @@
       ghost.style.width = `${size * 0.82}px`; ghost.style.height = `${size * 0.82}px`;
       ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`;
       document.body.appendChild(ghost);
-      dragState = { gridEl, rect, size, from: [r, c], pieceMoves, onCommitMove, ghost, moved: false };
+      dragState = { gridEl, rect, size, flipped: fl, from: [r, c], pieceMoves, onCommitMove, ghost, moved: false };
     }
 
     window.addEventListener("pointermove", e => {
@@ -977,8 +967,10 @@
       if (!dragState) return;
       const st = dragState; dragState = null; st.ghost.remove();
       if (!st.moved) return;
-      const col = Math.floor((e.clientX - st.rect.left) / st.size);
-      const row = Math.floor((e.clientY - st.rect.top) / st.size);
+      const vc = Math.floor((e.clientX - st.rect.left) / st.size);
+      const vr = Math.floor((e.clientY - st.rect.top) / st.size);
+      const row = st.flipped ? 7 - vr : vr;
+      const col = st.flipped ? 7 - vc : vc;
       const move = st.pieceMoves.find(m => m.to[0] === row && m.to[1] === col);
       if (move) st.onCommitMove(move);
     });
@@ -991,7 +983,7 @@
         const c = fl ? 7 - (i%8) : i%8;
         const cell = document.createElement("div");
         cell.className = `cell ${(r+c)%2 ? "dark" : "light"}`;
-        if (gfx.coords && c === 0) {
+        if (gfx.coords && (fl ? c === 7 : c === 0)) {
           const coord = document.createElement("span"); coord.className = "coord"; coord.textContent = String(8 - r); cell.appendChild(coord);
         }
         if (opts.lastMove && ((r===opts.lastMove.from[0]&&c===opts.lastMove.from[1])||(r===opts.lastMove.to[0]&&c===opts.lastMove.to[1]))) cell.classList.add("last-move");
@@ -1008,7 +1000,7 @@
             const pMoves = (opts.allMoves || []).filter(m => m.from[0]===r && m.from[1]===c);
             pe.addEventListener("pointerdown", e => {
               e.stopPropagation(); opts.onPick?.(r, c);
-              if (opts.onCommitMove) startPieceDrag(e, gridEl, r, c, p, pMoves, opts.onCommitMove);
+              if (opts.onCommitMove) startPieceDrag(e, gridEl, r, c, p, pMoves, opts.onCommitMove, fl);
             });
           }
           cell.appendChild(pe);
@@ -1017,46 +1009,52 @@
       }
     }
 
+    function sendOnlinePayload(payload) {
+      if (!onlineActive || !onlineChannel) return;
+      onlineChannel.send({ type: "broadcast", event: "game_event", payload });
+    }
+
     function commitPlayMove(move) {
       const [r, c] = move.to;
       const piece = { ...board[move.from[0]][move.from[1]] };
       selected = null; legalMoves = []; renderBoard(move.from);
       glideMove(move, piece, () => {
         applyMove(move);
-        if (onlineActive && onlineChannel) onlineChannel.postMessage({ type:"move", color:piece.color, move });
-        const cont = move.capture ? getPieceMoves(board, r, c, true, gfx.variant).filter(m => m.capture) : [];
+        sendOnlinePayload({ type: "move", color: piece.color, move });
+        const cont = move.capture ? getPieceMoves(board, r, c, true).filter(m => m.capture) : [];
         if (cont.length) { chainPiece = [r,c]; selected = [r,c]; legalMoves = cont; renderBoard(); return; }
         chainPiece = null;
         if (turn === "white") whiteTime += timeControl.incSec; else blackTime += timeControl.incSec;
         turn = turn === "white" ? "black" : "white"; renderClocks(); renderBoard();
         if (!checkGame() && !onlineActive) scheduleAi();
+        else if (!gameOver && onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn...";
       });
     }
 
     function renderBoard(hideCoord = null) {
       const myColor = onlineActive ? onlineRole : "white";
-      const isMyTurn = !gameOver && !animating && (onlineActive ? turn === onlineRole : turn === "white");
+      const isMyTurn = !gameOver && !animating && turn === myColor;
       const canQueuePremove = !gameOver && !isMyTurn && !chainPiece;
       const all = isMyTurn
-        ? getAllMoves(board, myColor, chainPiece, gfx.variant)
-        : (canQueuePremove && selected ? getPseudoPremoveMoves(board, selected[0], selected[1], myColor, gfx.variant) : []);
+        ? getAllMoves(board, myColor, chainPiece)
+        : (canQueuePremove && selected ? getPseudoPremoveMoves(board, selected[0], selected[1], myColor) : []);
 
       renderGridInto(document.getElementById("boardGrid"), board, {
-        lastMove, premove, selected, legalMoves: isMyTurn ? legalMoves : all, hideCoord, allMoves: all,
+        flipped, lastMove, premove, selected, legalMoves: isMyTurn ? legalMoves : all, hideCoord, allMoves: all,
         canPick: (r, c, p) => {
           if (gameOver || p.color !== myColor) return false;
           if (isMyTurn) {
-            const lm = getAllMoves(board, myColor, chainPiece, gfx.variant);
+            const lm = getAllMoves(board, myColor, chainPiece);
             return lm.some(m => m.from[0]===r && m.from[1]===c) && (!chainPiece || (chainPiece[0]===r && chainPiece[1]===c));
           }
           return !chainPiece;
         },
         onPick: (r, c) => {
           if (isMyTurn) {
-            const lm = getAllMoves(board, myColor, chainPiece, gfx.variant);
+            const lm = getAllMoves(board, myColor, chainPiece);
             selected = [r,c]; legalMoves = lm.filter(m => m.from[0]===r && m.from[1]===c);
           } else {
-            selected = [r,c]; legalMoves = getPseudoPremoveMoves(board, r, c, myColor, gfx.variant);
+            selected = [r,c]; legalMoves = getPseudoPremoveMoves(board, r, c, myColor);
           }
           renderBoard();
         },
@@ -1079,47 +1077,6 @@
 
     function renderPreview() { renderGridInto(document.getElementById("previewGrid"), createInitialBoard(), {}); }
 
-    const tvChannels = Array.from({ length: 8 }, (_, i) => ({
-      id: i + 1,
-      variant: i < 4 ? "russian" : "checkers",
-      white: BOTS[(i * 5 + 1) % BOTS.length].name,
-      black: BOTS[(i * 5 + 13) % BOTS.length].name,
-      board: createInitialBoard(), turn: "white", moves: [], lastMove: null
-    }));
-    let activeTvIdx = 0, tvFast = false;
-    function renderTvChannels() {
-      const el = document.getElementById("tvChannels");
-      el.innerHTML = tvChannels.map((ch, i) => `<button class="tv-ch ${i===activeTvIdx?"active":""}" data-tvi="${i}"><div><span class="tv-live">LIVE</span><strong>CH ${ch.id}</strong><span class="tv-var">${ch.variant==="russian"?"Russian":"American"}</span></div><div class="muted" style="font-size:12px;margin-top:3px;">${ch.white} vs ${ch.black}</div></button>`).join("");
-      el.querySelectorAll("[data-tvi]").forEach(b => b.addEventListener("click", () => { activeTvIdx = Number(b.dataset.tvi); renderTv(); }));
-    }
-    function renderTv() {
-      const ch = tvChannels[activeTvIdx]; renderTvChannels();
-      renderGridInto(document.getElementById("tvGrid"), ch.board, { lastMove: ch.lastMove });
-      let w = 0, b = 0;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { if (ch.board[r][c]?.color==="white") w++; if (ch.board[r][c]?.color==="black") b++; }
-      document.getElementById("tvWhiteName").textContent = ch.white; document.getElementById("tvBlackName").textContent = ch.black;
-      document.getElementById("tvWhiteCount").textContent = String(w); document.getElementById("tvBlackCount").textContent = String(b);
-      document.getElementById("tvLog").innerHTML = `<strong>${ch.variant==="russian"?"Russian Draughts":"American Checkers"}</strong><br>` + (ch.moves.slice(-18).join("<br>") || "Match started.");
-    }
-    setInterval(() => {
-      for (const ch of tvChannels) {
-        const moves = getAllMoves(ch.board, ch.turn, null, ch.variant);
-        if (!moves.length) { ch.board = createInitialBoard(); ch.turn = "white"; ch.moves = []; ch.lastMove = null; continue; }
-        const scored = moves.map(m => ({ m, sc: evalBoard(applySimMove(ch.board, m, ch.variant), ch.variant) * (ch.turn==="black"?1:-1) + Math.random()*0.9 })).sort((a,b)=>b.sc-a.sc);
-        const m = scored[0].m;
-        const p = ch.board[m.from[0]][m.from[1]]; ch.board[m.to[0]][m.to[1]] = p; ch.board[m.from[0]][m.from[1]] = null;
-        if (m.capture) ch.board[m.capture[0]][m.capture[1]] = null;
-        if ((p.color==="white"&&m.to[0]===0)||(p.color==="black"&&m.to[0]===7)) p.king = true;
-        ch.lastMove = m; ch.moves.push(`${ch.moves.length+1}. ${p.color==="white"?"W":"B"} ${m.from}→${m.to}${m.capture?"x":""}`);
-        ch.turn = ch.turn === "white" ? "black" : "white";
-      }
-      if (document.getElementById("tvView").classList.contains("active")) renderTv();
-    }, tvFast ? 450 : 950);
-    document.getElementById("tvSpeedBtn").addEventListener("click", e => { tvFast = !tvFast; e.target.textContent = `Speed: ${tvFast?"2×":"1×"}`; });
-    document.getElementById("tvToAnalysisBtn").addEventListener("click", () => {
-      const ch = tvChannels[activeTvIdx]; snapHistory = [cloneB(ch.board)]; moveList = [...ch.moves]; viewIdx = 0; loadAnalysisFromHistory(); switchView("analysisView");
-    });
-
     function loadAnalysisFromHistory() {
       if (!snapHistory.length) snapHistory = [createInitialBoard()];
       viewIdx = Math.max(0, Math.min(viewIdx, snapHistory.length - 1));
@@ -1134,9 +1091,9 @@
     }
     function renderAnalysis() {
       if (!anBoard.length) loadAnalysisFromHistory();
-      const all = getAllMoves(anBoard, anTurn, null, gfx.variant);
+      const all = getAllMoves(anBoard, anTurn, null);
       let w = 0, b = 0;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = anBoard[r][c]; if (!p) continue; const v = p.king?3.4:1; if (p.color==="white") w+=v; else b+=v; }
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = anBoard[r][c]; if (!p) continue; const v = p.king?4.2:1; if (p.color==="white") w+=v; else b+=v; }
       renderGridInto(document.getElementById("analysisGrid"), anBoard, {
         flipped, selected: anSel, legalMoves: anMoves, allMoves: all,
         canPick: (r, c, p) => p.color === anTurn && all.some(m => m.from[0]===r && m.from[1]===c),
@@ -1171,7 +1128,7 @@
       document.getElementById("tutFeedback").textContent = "Complete! Click Next."; renderTutorialBoard();
     }
     function renderTutorialBoard() {
-      const all = getAllMoves(tutBoard, "white", null, "checkers");
+      const all = getAllMoves(tutBoard, "white", null);
       renderGridInto(document.getElementById("tutorialGrid"), tutBoard, {
         selected: tutSel, legalMoves: tutMoves, hint: tutHint, allMoves: all,
         canPick: (r, c, p) => p.color === "white" && all.some(m => m.from[0]===r && m.from[1]===c),
@@ -1218,7 +1175,7 @@
       if (m.capture) puzzleBoard[m.capture[0]][m.capture[1]] = null;
       if (r === 0) p.king = true;
       puzzleSel = null; puzzleMoves = []; puzzleHint = null;
-      const cont = m.capture ? getPieceMoves(puzzleBoard, r, c, true, "russian").filter(x => x.capture) : [];
+      const cont = m.capture ? getPieceMoves(puzzleBoard, r, c, true).filter(x => x.capture) : [];
       if (cont.length) { puzzleChain = [r,c]; puzzleSel = [r,c]; puzzleMoves = cont; renderPuzzleBoard(); return; }
       puzzleChain = null;
       solvedPuzzles.add(PUZZLES[currentPuzzleIdx].id); saveJ(K_PZS, [...solvedPuzzles]);
@@ -1226,7 +1183,7 @@
       document.getElementById("puzzleDesc").textContent = "Solved!"; renderPuzzleList(); renderPuzzleBoard();
     }
     function renderPuzzleBoard() {
-      const all = getAllMoves(puzzleBoard, "white", puzzleChain, "russian");
+      const all = getAllMoves(puzzleBoard, "white", puzzleChain);
       renderGridInto(document.getElementById("puzzleGrid"), puzzleBoard, {
         selected: puzzleSel, legalMoves: puzzleMoves, hint: puzzleHint, allMoves: all,
         canPick: (r, c, p) => p.color === "white" && all.some(m => m.from[0]===r && m.from[1]===c),
@@ -1244,14 +1201,13 @@
       snapHistory = [cloneB(board)]; moveList = []; viewIdx = 0; loadAnalysisFromHistory();
       document.getElementById("liveMoveList").textContent = "No moves yet.";
       document.getElementById("newGameBtn").classList.add("hidden-btn");
-      if (onlineActive && broadcast && onlineChannel) onlineChannel.postMessage({ type: "reset" });
+      if (onlineActive && broadcast) sendOnlinePayload({ type: "reset" });
       syncAccountUI(); renderClocks(); startClock(); renderBoard();
     }
 
     function switchView(id) {
       document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
-      if (id === "tvView") renderTv();
       if (id === "analysisView") { loadAnalysisFromHistory(); renderAnalysis(); }
       if (id === "tutorialView") loadTutorial(tutIdx);
       if (id === "puzzleView") loadPuzzle(currentPuzzleIdx);
@@ -1294,45 +1250,202 @@
     });
 
     homePlayBtn.addEventListener("click", () => { switchView("playView"); startNewGame(false); });
-    homeTvBtn.addEventListener("click", () => switchView("tvView"));
     homePuzzleBtn.addEventListener("click", () => switchView("puzzleView"));
     newGameBtn.addEventListener("click", () => startNewGame(true));
-    autoMatchBtn.addEventListener("click", () => {
-      const u = getActiveUser();
-      const myElo = u ? u[timeControl.pool] : BASE_ELO[timeControl.pool];
-      selectedBot = pickFromPool(myElo);
-      onlineActive = false; syncAccountUI(); startNewGame(false);
+    autoMatchBtn.addEventListener("click", () => { startMatchmaking(); });
+    drawBtn.addEventListener("click", () => { sendOnlinePayload({ type: "end", result: "draw", reason: "Draw agreed" }); finishGame("draw", "Draw agreed"); });
+    resignBtn.addEventListener("click", () => {
+      if (onlineActive) {
+        const myRes = onlineRole === "white" ? "loss" : "loss";
+        const oppRes = onlineRole === "white" ? "win" : "win";
+        sendOnlinePayload({ type: "end", result: oppRes, reason: "Opponent resigned" });
+        finishGame(myRes, "Resigned");
+      } else {
+        finishGame("loss", "Resigned");
+      }
     });
-    drawBtn.addEventListener("click", () => finishGame("draw", "Draw agreed"));
-    resignBtn.addEventListener("click", () => finishGame("loss", "Resigned"));
     goAnalysisBtn.addEventListener("click", () => switchView("analysisView"));
     prevMoveBtn.addEventListener("click", () => { if (viewIdx > 0) { viewIdx--; loadAnalysisFromHistory(); renderAnalysis(); } });
     nextMoveBtn.addEventListener("click", () => { if (viewIdx < snapHistory.length - 1) { viewIdx++; loadAnalysisFromHistory(); renderAnalysis(); } });
     flipBoardBtn.addEventListener("click", () => { flipped = !flipped; renderAnalysis(); });
     resetAnalysisBtn.addEventListener("click", () => { snapHistory = [createInitialBoard()]; moveList = []; viewIdx = 0; loadAnalysisFromHistory(); renderAnalysis(); });
 
-    tutHintBtn.addEventListener("click", () => { const m = getAllMoves(tutBoard, "white", null, "checkers"); tutHint = m[0] || null; renderTutorialBoard(); });
+    tutHintBtn.addEventListener("click", () => { const m = getAllMoves(tutBoard, "white", null); tutHint = m[0] || null; renderTutorialBoard(); });
     tutNextBtn.addEventListener("click", () => loadTutorial(tutIdx + 1));
-    puzzleHintBtn.addEventListener("click", () => { const m = getAllMoves(puzzleBoard, "white", puzzleChain, "russian"); puzzleHint = m[0] || null; renderPuzzleBoard(); });
+    puzzleHintBtn.addEventListener("click", () => { const m = getAllMoves(puzzleBoard, "white", puzzleChain); puzzleHint = m[0] || null; renderPuzzleBoard(); });
     puzzleResetBtn.addEventListener("click", () => loadPuzzle(currentPuzzleIdx));
     puzzleNextBtn.addEventListener("click", () => loadPuzzle(currentPuzzleIdx + 1));
 
-    function connectRoom(code, role) {
-      if (onlineChannel) onlineChannel.close();
-      currentRoom = code.trim().toUpperCase(); onlineRole = role; onlineActive = true;
-      onlineChannel = new BroadcastChannel("dr_v2_room_" + currentRoom);
-      onlineChannel.onmessage = ev => {
-        if (ev.data.type === "move" && ev.data.color !== onlineRole) {
-          const m = ev.data.move; const p = { ...board[m.from[0]][m.from[1]] };
-          glideMove(m, p, () => { applyMove(m); turn = turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame()) tryExecutePremove(); });
-        } else if (ev.data.type === "reset") startNewGame(false);
-      };
-      onlineModeLabel.textContent = currentRoom; onlineColorLabel.textContent = role;
-      switchView("playView"); startNewGame(false);
+    async function cleanupOnlineChannel() {
+      if (onlineChannel && sb) {
+        try { await sb.removeChannel(onlineChannel); } catch {}
+      }
+      onlineChannel = null;
     }
-    createRoomBtn.addEventListener("click", () => connectRoom(roomCodeInput.value || "ROOM101", "white"));
-    joinRoomBtn.addEventListener("click", () => connectRoom(roomCodeInput.value || "ROOM101", "black"));
-    leaveRoomBtn.addEventListener("click", () => { if (onlineChannel) onlineChannel.close(); onlineActive = false; onlineModeLabel.textContent = "Offline"; startNewGame(false); });
+
+    function stopMatchmaking() {
+      if (mmPoll) { clearInterval(mmPoll); mmPoll = null; }
+      document.getElementById("findMatchBtn").classList.remove("hidden-btn");
+      document.getElementById("cancelMatchBtn").classList.add("hidden-btn");
+    }
+
+    async function subscribeSupabaseRoom(channelName, role, opponentName = "", gameId = "") {
+      await cleanupOnlineChannel();
+      activeGameId = gameId;
+      currentRoom = channelName;
+      onlineRole = role;
+      onlineOpponentName = opponentName;
+      onlineActive = true;
+      flipped = role === "black";
+
+      if (sb) {
+        onlineChannel = sb.channel(channelName)
+          .on("broadcast", { event: "game_event" }, ({ payload }) => {
+            if (!payload) return;
+            if (payload.type === "move" && payload.color !== onlineRole) {
+              const m = payload.move;
+              const p = board[m.from[0]]?.[m.from[1]];
+              if (!p) return;
+              glideMove(m, { ...p }, () => {
+                applyMove(m);
+                turn = turn === "white" ? "black" : "white";
+                renderClocks(); renderBoard();
+                if (!checkGame()) {
+                  if (!tryExecutePremove()) document.getElementById("statusBox").textContent = "Your turn!";
+                }
+              });
+            } else if (payload.type === "reset") {
+              startNewGame(false);
+            } else if (payload.type === "end") {
+              finishGame(payload.result, payload.reason || "Opponent left");
+            }
+          })
+          .subscribe();
+      }
+
+      document.getElementById("onlineModeLabel").textContent = channelName;
+      document.getElementById("onlineColorLabel").textContent = role;
+      document.getElementById("mmTitle").textContent = `Match found (${role.toUpperCase()})`;
+      document.getElementById("mmSub").textContent = `${opponentName || "Opponent"} • ${timeControl.label} • Russian Draughts`;
+      switchView("playView");
+      startNewGame(false);
+    }
+
+    async function startMatchmaking() {
+      stopMatchmaking();
+      const u = getActiveUser();
+      const userId = activeKey || ("guest_" + Math.random().toString(36).slice(2, 8));
+      const username = u ? u.name : "Guest";
+      const elo = u ? u[timeControl.pool] : BASE_ELO[timeControl.pool];
+
+      document.getElementById("findMatchBtn").classList.add("hidden-btn");
+      document.getElementById("cancelMatchBtn").classList.remove("hidden-btn");
+      document.getElementById("mmTitle").textContent = "Searching for opponent...";
+      document.getElementById("mmSub").textContent = `${timeControl.label} • Russian Draughts • ${elo} ELO`;
+
+      if (!sb) {
+        stopMatchmaking();
+        selectedBot = pickFromPool(elo);
+        onlineActive = false; flipped = false;
+        document.getElementById("mmTitle").textContent = `Bot match: ${selectedBot.name}`;
+        startNewGame(false);
+        return;
+      }
+
+      const { data: inserted, error } = await sb
+        .from("match_queue")
+        .insert({ user_id: userId, username, pool: timeControl.pool, variant: VARIANT, elo, status: "searching" })
+        .select()
+        .single();
+
+      if (error || !inserted) {
+        stopMatchmaking();
+        document.getElementById("mmTitle").textContent = "Queue error — playing bot";
+        selectedBot = pickFromPool(elo);
+        onlineActive = false; flipped = false;
+        startNewGame(false);
+        return;
+      }
+
+      mmQueueId = inserted.id;
+      let ticks = 0;
+
+      mmPoll = setInterval(async () => {
+        ticks++;
+        const { data: me } = await sb.from("match_queue").select("*").eq("id", mmQueueId).single();
+        if (!me) return;
+
+        if (me.status === "matched" && me.game_id) {
+          stopMatchmaking();
+          const { data: g } = await sb.from("games").select("*").eq("id", me.game_id).single();
+          await subscribeSupabaseRoom("game:" + me.game_id, "black", g?.white_user || "Opponent", me.game_id);
+          return;
+        }
+
+        const { data: opponents } = await sb
+          .from("match_queue")
+          .select("*")
+          .eq("status", "searching")
+          .eq("pool", timeControl.pool)
+          .eq("variant", VARIANT)
+          .neq("id", mmQueueId)
+          .order("created_at", { ascending: true })
+          .limit(1);
+
+        if (opponents && opponents.length) {
+          const opp = opponents[0];
+          const { data: game } = await sb
+            .from("games")
+            .insert({ pool: timeControl.pool, variant: VARIANT, white_user: username, black_user: opp.username })
+            .select()
+            .single();
+
+          if (game) {
+            await sb.from("match_queue").update({ status: "matched", game_id: game.id }).in("id", [mmQueueId, opp.id]);
+            stopMatchmaking();
+            await subscribeSupabaseRoom("game:" + game.id, "white", opp.username, game.id);
+            return;
+          }
+        }
+
+        if (ticks >= 12) {
+          await sb.from("match_queue").delete().eq("id", mmQueueId);
+          stopMatchmaking();
+          selectedBot = pickFromPool(elo);
+          onlineActive = false; flipped = false;
+          document.getElementById("mmTitle").textContent = `Bot match: ${selectedBot.name}`;
+          startNewGame(false);
+        }
+      }, 2000);
+    }
+
+    document.getElementById("findMatchBtn").addEventListener("click", startMatchmaking);
+    document.getElementById("cancelMatchBtn").addEventListener("click", async () => {
+      if (mmQueueId && sb) await sb.from("match_queue").delete().eq("id", mmQueueId);
+      mmQueueId = null;
+      stopMatchmaking();
+      document.getElementById("mmTitle").textContent = "Search cancelled";
+    });
+
+    createRoomBtn.addEventListener("click", async () => {
+      stopMatchmaking();
+      const code = "room:" + (roomCodeInput.value || "ROOM101").trim().toUpperCase();
+      await subscribeSupabaseRoom(code, "white", "Guest");
+    });
+    joinRoomBtn.addEventListener("click", async () => {
+      stopMatchmaking();
+      const code = "room:" + (roomCodeInput.value || "ROOM101").trim().toUpperCase();
+      await subscribeSupabaseRoom(code, "black", "Host");
+    });
+    leaveRoomBtn.addEventListener("click", async () => {
+      stopMatchmaking();
+      await cleanupOnlineChannel();
+      onlineActive = false; flipped = false; activeGameId = ""; currentRoom = ""; onlineOpponentName = "";
+      document.getElementById("onlineModeLabel").textContent = "Offline";
+      document.getElementById("mmTitle").textContent = "Multiplayer Matchmaking";
+      syncAccountUI();
+      startNewGame(false);
+    });
 
     board = createInitialBoard(); snapHistory = [cloneB(board)]; loadAnalysisFromHistory();
     applyGfx(false); syncAccountUI(); renderClocks(); renderBoard();
