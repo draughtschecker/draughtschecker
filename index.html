@@ -99,7 +99,7 @@
 
     .piece.king::after { content: "♔"; position: absolute; font-size: clamp(16px, 4vw, 26px); color: var(--gold); text-shadow: 0 2px 4px rgba(0,0,0,0.85); }
     .glide-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
-    .glide-piece { position: absolute; border-radius: 50%; transition: left var(--glide-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1), top var(--glide-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1); z-index: 26; }
+    .glide-piece { position: absolute; border-radius: 50%; transition: left var(--glide-ms, 210ms) cubic-bezier(0.22, 1, 0.36, 1), top var(--glide-ms, 210ms) cubic-bezier(0.22, 1, 0.36, 1); z-index: 26; }
     .drag-floating { position: fixed; border-radius: 50%; pointer-events: none; z-index: 999; transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 12px 24px rgba(0,0,0,0.45); }
     .side-panel { width: min(94vw, 370px); display: flex; flex-direction: column; gap: 9px; }
     .clock-row { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -525,10 +525,10 @@
 
     let authUser = null, myProfile = null, viewedProfileId = null, profileRequestSeq = 0, leaderboardProfiles = [], friendProfiles = [], friendIds = new Set(), incomingFriendRequests = [], incomingInvites = [];
     let onlineUserIds = new Set(), presenceChannel = null, inviteSubChannel = null, invitePollTimer = null;
-    let mmTimer = null, mmTimeoutTimer = null, mmRowId = null, matchWaiting = false;
+    let mmTimer = null, mmTimeoutTimer = null, roomReadyTimeout = null, mmRowId = null, matchWaiting = false;
     let selectedBot = null, botMode = false, ratedBotMatch = false, lbPool = "all";
     let timeControl = { pool:"blitz", baseSec:180, incSec:0, label:"3 min" }, whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
-    let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "", onlineOpponentId = null, activeGameId = null;
+    let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "", onlineOpponentId = null, activeGameId = null, opponentReadySeen = false;
     let board = [], turn = "white", selected = null, legalMoves = [], chainPiece = null, lastMove = null, premove = null, gameOver = false, animating = false;
     let snapHistory = [], moveList = [], viewIdx = 0, flipped = false, anBoard = [], anSel = null, anMoves = [], anTurn = "white", anSetupMode = false, anFreeMode = true, anBrush = "w_man", replayTimer = null;
     let currentPuzzleIdx = 0, puzzleBoard = [], puzzleSel = null, puzzleMoves = [], puzzleChain = null, puzzleHint = null;
@@ -548,7 +548,7 @@
     function getAllMoves(b, color, locked = null) { if (!b || !b.length) return []; if (locked) return getPieceMoves(b, locked[0], locked[1], true); const caps = [], norms = []; for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) { if (b[r]?.[c]?.color !== color) continue; for (const m of getPieceMoves(b,r,c,false)) (m.capture?caps:norms).push(m); } return caps.length ? caps : norms; }
 
     function applyLang() { const dict = I18N[gfx.lang] || I18N.en; document.documentElement.lang = gfx.lang; document.querySelectorAll("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; }); }
-    function applyGfx(resetGame = false) { const t = BOARD_THEMES[gfx.board] || BOARD_THEMES.green; document.documentElement.style.setProperty("--board-light", t.light); document.documentElement.style.setProperty("--board-dark", t.dark); document.documentElement.style.setProperty("--board-frame", t.frame); document.documentElement.style.setProperty("--glide-ms", gfx.fastGlide ? "120ms" : "220ms"); document.body.classList.toggle("theme-light", gfx.theme === "light"); document.body.classList.toggle("no-coords", !gfx.coords); PIECE_SETS.forEach(s => document.body.classList.remove(`set-${s}`)); document.body.classList.add(`set-${gfx.pieceSet}`); document.getElementById("langSelect").value = gfx.lang; document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === gfx.theme)); document.querySelectorAll("[data-board]").forEach(b => b.classList.toggle("active", b.dataset.board === gfx.board)); document.querySelectorAll("[data-pieceset]").forEach(b => b.classList.toggle("active", b.dataset.pieceset === gfx.pieceSet)); document.getElementById("toggleCoordsBtn").textContent = `Coords: ${gfx.coords ? "ON" : "OFF"}`; document.getElementById("toggleSpeedBtn").textContent = `Glide: ${gfx.fastGlide ? "Fast" : "Normal"}`; document.getElementById("toggleSoundBtn").textContent = `Sound: ${gfx.sound ? "ON" : "OFF"}`; applyLang(); saveJ(K_GFX, gfx); renderPreview(); if (resetGame) startNewGame(false); else { renderBoard(); renderAnalysis(); renderPuzzleBoard(); } }
+    function applyGfx(resetGame = false) { const t = BOARD_THEMES[gfx.board] || BOARD_THEMES.green; document.documentElement.style.setProperty("--board-light", t.light); document.documentElement.style.setProperty("--board-dark", t.dark); document.documentElement.style.setProperty("--board-frame", t.frame); document.documentElement.style.setProperty("--glide-ms", gfx.fastGlide ? "120ms" : "210ms"); document.body.classList.toggle("theme-light", gfx.theme === "light"); document.body.classList.toggle("no-coords", !gfx.coords); PIECE_SETS.forEach(s => document.body.classList.remove(`set-${s}`)); document.body.classList.add(`set-${gfx.pieceSet}`); document.getElementById("langSelect").value = gfx.lang; document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === gfx.theme)); document.querySelectorAll("[data-board]").forEach(b => b.classList.toggle("active", b.dataset.board === gfx.board)); document.querySelectorAll("[data-pieceset]").forEach(b => b.classList.toggle("active", b.dataset.pieceset === gfx.pieceSet)); document.getElementById("toggleCoordsBtn").textContent = `Coords: ${gfx.coords ? "ON" : "OFF"}`; document.getElementById("toggleSpeedBtn").textContent = `Glide: ${gfx.fastGlide ? "Fast" : "Normal"}`; document.getElementById("toggleSoundBtn").textContent = `Sound: ${gfx.sound ? "ON" : "OFF"}`; applyLang(); saveJ(K_GFX, gfx); renderPreview(); if (resetGame) startNewGame(false); else { renderBoard(); renderAnalysis(); renderPuzzleBoard(); } }
     document.getElementById("langSelect").addEventListener("change", e => { gfx.lang = e.target.value; applyGfx(false); });
     document.querySelectorAll("[data-theme]").forEach(b => b.addEventListener("click", () => { gfx.theme = b.dataset.theme; applyGfx(false); }));
     document.querySelectorAll("[data-board]").forEach(b => b.addEventListener("click", () => { gfx.board = b.dataset.board; applyGfx(false); }));
@@ -567,7 +567,8 @@
 
     function setMmQueueUI(active) { document.getElementById("mmQueueBar").classList.toggle("hidden-btn", !active); }
     async function clearMyQueueRow() { if (mmRowId && sb) { try { await sb.from("match_queue").delete().eq("id", mmRowId); } catch {} } mmRowId = null; }
-    function stopMatchmakingTimers() { if (mmTimer) { clearInterval(mmTimer); mmTimer = null; } if (mmTimeoutTimer) { clearTimeout(mmTimeoutTimer); mmTimeoutTimer = null; } setMmQueueUI(false); }
+    function clearRoomReadyTimer() { if (roomReadyTimeout) { clearTimeout(roomReadyTimeout); roomReadyTimeout = null; } }
+    function stopMatchmakingTimers() { if (mmTimer) { clearInterval(mmTimer); mmTimer = null; } if (mmTimeoutTimer) { clearTimeout(mmTimeoutTimer); mmTimeoutTimer = null; } clearRoomReadyTimer(); setMmQueueUI(false); }
 
     function pickRatedBotForElo(elo) {
       const target = (Number(elo) || 150) + 140;
@@ -582,8 +583,11 @@
     async function startRatedBotFallback() {
       stopMatchmakingTimers();
       await clearMyQueueRow();
+      await cleanupOnlineChannel();
+      premove = null; updatePremoveUI();
       matchWaiting = false;
       onlineActive = false;
+      opponentReadySeen = false;
       ratedBotMatch = true;
       botMode = true;
       flipped = false;
@@ -592,7 +596,7 @@
       syncAccountUI();
       startNewGame(false);
       document.getElementById("statusBox").textContent =
-        `No human found in 20s. Matched vs ${selectedBot.name} (${selectedBot.elo} ELO) — Rated!`;
+        `No live opponent response. Matched vs ${selectedBot.name} (${selectedBot.elo} ELO) — Rated!`;
     }
 
     function syncPresenceUI() {
@@ -844,7 +848,7 @@
     document.getElementById("clearHistoryBtn").addEventListener("click", () => { historyGames = []; saveJ(K_HIS, historyGames); renderHistory(); });
 
     const botsGrid = document.getElementById("botsGrid");
-    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(async () => { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); matchWaiting = false; onlineActive = false; ratedBotMatch = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
+    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(async () => { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); matchWaiting = false; onlineActive = false; opponentReadySeen = false; ratedBotMatch = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
 
     document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number); timeControl = { pool:btn.dataset.pool, baseSec, incSec, label:btn.textContent.trim() }; whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI(); }));
     const fmtClock = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
@@ -898,11 +902,14 @@
             .sort((a, b) => b.sc - a.sc)[0].m;
         }
         const piece = { ...board[chosen.from[0]][chosen.from[1]] };
+        dragHideCoord = null;
         renderBoard(chosen.from);
         glideMove(chosen, piece, () => {
           applyMove(chosen);
+          dragHideCoord = null;
           const cont = chosen.capture ? getPieceMoves(board, chosen.to[0], chosen.to[1], true).filter(m => m.capture) : [];
-          if (cont.length) { renderBoard(); scheduleAi(chosen.to); return; }
+          if (cont.length) { chainPiece = chosen.to; renderBoard(); scheduleAi(chosen.to); return; }
+          chainPiece = null;
           blackTime += timeControl.incSec;
           turn = "white";
           renderClocks();
@@ -915,7 +922,40 @@
     }
 
     const toVisualCoord = (r, c, fl) => fl ? { leftCol:7-c, topRow:7-r } : { leftCol:c, topRow:r };
-    function glideMove(move, piece, done) { animating = true; const grid = document.getElementById("boardGrid"), size = Math.max(32, grid.clientWidth/BOARD_SIZE), pad = size*0.08, pSize = size*0.84; const fromV = toVisualCoord(move.from[0], move.from[1], flipped), toV = toVisualCoord(move.to[0], move.to[1], flipped); const el = document.createElement("div"); el.className = `glide-piece piece ${piece.color} ${piece.king?"king":""}`; el.style.width = el.style.height = `${pSize}px`; el.style.left = `${fromV.leftCol*size+pad}px`; el.style.top = `${fromV.topRow*size+pad}px`; document.getElementById("glideLayer").appendChild(el); requestAnimationFrame(() => { el.style.left = `${toV.leftCol*size+pad}px`; el.style.top = `${toV.topRow*size+pad}px`; }); setTimeout(() => { el.remove(); animating = false; done(); }, gfx.fastGlide ? 120 : 210); }
+    function glideMove(move, piece, done) {
+      animating = true;
+      dragHideCoord = null;
+      const grid = document.getElementById("boardGrid");
+      const layer = document.getElementById("glideLayer");
+      layer.innerHTML = "";
+      const rect = grid.getBoundingClientRect();
+      const size = Math.max(32, rect.width / BOARD_SIZE);
+      const pad = size * 0.08;
+      const pSize = size * 0.84;
+      const fromV = toVisualCoord(move.from[0], move.from[1], flipped);
+      const toV = toVisualCoord(move.to[0], move.to[1], flipped);
+
+      const el = document.createElement("div");
+      el.className = `glide-piece piece ${piece.color} ${piece.king ? "king" : ""}`;
+      el.style.width = el.style.height = `${pSize}px`;
+      el.style.left = `${fromV.leftCol * size + pad}px`;
+      el.style.top = `${fromV.topRow * size + pad}px`;
+      layer.appendChild(el);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.style.left = `${toV.leftCol * size + pad}px`;
+          el.style.top = `${toV.topRow * size + pad}px`;
+        });
+      });
+
+      const ms = gfx.fastGlide ? 120 : 210;
+      setTimeout(() => {
+        el.remove();
+        animating = false;
+        done();
+      }, ms + 30);
+    }
 
     function applyMove(move) { const [fr,fc]=move.from, [tr,tc]=move.to, p=board[fr][fc]; board[tr][tc]=p; board[fr][fc]=null; let promoted = false; if (move.capture) board[move.capture[0]][move.capture[1]]=null; if ((p.color==="white"&&tr===0) || (p.color==="black"&&tr===7)) { if (!p.king) promoted = true; p.king=true; } if (promoted) playSfx("king"); else if (move.capture) playSfx("capture"); else playSfx("move"); lastMove = move; moveList.push(`${p.color==="white"?"W":"B"} ${fr},${fc}→${tr},${tc}${move.capture?"x":""}`); snapHistory.push(cloneB(board)); viewIdx = snapHistory.length - 1; document.getElementById("liveMoveList").innerHTML = moveList.map((m,i)=>`<div>${i+1}. ${m}</div>`).join("") || "No moves yet."; }
 
@@ -934,7 +974,7 @@
 
     function finishGame(result, reason = "") {
       if (gameOver) return;
-      gameOver = true; matchWaiting = false; premove = null; dragHideCoord = null; updatePremoveUI(); setMmQueueUI(false);
+      gameOver = true; matchWaiting = false; premove = null; dragHideCoord = null; chainPiece = null; updatePremoveUI(); setMmQueueUI(false); clearRoomReadyTimer();
       document.getElementById("drawBanner").classList.remove("active");
       stopClock(); clearAi(); playSfx("gameEnd");
       document.getElementById("newGameBtn").classList.remove("hidden-btn");
@@ -958,8 +998,19 @@
 
     function checkGame() { let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { if (board[r][c]?.color==="white") w++; if (board[r][c]?.color==="black") b++; } if (b===0) { finishGame(onlineActive?(onlineRole==="white"?"win":"loss"):"win"); return true; } if (w===0) { finishGame(onlineActive?(onlineRole==="black"?"win":"loss"):"loss"); return true; } if (getAllMoves(board, turn, null).length===0) { const winner = turn==="black"?"white":"black"; finishGame(onlineActive?(onlineRole===winner?"win":"loss"):(winner==="white"?"win":"loss")); return true; } return false; }
 
+    function cancelActiveDrag() {
+      if (!dragState) return;
+      const st = dragState;
+      dragState = null;
+      try { st.ghost.remove(); } catch {}
+      if (st.onDragStart) st.onDragStart(null, null);
+    }
+    window.addEventListener("pointercancel", cancelActiveDrag);
+    window.addEventListener("blur", cancelActiveDrag);
+
     function startPieceDrag(e, gridEl, r, c, p, pieceMoves, onCommitMove, fl = false, onDragStart = null) {
       if (e.button !== 0 && e.pointerType === "mouse") return;
+      cancelActiveDrag();
       const rect = gridEl.getBoundingClientRect(), size = rect.width / BOARD_SIZE;
       const ghost = document.createElement("div");
       ghost.className = `drag-floating piece ${p.color} ${p.king ? "king" : ""}`;
@@ -984,7 +1035,7 @@
       if (!dragState) return;
       const st = dragState;
       dragState = null;
-      st.ghost.remove();
+      try { st.ghost.remove(); } catch {}
       if (!st.moved) {
         if (st.hiddenApplied && st.onDragStart) st.onDragStart(null, null);
         return;
@@ -1031,7 +1082,28 @@
     }
 
     const sendOnlinePayload = payload => { if (onlineActive && onlineChannel) onlineChannel.send({ type:"broadcast", event:"game_event", payload:{ ...payload, senderId:clientId } }); };
-    function commitPlayMove(move) { dragHideCoord = null; const [r,c] = move.to, piece = { ...board[move.from[0]][move.from[1]] }; selected = null; legalMoves = []; renderBoard(move.from); glideMove(move, piece, () => { applyMove(move); sendOnlinePayload({ type:"move", color:piece.color, move }); const cont = move.capture ? getPieceMoves(board,r,c,true).filter(m=>m.capture) : []; if (cont.length) { chainPiece=[r,c]; selected=[r,c]; legalMoves=cont; renderBoard(); return; } chainPiece=null; if (turn==="white") whiteTime+=timeControl.incSec; else blackTime+=timeControl.incSec; turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !onlineActive && botMode) scheduleAi(); else if (!gameOver && onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn..."; }); }
+    function commitPlayMove(move) {
+      dragHideCoord = null;
+      const [r,c] = move.to, piece = { ...board[move.from[0]][move.from[1]] };
+      selected = null; legalMoves = [];
+      renderBoard(move.from);
+      glideMove(move, piece, () => {
+        applyMove(move);
+        dragHideCoord = null;
+        sendOnlinePayload({ type:"move", color:piece.color, move });
+        const cont = move.capture ? getPieceMoves(board,r,c,true).filter(m=>m.capture) : [];
+        if (cont.length) { chainPiece=[r,c]; selected=[r,c]; legalMoves=cont; renderBoard(); return; }
+        chainPiece=null;
+        if (turn==="white") whiteTime+=timeControl.incSec; else blackTime+=timeControl.incSec;
+        turn=turn==="white"?"black":"white";
+        renderClocks(); renderBoard();
+        if (!checkGame()) {
+          if (!onlineActive && botMode) scheduleAi();
+          else if (onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn...";
+          else document.getElementById("statusBox").textContent = turn === "white" ? "Your turn (White)." : "Black's turn.";
+        }
+      });
+    }
 
     function renderBoard(hideCoord = null) {
       const effectiveHide = hideCoord || dragHideCoord;
@@ -1136,7 +1208,7 @@
     closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
 
     async function signInWithGoogle() { authMsg.textContent = ""; if (!sb?.auth) { authMsg.textContent = "Supabase Auth is not available."; return; } const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } }); if (error) authMsg.textContent = error.message; }
-    async function signOutAll() { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); await stopInviteWatcher(); await stopPresence(); if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; friendIds=new Set(); friendProfiles=[]; incomingFriendRequests=[]; incomingInvites=[]; profileRequestSeq++; matchWaiting=false; ratedBotMatch=false; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
+    async function signOutAll() { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); await stopInviteWatcher(); await stopPresence(); if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; friendIds=new Set(); friendProfiles=[]; incomingFriendRequests=[]; incomingInvites=[]; profileRequestSeq++; matchWaiting=false; ratedBotMatch=false; opponentReadySeen=false; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
 
     async function applySession(session) {
       const user = session?.user || null;
@@ -1163,7 +1235,7 @@
     async function startMatchmaking() {
       if (!requireAuth(() => {}) || !sb) return;
       stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel();
-      botMode = false; ratedBotMatch = false; selectedBot = null; onlineActive = false; matchWaiting = true;
+      botMode = false; ratedBotMatch = false; selectedBot = null; onlineActive = false; opponentReadySeen = false; matchWaiting = true;
       switchView("playView", true); startNewGame(false); setMmQueueUI(true);
       const statusEl = document.getElementById("statusBox"), pool = timeControl.pool;
       statusEl.textContent = `Searching ${pool} queue... (0s / 20s)`;
@@ -1172,7 +1244,7 @@
       await sb.from("match_queue").delete().eq("user_id", authUser.id);
       await sb.from("match_queue").delete().lt("created_at", staleIso);
 
-      const freshIso = new Date(Date.now() - 12000).toISOString();
+      const freshIso = new Date(Date.now() - 10000).toISOString();
       const { data: waiting } = await sb
         .from("match_queue")
         .select("*")
@@ -1257,18 +1329,37 @@
     puzzleResetBtn.addEventListener("click",()=>loadPuzzle(currentPuzzleIdx));
     puzzleNextBtn.addEventListener("click",()=>loadPuzzle(currentPuzzleIdx+1));
 
-    async function cleanupOnlineChannel() { if (onlineChannel && sb) { try { await sb.removeChannel(onlineChannel); } catch {} } onlineChannel = null; }
+    async function cleanupOnlineChannel() { clearRoomReadyTimer(); if (onlineChannel && sb) { try { await sb.removeChannel(onlineChannel); } catch {} } onlineChannel = null; }
     async function subscribeSupabaseRoom(channelName, role, opponentName = "", gameId = "", opponentId = null) {
       if (!requireAuth(() => {})) return;
       stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel();
-      botMode=false; ratedBotMatch=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; matchWaiting=false; flipped=role==="black";
+      botMode=false; ratedBotMatch=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; opponentReadySeen=false; matchWaiting=false; flipped=role==="black";
       if (sb) {
         onlineChannel = sb.channel(channelName, { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"game_event" }, ({ payload }) => {
           if (!payload || payload.senderId===clientId) return;
-          if (payload.type==="ready") { matchWaiting=false; renderClocks(); renderBoard(); document.getElementById("statusBox").textContent = onlineRole==="white" ? "Opponent connected. Your turn!" : "Opponent connected. Waiting for White..."; return; }
+          if (payload.type==="ready") {
+            opponentReadySeen = true;
+            clearRoomReadyTimer();
+            matchWaiting=false; renderClocks(); renderBoard();
+            document.getElementById("statusBox").textContent = onlineRole==="white" ? "Opponent connected. Your turn!" : "Opponent connected. Waiting for White...";
+            return;
+          }
           if (payload.type==="move" && payload.color!==onlineRole) {
+            opponentReadySeen = true;
+            clearRoomReadyTimer();
             matchWaiting=false; const m=payload.move, p=board[m.from[0]]?.[m.from[1]]; if (!p) return;
-            glideMove(m, {...p}, () => { applyMove(m); const cont = m.capture ? getPieceMoves(board,m.to[0],m.to[1],true).filter(x=>x.capture) : []; if (cont.length) { renderBoard(); return; } turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !tryExecutePremove()) document.getElementById("statusBox").textContent="Your turn!"; });
+            dragHideCoord = null;
+            renderBoard(m.from);
+            glideMove(m, {...p}, () => {
+              applyMove(m);
+              dragHideCoord = null;
+              const cont = m.capture ? getPieceMoves(board,m.to[0],m.to[1],true).filter(x=>x.capture) : [];
+              if (cont.length) { chainPiece=m.to; renderBoard(); return; }
+              chainPiece=null;
+              turn=turn==="white"?"black":"white";
+              renderClocks(); renderBoard();
+              if (!checkGame() && !tryExecutePremove()) document.getElementById("statusBox").textContent="Your turn!";
+            });
           } else if (payload.type==="draw_offer" && payload.from!==onlineRole) { playSfx("notify"); document.getElementById("drawBanner").classList.add("active"); }
           else if (payload.type==="draw_accept") finishGame("draw", "Draw agreed");
           else if (payload.type==="draw_decline") { playSfx("notify"); document.getElementById("statusBox").textContent = "Opponent declined draw."; }
@@ -1277,8 +1368,14 @@
         }).subscribe(async status => {
           if (status === "SUBSCRIBED") {
             matchWaiting=false; renderClocks(); renderBoard();
-            document.getElementById("statusBox").textContent = role === "white" ? "Connected as White. Your turn!" : "Connected as Black. Waiting for White...";
+            document.getElementById("statusBox").textContent = role === "white" ? "Connected as White. Waiting for opponent..." : "Connected as Black. Waiting for White...";
             await onlineChannel.send({ type:"broadcast", event:"game_event", payload:{ type:"ready", senderId:clientId } });
+            clearRoomReadyTimer();
+            roomReadyTimeout = setTimeout(() => {
+              if (onlineActive && !opponentReadySeen && moveList.length === 0) {
+                startRatedBotFallback();
+              }
+            }, 6500);
           }
         });
       }
