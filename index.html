@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>draughtschecker.com — Russian Draughts</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234e6d31'/%3E%3Ctext x='50%25' y='58%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%E2%99%9B%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3CclipPath id='r'%3E%3Crect width='128' height='128' rx='26'/%3E%3C/clipPath%3E%3CradialGradient id='b' cx='38%25' cy='32%25' r='68%25'%3E%3Cstop offset='0%25' stop-color='%237a5945'/%3E%3Cstop offset='68%25' stop-color='%23452f22'/%3E%3Cstop offset='100%25' stop-color='%2320140e'/%3E%3C/radialGradient%3E%3CradialGradient id='w' cx='38%25' cy='32%25' r='68%25'%3E%3Cstop offset='0%25' stop-color='%23fff9ec'/%3E%3Cstop offset='68%25' stop-color='%23e5d2ad'/%3E%3Cstop offset='100%25' stop-color='%23be9d6b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='128' height='128' fill='%23e8e2ce'/%3E%3Cpath d='M0 0h32v32H0zm64 0h32v32H64zM32 32h32v32H32zm64 0h32v32H96zM0 64h32v32H0zm64 0h32v32H64zM32 96h32v32H32zm64 0h32v32H96z' fill='%236b8a4e'/%3E%3Ccircle cx='54' cy='74' r='34' fill='url(%23b)' stroke='%23170e09' stroke-width='3'/%3E%3Ccircle cx='54' cy='74' r='24' fill='none' stroke='rgba(255,225,195,0.22)' stroke-width='2.5'/%3E%3Ccircle cx='78' cy='50' r='35' fill='url(%23w)' stroke='%238f6d3e' stroke-width='3'/%3E%3Ccircle cx='78' cy='50' r='25' fill='none' stroke='rgba(120,88,52,0.36)' stroke-width='2.5'/%3E%3Cpath d='M58 58l6-16 14 9 14-9 6 16zm0 4h40v5H58z' fill='%23d49b27' stroke='%237a520a' stroke-width='2' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -19,7 +19,8 @@
     body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; overflow-x: hidden; }
     .rail { width: 244px; background: var(--rail); border-right: 1px solid var(--border); padding: 14px 12px; display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
     .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
-    .brand-badge { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(145deg, #9fd066, #4e6d31); display: grid; place-items: center; font-weight: 900; color: #13180d; font-size: 18px; }
+    .brand-badge { width: 36px; height: 36px; border-radius: 9px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); background: var(--board-light); }
+    .brand-badge svg { width: 100%; height: 100%; display: block; }
     .nav-btn { width: 100%; text-align: left; background: transparent; color: var(--muted); border: none; border-radius: 9px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
     .nav-btn:hover, .nav-btn.active { background: var(--panel-2); color: var(--text); }
     .account-card { margin-top: auto; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 4px; }
@@ -27,9 +28,13 @@
     .account-elo { color: var(--accent); font-weight: 800; font-size: 12px; }
     .small-btn { margin-top: 4px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
     .title-badge { display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 900; margin-right: 5px; vertical-align: middle; background: var(--panel-2); color: var(--gold); border: 1px solid var(--border); }
+    .status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); }
+    .status-dot.online { color: var(--accent); background: rgba(129, 182, 76, 0.14); }
+    .status-dot.offline { color: var(--muted); background: var(--panel-2); }
+    .status-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
     .mobile-top, .mobile-nav { display: none; }
     .main { flex: 1; padding: 18px; display: flex; justify-content: center; align-items: flex-start; }
-    .view { display: none; width: 100%; max-width: 1240px; }
+    .view { display: none; width: 100%; max-width: 1260px; }
     .view.active { display: block; }
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: 0 10px 28px rgba(0,0,0,0.16); }
@@ -40,7 +45,7 @@
     .btn { width: 100%; padding: 10px 13px; border: none; border-radius: 10px; background: linear-gradient(180deg, #8ec455, #73a63e); color: #10140c; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .tc-group-title { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin: 11px 0 6px; }
-    .tc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 7px; }
+    .tc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 7px; }
     .tc-btn, .opt-btn { padding: 8px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 700; font-size: 12.5px; cursor: pointer; }
     .tc-btn.active, .opt-btn.active { background: var(--accent); color: #111; border-color: transparent; }
     .lb-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
@@ -73,26 +78,30 @@
     .cell.hint-cell { box-shadow: inset 0 0 0 4px #38bdf8; }
     .cell.premove-cell { box-shadow: inset 0 0 0 999px rgba(56, 189, 248, 0.34), inset 0 0 0 3px var(--premove); }
     .cell.valid-move::after { content: ""; width: 30%; height: 30%; border-radius: 50%; background: rgba(255, 255, 255, 0.78); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); }
+
     .piece { width: 84%; height: 84%; border-radius: 50%; cursor: grab; position: relative; display: grid; place-items: center; touch-action: none; }
     .piece:active { cursor: grabbing; }
-    .piece::before { content: ""; width: 78%; height: 78%; border-radius: 50%; pointer-events: none; }
-    body.set-wood .piece.white { background: repeating-radial-gradient(circle at 50% 50%, rgba(165, 134, 92, 0.38) 0px, rgba(165, 134, 92, 0.38) 2px, rgba(246, 232, 204, 0.92) 3px, rgba(225, 198, 156, 0.92) 8px), radial-gradient(circle at 35% 30%, #faf0da, #d4b483 78%); border: 3px solid #9d7b4c; box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 1px 2px rgba(255,255,255,0.65); }
-    body.set-wood .piece.black { background: repeating-radial-gradient(circle at 50% 50%, rgba(22, 14, 10, 0.55) 0px, rgba(22, 14, 10, 0.55) 2px, rgba(92, 66, 50, 0.92) 3px, rgba(56, 38, 28, 0.95) 8px), radial-gradient(circle at 35% 30%, #6d503e, #251711 78%); border: 3px solid #1b110c; box-shadow: 0 4px 8px rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.16); }
-    body.set-classic .piece.white { background: radial-gradient(circle at 35% 30%, #fffef9, #d9ccb2 70%); border: 3px solid #9d8d6c; }
-    body.set-classic .piece.black { background: radial-gradient(circle at 35% 30%, #e44b4b, #8b1616 70%); border: 3px solid #4c0909; }
-    body.set-glass .piece.white { background: radial-gradient(circle at 35% 30%, #b8f7ff, #0284c7 70%); border: 3px solid #7dd3fc; }
-    body.set-glass .piece.black { background: radial-gradient(circle at 35% 30%, #ffd09b, #c2410c 70%); border: 3px solid #fdba74; }
-    body.set-obsidian .piece.white { background: radial-gradient(circle at 35% 30%, #ffffff, #9ca3af 70%); border: 3px solid #6b7280; }
-    body.set-obsidian .piece.black { background: radial-gradient(circle at 35% 30%, #4b5563, #030712 70%); border: 3px solid #1f2937; }
-    body.set-marble .piece.white { background: radial-gradient(circle at 30% 25%, #ffffff, #e5e7eb 55%, #cbd5e1 100%); border: 3px solid #94a3b8; }
-    body.set-marble .piece.black { background: radial-gradient(circle at 30% 25%, #334155, #0f172a 65%, #020617 100%); border: 3px solid #475569; }
-    body.set-emerald .piece.white { background: radial-gradient(circle at 35% 30%, #ecfdf5, #6ee7b7 72%); border: 3px solid #059669; }
-    body.set-emerald .piece.black { background: radial-gradient(circle at 35% 30%, #065f46, #022c22 75%); border: 3px solid #064e3b; }
+    .piece::before { content: ""; width: 72%; height: 72%; border-radius: 50%; pointer-events: none; border: 2px solid var(--ring-groove, rgba(0,0,0,0.22)); box-shadow: inset 0 0 0 5px var(--ring-ridge, rgba(255,255,255,0.16)), inset 0 0 0 7px var(--ring-groove, rgba(0,0,0,0.22)), 0 1px 1px var(--ring-hi, rgba(255,255,255,0.25)); }
+    .piece.white { --ring-groove: rgba(120, 88, 52, 0.34); --ring-ridge: rgba(255, 248, 232, 0.38); --ring-hi: rgba(255, 255, 255, 0.55); background: repeating-radial-gradient(circle at 50% 50%, rgba(145, 110, 70, 0.28) 0px, rgba(145, 110, 70, 0.28) 2px, rgba(255, 246, 224, 0.24) 3px, rgba(120, 88, 52, 0.22) 6px, transparent 8px), radial-gradient(circle at 38% 32%, var(--w-hi, #fffaf0), var(--w-mid, #e7d6b5) 68%, var(--w-lo, #c2a373) 100%); border: 2px solid var(--w-edge, #967446); box-shadow: 0 5px 10px rgba(0,0,0,0.48), inset 0 2px 3px rgba(255,255,255,0.65), inset 0 -3px 5px rgba(80,52,24,0.35); }
+    .piece.black { --ring-groove: rgba(10, 6, 4, 0.55); --ring-ridge: rgba(255, 225, 195, 0.14); --ring-hi: rgba(255, 235, 215, 0.18); background: repeating-radial-gradient(circle at 50% 50%, rgba(15, 10, 7, 0.45) 0px, rgba(15, 10, 7, 0.45) 2px, rgba(255, 225, 195, 0.11) 3px, rgba(15, 10, 7, 0.35) 6px, transparent 8px), radial-gradient(circle at 38% 32%, var(--b-hi, #7d5c48), var(--b-mid, #473124) 68%, var(--b-lo, #221610) 100%); border: 2px solid var(--b-edge, #19100b); box-shadow: 0 5px 10px rgba(0,0,0,0.58), inset 0 2px 2px rgba(255,230,205,0.22), inset 0 -3px 5px rgba(0,0,0,0.65); }
+    body.set-wood .piece.white { --w-hi:#fff9ec; --w-mid:#e5d2ad; --w-lo:#be9d6b; --w-edge:#8f6d3e; }
+    body.set-wood .piece.black { --b-hi:#7a5945; --b-mid:#452f22; --b-lo:#20140e; --b-edge:#170e09; }
+    body.set-classic .piece.white { --w-hi:#fffef9; --w-mid:#e3d7be; --w-lo:#b8a684; --w-edge:#8b7a5a; }
+    body.set-classic .piece.black { --b-hi:#e85b5b; --b-mid:#9e2020; --b-lo:#590e0e; --b-edge:#3d0707; }
+    body.set-glass .piece.white { --w-hi:#d6fbff; --w-mid:#38bdf8; --w-lo:#0369a1; --w-edge:#0284c7; }
+    body.set-glass .piece.black { --b-hi:#ffdfb8; --b-mid:#ea580c; --b-lo:#9a3412; --b-edge:#7c2d12; }
+    body.set-obsidian .piece.white { --w-hi:#ffffff; --w-mid:#cbd5e1; --w-lo:#64748b; --w-edge:#475569; }
+    body.set-obsidian .piece.black { --b-hi:#475569; --b-mid:#1e293b; --b-lo:#030712; --b-edge:#020617; }
+    body.set-marble .piece.white { --w-hi:#ffffff; --w-mid:#e2e8f0; --w-lo:#94a3b8; --w-edge:#64748b; }
+    body.set-marble .piece.black { --b-hi:#475569; --b-mid:#1e293b; --b-lo:#0f172a; --b-edge:#020617; }
+    body.set-emerald .piece.white { --w-hi:#f0fdf4; --w-mid:#86efac; --w-lo:#15803d; --w-edge:#166534; }
+    body.set-emerald .piece.black { --b-hi:#10b981; --b-mid:#065f46; --b-lo:#022c22; --b-edge:#064e3b; }
+
     .piece.king::after { content: "♔"; position: absolute; font-size: clamp(16px, 4vw, 26px); color: var(--gold); text-shadow: 0 2px 4px rgba(0,0,0,0.85); }
     .glide-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
     .glide-piece { position: absolute; border-radius: 50%; transition: left var(--glide-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1), top var(--glide-ms, 200ms) cubic-bezier(0.22, 1, 0.36, 1); z-index: 26; }
     .drag-floating { position: fixed; border-radius: 50%; pointer-events: none; z-index: 999; transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 12px 24px rgba(0,0,0,0.45); }
-    .side-panel { width: min(94vw, 350px); display: flex; flex-direction: column; gap: 9px; }
+    .side-panel { width: min(94vw, 370px); display: flex; flex-direction: column; gap: 9px; }
     .clock-row { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .clock-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-family: ui-monospace, monospace; font-size: 15px; font-weight: 800; min-width: 72px; text-align: center; }
     .clock-box.active { border-color: var(--accent); color: var(--accent); } .clock-box.low { border-color: var(--danger); color: var(--danger); }
@@ -113,7 +122,7 @@
       body { flex-direction: column; padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
       .rail { display: none; }
       .mobile-top { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; background: var(--rail); border-bottom: 1px solid var(--border); padding: 10px 14px; }
-      .mobile-nav { display: grid; grid-template-columns: repeat(8, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: var(--rail); border-top: 1px solid var(--border); padding: 5px 1px calc(5px + env(safe-area-inset-bottom)); }
+      .mobile-nav { display: grid; grid-template-columns: repeat(7, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: var(--rail); border-top: 1px solid var(--border); padding: 5px 1px calc(5px + env(safe-area-inset-bottom)); }
       .mobile-nav .nav-btn { text-align: center; padding: 7px 0; font-size: 8.5px; border-radius: 6px; }
       .main { padding: 12px; } .grid-2 { grid-template-columns: 1fr; }
     }
@@ -122,7 +131,17 @@
 <body class="set-wood">
   <header class="mobile-top">
     <div style="display:flex;align-items:center;gap:8px;">
-      <div class="brand-badge" style="width:28px;height:28px;font-size:15px;">♛</div>
+      <div class="brand-badge" style="width:28px;height:28px;" aria-hidden="true">
+        <svg viewBox="0 0 128 128">
+          <rect width="128" height="128" fill="var(--board-light, #e8e2ce)" />
+          <path d="M0 0h32v32H0zm64 0h32v32H64zM32 32h32v32H32zm64 0h32v32H96zM0 64h32v32H0zm64 0h32v32H64zM32 96h32v32H32zm64 0h32v32H96z" fill="var(--board-dark, #6b8a4e)" />
+          <circle cx="54" cy="74" r="34" fill="#3a271d" stroke="#170e09" stroke-width="3" />
+          <circle cx="54" cy="74" r="24" fill="none" stroke="rgba(255,225,195,0.22)" stroke-width="2.5" />
+          <circle cx="78" cy="50" r="35" fill="#ead9b7" stroke="#8f6d3e" stroke-width="3" />
+          <circle cx="78" cy="50" r="25" fill="none" stroke="rgba(120,88,52,0.36)" stroke-width="2.5" />
+          <path d="M58 58l6-16 14 9 14-9 6 16zm0 4h40v5H58z" fill="#e5b83b" stroke="#7a520a" stroke-width="2" stroke-linejoin="round" />
+        </svg>
+      </div>
       <strong>draughtschecker.com</strong>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
@@ -133,7 +152,17 @@
 
   <aside class="rail">
     <div class="brand">
-      <div class="brand-badge">♛</div>
+      <div class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 128 128">
+          <rect width="128" height="128" fill="var(--board-light, #e8e2ce)" />
+          <path d="M0 0h32v32H0zm64 0h32v32H64zM32 32h32v32H32zm64 0h32v32H96zM0 64h32v32H0zm64 0h32v32H64zM32 96h32v32H32zm64 0h32v32H96z" fill="var(--board-dark, #6b8a4e)" />
+          <circle cx="54" cy="74" r="34" fill="#3a271d" stroke="#170e09" stroke-width="3" />
+          <circle cx="54" cy="74" r="24" fill="none" stroke="rgba(255,225,195,0.22)" stroke-width="2.5" />
+          <circle cx="78" cy="50" r="35" fill="#ead9b7" stroke="#8f6d3e" stroke-width="3" />
+          <circle cx="78" cy="50" r="25" fill="none" stroke="rgba(120,88,52,0.36)" stroke-width="2.5" />
+          <path d="M58 58l6-16 14 9 14-9 6 16zm0 4h40v5H58z" fill="#e5b83b" stroke="#7a520a" stroke-width="2" stroke-linejoin="round" />
+        </svg>
+      </div>
       <div style="font-size:17px;font-weight:900;">draughtschecker.com</div>
     </div>
     <button class="nav-btn active" data-view="homeView" data-i18n="nav_home">Home</button>
@@ -141,16 +170,17 @@
     <button class="nav-btn" data-view="profileView">Profile</button>
     <button class="nav-btn" data-view="friendsView">Friends</button>
     <button class="nav-btn" data-view="historyView" data-i18n="nav_history">History</button>
-    <button class="nav-btn" data-view="tutorialView" data-i18n="nav_tutorial">Tutorial</button>
     <button class="nav-btn" data-view="puzzleView" data-i18n="nav_puzzle">Puzzles (50)</button>
     <button class="nav-btn" data-view="leaderboardView" data-i18n="nav_lb">Leaderboard</button>
-    <button class="nav-btn" data-view="onlineView" data-i18n="nav_online">Online</button>
     <button class="nav-btn" data-view="botsView" data-i18n="nav_bots">Bots (32)</button>
     <button class="nav-btn" data-view="analysisView" data-i18n="nav_analysis">Analysis</button>
     <button class="nav-btn" data-view="settingsView" data-i18n="nav_settings">Settings</button>
 
     <div class="account-card">
-      <div class="account-name" id="railAccountName">Guest</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div class="account-name" id="railAccountName">Guest</div>
+        <span class="status-dot offline" id="railOnlineBadge">Offline</span>
+      </div>
       <div class="account-elo" id="railEloSummary">Bu:100 • Bl:150 • Rp:200</div>
       <div style="display:flex;gap:6px;">
         <button class="small-btn" style="flex:1;" id="openAuthBtn" type="button" data-i18n="auth_open">Sign In</button>
@@ -208,6 +238,10 @@
           </div>
           <div class="premove-banner" id="premoveBanner"><span id="premoveText">Premove queued</span><button class="small-btn" style="margin:0;padding:3px 8px;" id="clearPremoveBtn" type="button">Cancel</button></div>
           <div class="move-log" id="statusBox">Ready.</div>
+          <div id="mmQueueBar" class="hidden-btn" style="display:flex;gap:7px;align-items:center;">
+            <button class="btn secondary" id="cancelMmBtn" type="button">Cancel Search</button>
+            <button class="btn secondary" id="mmFallbackBotBtn" type="button">Play Bot</button>
+          </div>
           <div class="clock-row">
             <div><div style="font-weight:800;" id="meName">Guest</div><div class="muted" style="font-size:12px;" id="meMeta">Blitz • 150 ELO</div></div>
             <div class="clock-box active" id="whiteClock">03:00</div>
@@ -227,7 +261,13 @@
       <div class="grid-2">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div><h2 style="font-size:24px;" id="profName">Guest</h2><div class="muted" id="profJoined">Joined: —</div></div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2 style="font-size:24px;" id="profName">Guest</h2>
+                <span class="status-dot offline" id="profOnlineBadge">Offline</span>
+              </div>
+              <div class="muted" id="profJoined">Joined: —</div>
+            </div>
             <div style="display:flex;gap:8px;align-items:center;">
               <button class="small-btn" id="likeProfileBtn" type="button">Like (0)</button>
               <button class="small-btn hidden-btn" id="backToMyProfileBtn" type="button">My Profile</button>
@@ -274,19 +314,6 @@
       </div>
     </section>
 
-    <section class="view" id="tutorialView">
-      <div class="board-wrap">
-        <div class="board-stage"><div class="board-grid" id="tutorialGrid"></div></div>
-        <div class="card side-panel">
-          <h2 style="font-size:20px;" id="tutTitle">Lesson 1</h2>
-          <p class="muted" id="tutDesc">Make the capture.</p>
-          <div class="move-log" id="tutFeedback">Use Hint if needed.</div>
-          <div style="display:flex;gap:8px;"><button class="btn secondary" id="tutHintBtn" type="button">Hint</button><button class="btn" id="tutNextBtn" type="button" data-i18n="next">Next</button></div>
-          <div class="tc-grid" id="tutButtons"></div>
-        </div>
-      </div>
-    </section>
-
     <section class="view" id="puzzleView">
       <div class="board-wrap">
         <div class="board-stage"><div class="board-grid" id="puzzleGrid"></div></div>
@@ -307,22 +334,7 @@
             <button class="opt-btn active" data-lbpool="all">All</button><button class="opt-btn" data-lbpool="bullet">Bullet</button><button class="opt-btn" data-lbpool="blitz">Blitz</button><button class="opt-btn" data-lbpool="rapid">Rapid</button>
           </div>
         </div>
-        <div style="overflow-x:auto;"><table class="lb-table"><thead><tr><th>#</th><th>Player</th><th>Bullet</th><th>Blitz</th><th>Rapid</th></tr></thead><tbody id="leaderboardBody"></tbody></table></div>
-      </div>
-    </section>
-
-    <section class="view" id="onlineView">
-      <div class="grid-2">
-        <div class="card">
-          <h2 style="font-size:20px;margin-bottom:8px;" data-i18n="nav_online">Online Room</h2>
-          <div class="field"><label for="roomCodeInput">Room</label><input id="roomCodeInput" value="ROOM101" /></div>
-          <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn" id="createRoomBtn" type="button">Host (White)</button><button class="btn secondary" id="joinRoomBtn" type="button">Join (Black)</button></div>
-          <button class="btn secondary" id="leaveRoomBtn" type="button">Leave</button>
-        </div>
-        <div class="card">
-          <div class="clock-row" style="margin-bottom:8px;"><span>Room</span><strong id="onlineModeLabel">Offline</strong></div>
-          <div class="clock-row"><span>Color</span><strong id="onlineColorLabel">White</strong></div>
-        </div>
+        <div style="overflow-x:auto;"><table class="lb-table"><thead><tr><th>#</th><th>Player</th><th>Status</th><th>Bullet</th><th>Blitz</th><th>Rapid</th></tr></thead><tbody id="leaderboardBody"></tbody></table></div>
       </div>
     </section>
 
@@ -338,8 +350,28 @@
       <div class="board-wrap">
         <div class="board-stage"><div class="board-grid" id="analysisGrid"></div></div>
         <div class="card side-panel">
-          <h2 style="font-size:19px;" data-i18n="nav_analysis">Analysis</h2>
-          <div class="clock-row"><span>Eval</span><span class="pill" id="evalPill">0.0</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="font-size:19px;" data-i18n="nav_analysis">Analysis</h2>
+            <span class="pill" id="evalPill">0.0</span>
+          </div>
+          <div class="tc-grid">
+            <button class="opt-btn active" type="button" id="anPlayModeBtn">Play / Review</button>
+            <button class="opt-btn" type="button" id="anSetupModeBtn">Setup Board</button>
+          </div>
+          <div id="setupTools" class="hidden-btn" style="display:flex;flex-direction:column;gap:7px;">
+            <div class="tc-grid">
+              <button class="opt-btn active" type="button" data-brush="w_man">White</button>
+              <button class="opt-btn" type="button" data-brush="w_king">White ♔</button>
+              <button class="opt-btn" type="button" data-brush="b_man">Black</button>
+              <button class="opt-btn" type="button" data-brush="b_king">Black ♔</button>
+              <button class="opt-btn" type="button" data-brush="erase">Erase</button>
+            </div>
+            <div style="display:flex;gap:7px;">
+              <button class="btn secondary" type="button" id="setupStartBtn">Start Pos</button>
+              <button class="btn secondary" type="button" id="setupClearBtn">Clear</button>
+              <button class="btn secondary" type="button" id="setupTurnBtn">Turn: W</button>
+            </div>
+          </div>
           <div class="move-log" id="analysisLog"></div>
           <div style="display:flex;gap:8px;"><button class="btn secondary" id="prevMoveBtn" type="button">Prev</button><button class="btn secondary" id="nextMoveBtn" type="button">Next</button></div>
           <div style="display:flex;gap:8px;"><button class="btn secondary" id="flipBoardBtn" type="button">Flip</button><button class="btn secondary" id="resetAnalysisBtn" type="button">Reset</button></div>
@@ -353,7 +385,7 @@
           <h2 style="font-size:21px;margin-bottom:10px;" data-i18n="nav_settings">Settings</h2>
           <div class="tc-group-title" data-i18n="lang_label">Language</div>
           <select id="langSelect" style="margin-bottom:12px;">
-            <option value="en">English</option><option value="az">Azərbaycan</option><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="es">Español</option>
+            <option value="en">English</option><option value="az">Azərbaycan</option>
           </select>
           <div class="tc-group-title" data-i18n="theme_label">Theme</div>
           <div class="tc-grid" style="margin-bottom:12px;"><button class="opt-btn active" type="button" data-theme="dark">Dark</button><button class="opt-btn" type="button" data-theme="light">Light</button></div>
@@ -361,7 +393,7 @@
           <div class="tc-grid" style="margin-bottom:12px;">
             <button class="opt-btn active" type="button" data-board="green">Green</button><button class="opt-btn" type="button" data-board="wood">Wood</button><button class="opt-btn" type="button" data-board="tournament">Blue</button><button class="opt-btn" type="button" data-board="dark">Slate</button><button class="opt-btn" type="button" data-board="walnut">Walnut</button><button class="opt-btn" type="button" data-board="ivory">Ivory</button>
           </div>
-          <div class="tc-group-title">Pieces</div>
+          <div class="tc-group-title">Pieces (Turned Wood)</div>
           <div class="tc-grid" style="margin-bottom:12px;">
             <button class="opt-btn active" type="button" data-pieceset="wood">Wood</button><button class="opt-btn" type="button" data-pieceset="classic">Classic</button><button class="opt-btn" type="button" data-pieceset="glass">Glass</button><button class="opt-btn" type="button" data-pieceset="obsidian">Obsidian</button><button class="opt-btn" type="button" data-pieceset="marble">Marble</button><button class="opt-btn" type="button" data-pieceset="emerald">Emerald</button>
           </div>
@@ -381,7 +413,6 @@
     <button class="nav-btn" data-view="historyView">Hist</button>
     <button class="nav-btn" data-view="puzzleView">50 Pz</button>
     <button class="nav-btn" data-view="leaderboardView">Top</button>
-    <button class="nav-btn" data-view="settingsView">Set</button>
   </nav>
 
   <div class="modal-backdrop" id="authModal">
@@ -414,8 +445,8 @@
 
     const BOARD_SIZE = 8, VARIANT = "russian", BASE_ELO = { bullet: 100, blitz: 150, rapid: 200 }, WIN_ELO = 25, LOSS_ELO = 20;
     const I18N = {
-      en: { nav_home:"Home", nav_play:"Play", nav_history:"History", nav_tutorial:"Tutorial", nav_puzzle:"Puzzles (50)", nav_lb:"Leaderboard", nav_online:"Online", nav_bots:"Bots (32)", nav_analysis:"Analysis", nav_settings:"Settings", auth_open:"Sign In", home_sub:"Flat 8×8 board • Russian Draughts • Google Sign-In Required for Play • Bullet (100), Blitz (150) & Rapid (200) ELO.", play_now:"Play Match", open_puzzles:"50 Puzzles", about_title:"About draughtschecker.com", solved_label:"Solved", new_game:"New Game", bots_sub:"32 rated bots (100–1260 ELO).", lang_label:"Language", theme_label:"Theme", reset:"Reset", next:"Next" },
-      az: { nav_home:"Ana səhifə", nav_play:"Oyna", nav_history:"Tarixçə", nav_tutorial:"Təlim", nav_puzzle:"Tapmacalar (50)", nav_lb:"Liderlik", nav_online:"Onlayn", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Daxil ol", home_sub:"Düz 8×8 taxta • Rus şaşkisi • Yalnız Google girişi ilə oyun • Bullet (100), Blitz (150), Rapid (200).", play_now:"Oyuna başla", open_puzzles:"50 Tapmaca", about_title:"draughtschecker.com haqqında", solved_label:"Həll olundu", new_game:"Yeni oyun", bots_sub:"100–1260 ELO arası 32 bot.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Növbəti" }
+      en: { nav_home:"Home", nav_play:"Play", nav_history:"History", nav_puzzle:"Puzzles (50)", nav_lb:"Leaderboard", nav_bots:"Bots (32)", nav_analysis:"Analysis", nav_settings:"Settings", auth_open:"Sign In", home_sub:"Flat 8×8 board • Russian Draughts • Google Sign-In Required for Play • Bullet (100), Blitz (150) & Rapid (200) ELO.", play_now:"Play Match", open_puzzles:"50 Puzzles", about_title:"About draughtschecker.com", solved_label:"Solved", new_game:"New Game", bots_sub:"32 rated bots (100–1260 ELO).", lang_label:"Language", theme_label:"Theme", reset:"Reset" },
+      az: { nav_home:"Ana səhifə", nav_play:"Oyna", nav_history:"Tarixçə", nav_puzzle:"Tapmacalar (50)", nav_lb:"Liderlik", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Daxil ol", home_sub:"Düz 8×8 taxta • Rus şaşkisi • Yalnız Google girişi ilə oyun • Bullet (100), Blitz (150), Rapid (200).", play_now:"Oyuna başla", open_puzzles:"50 Tapmaca", about_title:"draughtschecker.com haqqında", solved_label:"Həll olundu", new_game:"Yeni oyun", bots_sub:"100–1260 ELO arası 32 bot.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla" }
     };
 
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
@@ -430,24 +461,25 @@
       walnut: { light:"#d6b48c", dark:"#4a2c18", frame:"#24140a" }, ivory: { light:"#faf6ec", dark:"#8c7a6b", frame:"#3f352c" }
     };
     const PIECE_SETS = ["wood", "classic", "glass", "obsidian", "marble", "emerald"];
-    const K_HIS = "dr_v8_his", K_GFX = "dr_v8_gfx", K_PZS = "dr_v8_pzs";
+    const K_HIS = "dr_v13_his", K_GFX = "dr_v13_gfx", K_PZS = "dr_v13_pzs";
     const loadJ = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } };
     const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
     let historyGames = Array.isArray(loadJ(K_HIS, [])) ? loadJ(K_HIS, []) : [];
     let solvedPuzzles = new Set(Array.isArray(loadJ(K_PZS, [])) ? loadJ(K_PZS, []) : []);
     let gfx = Object.assign({ lang:"en", theme:"dark", variant:VARIANT, board:"green", pieceSet:"wood", coords:true, fastGlide:false, sound:true }, loadJ(K_GFX, {}));
-    gfx.variant = VARIANT;
     if (!BOARD_THEMES[gfx.board]) gfx.board = "green";
     if (!PIECE_SETS.includes(gfx.pieceSet)) gfx.pieceSet = "wood";
 
     let authUser = null, myProfile = null, viewedProfileId = null, profileRequestSeq = 0, leaderboardProfiles = [], friendProfiles = [], incomingInvites = [];
+    let onlineUserIds = new Set(), presenceChannel = null, mmChannel = null, inviteSubChannel = null;
+    let mmTimer = null, mmTimeoutTimer = null;
     let selectedBot = null, botMode = false, lbPool = "all";
     let timeControl = { pool:"blitz", baseSec:180, incSec:0, label:"3 min" }, whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
     let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "", onlineOpponentId = null, activeGameId = null;
     let board = [], turn = "white", selected = null, legalMoves = [], chainPiece = null, lastMove = null, premove = null, gameOver = false, animating = false;
-    let snapHistory = [], moveList = [], viewIdx = 0, flipped = false, anBoard = [], anSel = null, anMoves = [], anTurn = "white";
-    let tutIdx = 0, tutBoard = [], tutSel = null, tutMoves = [], tutHint = null, currentPuzzleIdx = 0, puzzleBoard = [], puzzleSel = null, puzzleMoves = [], puzzleChain = null, puzzleHint = null, dragState = null;
+    let snapHistory = [], moveList = [], viewIdx = 0, flipped = false, anBoard = [], anSel = null, anMoves = [], anTurn = "white", anSetupMode = false, anBrush = "w_man";
+    let currentPuzzleIdx = 0, puzzleBoard = [], puzzleSel = null, puzzleMoves = [], puzzleChain = null, puzzleHint = null, dragState = null;
 
     let audioCtx = null;
     function ensureAudio() { if (!gfx.sound) return null; audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); return audioCtx; }
@@ -463,7 +495,7 @@
     function getAllMoves(b, color, locked = null) { if (!b || !b.length) return []; if (locked) return getPieceMoves(b, locked[0], locked[1], true); const caps = [], norms = []; for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) { if (b[r]?.[c]?.color !== color) continue; for (const m of getPieceMoves(b,r,c,false)) (m.capture?caps:norms).push(m); } return caps.length ? caps : norms; }
 
     function applyLang() { const dict = I18N[gfx.lang] || I18N.en; document.documentElement.lang = gfx.lang; document.querySelectorAll("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; }); }
-    function applyGfx(resetGame = false) { gfx.variant = VARIANT; const t = BOARD_THEMES[gfx.board] || BOARD_THEMES.green; document.documentElement.style.setProperty("--board-light", t.light); document.documentElement.style.setProperty("--board-dark", t.dark); document.documentElement.style.setProperty("--board-frame", t.frame); document.documentElement.style.setProperty("--glide-ms", gfx.fastGlide ? "120ms" : "220ms"); document.body.classList.toggle("theme-light", gfx.theme === "light"); document.body.classList.toggle("no-coords", !gfx.coords); PIECE_SETS.forEach(s => document.body.classList.remove(`set-${s}`)); document.body.classList.add(`set-${gfx.pieceSet}`); document.getElementById("langSelect").value = gfx.lang; document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === gfx.theme)); document.querySelectorAll("[data-board]").forEach(b => b.classList.toggle("active", b.dataset.board === gfx.board)); document.querySelectorAll("[data-pieceset]").forEach(b => b.classList.toggle("active", b.dataset.pieceset === gfx.pieceSet)); document.getElementById("toggleCoordsBtn").textContent = `Coords: ${gfx.coords ? "ON" : "OFF"}`; document.getElementById("toggleSpeedBtn").textContent = `Glide: ${gfx.fastGlide ? "Fast" : "Normal"}`; document.getElementById("toggleSoundBtn").textContent = `Sound: ${gfx.sound ? "ON" : "OFF"}`; applyLang(); saveJ(K_GFX, gfx); renderPreview(); if (resetGame) startNewGame(false); else { renderBoard(); renderAnalysis(); renderPuzzleBoard(); renderTutorialBoard(); } }
+    function applyGfx(resetGame = false) { const t = BOARD_THEMES[gfx.board] || BOARD_THEMES.green; document.documentElement.style.setProperty("--board-light", t.light); document.documentElement.style.setProperty("--board-dark", t.dark); document.documentElement.style.setProperty("--board-frame", t.frame); document.documentElement.style.setProperty("--glide-ms", gfx.fastGlide ? "120ms" : "220ms"); document.body.classList.toggle("theme-light", gfx.theme === "light"); document.body.classList.toggle("no-coords", !gfx.coords); PIECE_SETS.forEach(s => document.body.classList.remove(`set-${s}`)); document.body.classList.add(`set-${gfx.pieceSet}`); document.getElementById("langSelect").value = gfx.lang; document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === gfx.theme)); document.querySelectorAll("[data-board]").forEach(b => b.classList.toggle("active", b.dataset.board === gfx.board)); document.querySelectorAll("[data-pieceset]").forEach(b => b.classList.toggle("active", b.dataset.pieceset === gfx.pieceSet)); document.getElementById("toggleCoordsBtn").textContent = `Coords: ${gfx.coords ? "ON" : "OFF"}`; document.getElementById("toggleSpeedBtn").textContent = `Glide: ${gfx.fastGlide ? "Fast" : "Normal"}`; document.getElementById("toggleSoundBtn").textContent = `Sound: ${gfx.sound ? "ON" : "OFF"}`; applyLang(); saveJ(K_GFX, gfx); renderPreview(); if (resetGame) startNewGame(false); else { renderBoard(); renderAnalysis(); renderPuzzleBoard(); } }
     document.getElementById("langSelect").addEventListener("change", e => { gfx.lang = e.target.value; applyGfx(false); });
     document.querySelectorAll("[data-theme]").forEach(b => b.addEventListener("click", () => { gfx.theme = b.dataset.theme; applyGfx(false); }));
     document.querySelectorAll("[data-board]").forEach(b => b.addEventListener("click", () => { gfx.board = b.dataset.board; applyGfx(false); }));
@@ -475,6 +507,65 @@
     const authModal = document.getElementById("authModal"), nameModal = document.getElementById("nameModal"), authMsg = document.getElementById("authMsg");
     function requireAuth(actionFn) { if (authUser) { actionFn(); return true; } authMsg.textContent = "Sign in with Google to play."; authModal.classList.add("open"); return false; }
     function getMyElo(pool = timeControl.pool) { if (!myProfile) return BASE_ELO[pool]; return pool === "bullet" ? myProfile.bullet_elo : pool === "rapid" ? myProfile.rapid_elo : myProfile.blitz_elo; }
+    function isUserOnline(uid) { return Boolean(uid && onlineUserIds.has(uid)); }
+    function setStatusBadge(el, online) { if (!el) return; el.className = `status-dot ${online ? "online" : "offline"}`; el.textContent = online ? "Online" : "Offline"; }
+
+    function setMmQueueUI(active) { document.getElementById("mmQueueBar").classList.toggle("hidden-btn", !active); }
+    function stopMatchmakingTimers() {
+      if (mmTimer) { clearInterval(mmTimer); mmTimer = null; }
+      if (mmTimeoutTimer) { clearTimeout(mmTimeoutTimer); mmTimeoutTimer = null; }
+      setMmQueueUI(false);
+    }
+
+    function syncPresenceUI() {
+      setStatusBadge(document.getElementById("railOnlineBadge"), Boolean(authUser));
+      if (viewedProfileId) setStatusBadge(document.getElementById("profOnlineBadge"), isUserOnline(viewedProfileId));
+      renderLeaderboard();
+      if (document.getElementById("friendsView").classList.contains("active")) renderPlayerCards(document.getElementById("friendsList"), friendProfiles, "friends");
+    }
+
+    async function startPresence() {
+      if (!sb || !authUser || presenceChannel) return;
+      presenceChannel = sb.channel("online-players", { config: { presence: { key: authUser.id } } });
+      presenceChannel.on("presence", { event: "sync" }, () => {
+        const state = presenceChannel.presenceState();
+        onlineUserIds = new Set(Object.keys(state || {}));
+        syncPresenceUI();
+      });
+      presenceChannel.subscribe(async status => {
+        if (status === "SUBSCRIBED") {
+          await presenceChannel.track({ user_id: authUser.id, at: Date.now() });
+        }
+      });
+    }
+    async function stopPresence() {
+      if (presenceChannel && sb) { try { await sb.removeChannel(presenceChannel); } catch {} }
+      presenceChannel = null; onlineUserIds = new Set(); syncPresenceUI();
+    }
+
+    async function startInviteWatcher() {
+      if (!sb || !authUser || inviteSubChannel) return;
+      inviteSubChannel = sb.channel("invites_" + authUser.id)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "match_invites", filter: `from_user=eq.${authUser.id}` }, async ({ new: row }) => {
+          if (row?.status === "accepted" && row.room_name && !onlineActive) {
+            let oppName = "Opponent";
+            try {
+              const { data: prof } = await sb.from("profiles").select("username").eq("id", row.to_user).maybeSingle();
+              if (prof?.username) oppName = prof.username;
+            } catch {}
+            await subscribeSupabaseRoom(row.room_name, "white", oppName, "", row.to_user);
+          }
+        })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "match_invites", filter: `to_user=eq.${authUser.id}` }, () => {
+          playSfx("notify");
+          loadFriendsAndInvites();
+        })
+        .subscribe();
+    }
+    async function stopInviteWatcher() {
+      if (inviteSubChannel && sb) { try { await sb.removeChannel(inviteSubChannel); } catch {} }
+      inviteSubChannel = null;
+    }
 
     function syncAccountUI() {
       const signedIn = Boolean(authUser), name = myProfile?.username || "Guest";
@@ -482,6 +573,7 @@
       document.getElementById("mobileElo").textContent = String(curElo);
       document.getElementById("railAccountName").innerHTML = formatNamedTitle(name, rp);
       document.getElementById("railEloSummary").textContent = `Bu:${bu} • Bl:${bl} • Rp:${rp}`;
+      setStatusBadge(document.getElementById("railOnlineBadge"), signedIn);
       openAuthBtn.classList.toggle("hidden-btn", signedIn); logoutBtn.classList.toggle("hidden-btn", !signedIn);
       mobileAuthBtn.textContent = signedIn ? "Out" : "Sign In";
       document.getElementById("meName").innerHTML = formatNamedTitle(name, curElo);
@@ -497,7 +589,10 @@
     function renderLeaderboard() {
       const tb = document.getElementById("leaderboardBody");
       const list = leaderboardProfiles.slice().sort((a, b) => lbPool==="all" ? (b.bullet_elo+b.blitz_elo+b.rapid_elo)-(a.bullet_elo+a.blitz_elo+a.rapid_elo) : b[`${lbPool}_elo`]-a[`${lbPool}_elo`]);
-      tb.innerHTML = list.length ? list.map((p, i) => `<tr class="${p.id===myProfile?.id?"lb-row me":""}"><td><span class="rank-badge ${i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":""}">${i+1}</span></td><td><button class="small-btn lb-prof-btn" type="button" data-pid="${escapeHtml(p.id)}" style="margin:0;background:transparent;border:none;color:inherit;padding:0;font-weight:800;">${formatNamedTitle(p.username, p.rapid_elo)}</button></td><td>${p.bullet_elo}</td><td>${p.blitz_elo}</td><td>${p.rapid_elo}</td></tr>`).join("") : `<tr><td colspan="5" class="muted">Sign in with Google.</td></tr>`;
+      tb.innerHTML = list.length ? list.map((p, i) => {
+        const on = isUserOnline(p.id);
+        return `<tr class="${p.id===myProfile?.id?"lb-row me":""}"><td><span class="rank-badge ${i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":""}">${i+1}</span></td><td><button class="small-btn lb-prof-btn" type="button" data-pid="${escapeHtml(p.id)}" style="margin:0;background:transparent;border:none;color:inherit;padding:0;font-weight:800;">${formatNamedTitle(p.username, p.rapid_elo)}</button></td><td><span class="status-dot ${on?"online":"offline"}">${on?"Online":"Offline"}</span></td><td>${p.bullet_elo}</td><td>${p.blitz_elo}</td><td>${p.rapid_elo}</td></tr>`;
+      }).join("") : `<tr><td colspan="6" class="muted">Sign in with Google.</td></tr>`;
       tb.querySelectorAll(".lb-prof-btn").forEach(btn => btn.addEventListener("click", () => openProfile(btn.dataset.pid)));
     }
     document.querySelectorAll("[data-lbpool]").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("[data-lbpool]").forEach(x => x.classList.remove("active")); b.classList.add("active"); lbPool = b.dataset.lbpool; renderLeaderboard(); }));
@@ -511,6 +606,7 @@
 
       document.getElementById("profName").textContent = "Loading...";
       document.getElementById("profJoined").textContent = "Joined: —";
+      setStatusBadge(document.getElementById("profOnlineBadge"), isUserOnline(targetId));
       document.getElementById("profActions").innerHTML = "";
       document.getElementById("profileGamesBody").innerHTML = `<tr><td colspan="4" class="muted">Loading...</td></tr>`;
       switchView("profileView", true);
@@ -527,6 +623,7 @@
       if (reqId !== profileRequestSeq) return;
 
       document.getElementById("profName").innerHTML = formatNamedTitle(prof.username, prof.rapid_elo);
+      setStatusBadge(document.getElementById("profOnlineBadge"), isUserOnline(targetId));
       document.getElementById("profJoined").textContent = `Joined: ${prof.created_at ? new Date(prof.created_at).toLocaleDateString() : "—"}`;
       document.getElementById("profBullet").textContent = prof.bullet_elo ?? 100;
       document.getElementById("profBlitz").textContent = prof.blitz_elo ?? 150;
@@ -555,10 +652,11 @@
       container.innerHTML = "";
       if (!list.length) { container.innerHTML = `<div class="muted">${mode === "search" ? "No players found." : "No friends yet."}</div>`; return; }
       list.forEach(p => {
+        const on = isUserOnline(p.id);
         const card = document.createElement("div"); card.className = "friend-card";
-        card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(p.username, p.rapid_elo)}</strong><span class="bot-rating">${p.blitz_elo} Blitz</span></div><div class="friend-actions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>`;
+        card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(p.username, p.rapid_elo)}</strong><span class="status-dot ${on?"online":"offline"}">${on?"Online":"Offline"}</span></div><div class="muted" style="font-size:12px;">${p.blitz_elo} Blitz</div><div class="friend-actions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>`;
         const actions = card.querySelector(".friend-actions");
-        const profBtn = document.createElement("button"); profBtn.className = "small-btn"; profBtn.type = "button"; profBtn.textContent = mode === "search" ? "Profile" : "View Profile";
+        const profBtn = document.createElement("button"); profBtn.className = "small-btn"; profBtn.type="button"; profBtn.textContent = mode === "search" ? "Profile" : "View Profile";
         profBtn.addEventListener("click", () => openProfile(p.id)); actions.appendChild(profBtn);
         if (mode === "search") {
           const addBtn = document.createElement("button"); addBtn.className = "btn"; addBtn.style.cssText = "width:auto;padding:7px 12px;"; addBtn.type = "button"; addBtn.textContent = "Add Friend";
@@ -596,14 +694,14 @@
     document.getElementById("friendSearchBtn").addEventListener("click", async () => { if (!requireAuth(() => {}) || !sb) return; const q = document.getElementById("friendSearchInput").value.trim(); if (!q) return; const { data } = await sb.from("profiles").select("*").ilike("username", `%${q}%`).limit(15); const list = (data || []).filter(p => p.id !== authUser.id); renderPlayerCards(document.getElementById("friendSearchResults"), list, "search"); });
     async function addFriend(friendId) { if (!requireAuth(() => {}) || !sb) return; await sb.from("friendships").upsert({ user_id: authUser.id, friend_id: friendId }); playSfx("notify"); loadFriendsAndInvites(); }
     async function sendMatchInvite(toUserId, toUsername) { if (!requireAuth(() => {}) || !sb) return; const roomName = "invite:" + authUser.id.slice(0, 6) + "_" + toUserId.slice(0, 6) + "_" + Date.now().toString(36); const { error } = await sb.from("match_invites").insert({ from_user: authUser.id, to_user: toUserId, pool: timeControl.pool, status: "pending", room_name: roomName }); if (error) { alert(error.message); return; } playSfx("notify"); await subscribeSupabaseRoom(roomName, "white", toUsername, "", toUserId); }
-    async function acceptInvite(inviteId, roomName, fromUsername, fromUserId) { if (!sb) return; await sb.from("match_invites").update({ status: "accepted" }).eq("id", inviteId); loadFriendsAndInvites(); await subscribeSupabaseRoom(roomName, "black", fromUsername, "", fromUserId); }
+    async function acceptInvite(inviteId, roomName, fromUsername, fromUserId) { if (!sb) return; const { error } = await sb.from("match_invites").update({ status: "accepted" }).eq("id", inviteId); if (error) { alert(error.message); return; } loadFriendsAndInvites(); await subscribeSupabaseRoom(roomName, "black", fromUsername, "", fromUserId); }
     async function declineInvite(inviteId) { if (!sb) return; await sb.from("match_invites").update({ status: "declined" }).eq("id", inviteId); loadFriendsAndInvites(); }
 
     function renderHistory() { const tb = document.getElementById("historyBody"); tb.innerHTML = historyGames.length ? historyGames.map((g, i) => `<tr><td>${g.date}</td><td>${escapeHtml(g.opponent)}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("") : `<tr><td colspan="6" class="muted">—</td></tr>`; tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => { const g = historyGames[Number(btn.dataset.hi)]; if (!g?.snapshots?.length) return; snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves||[])]; viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView"); })); }
     document.getElementById("clearHistoryBtn").addEventListener("click", () => { historyGames = []; saveJ(K_HIS, historyGames); renderHistory(); });
 
     const botsGrid = document.getElementById("botsGrid");
-    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(() => { cleanupOnlineChannel(); onlineActive = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
+    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(async () => { stopMatchmakingTimers(); await cleanupMatchmakingChannel(); await cleanupOnlineChannel(); onlineActive = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
 
     document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number); timeControl = { pool:btn.dataset.pool, baseSec, incSec, label:btn.textContent.trim() }; whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI(); }));
     const fmtClock = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
@@ -630,7 +728,7 @@
 
     async function persistCloudMatchResult(result) { if (!authUser || !myProfile || !sb || !onlineActive) return; const pool = timeControl.pool, col = pool === "bullet" ? "bullet_elo" : pool === "rapid" ? "rapid_elo" : "blitz_elo"; let newElo = myProfile[col] ?? BASE_ELO[pool], wins = myProfile.wins || 0, losses = myProfile.losses || 0; if (result === "win") { newElo += WIN_ELO; wins += 1; } else if (result === "loss") { newElo = Math.max(100, newElo - LOSS_ELO); losses += 1; } const { data: updated } = await sb.from("profiles").update({ [col]: newElo, wins, losses }).eq("id", authUser.id).select().single(); if (updated) myProfile = updated; loadCloudLeaderboard(); }
 
-    function finishGame(result, reason = "") { if (gameOver) return; gameOver = true; premove = null; updatePremoveUI(); document.getElementById("drawBanner").classList.remove("active"); stopClock(); clearAi(); playSfx("gameEnd"); document.getElementById("newGameBtn").classList.remove("hidden-btn"); const delta = onlineActive ? (result === "win" ? `+${WIN_ELO}` : result === "loss" ? `-${LOSS_ELO}` : "0") : "0"; historyGames.unshift({ player:myProfile?.username||"Guest", opponent:onlineActive?(onlineOpponentName||`Room ${currentRoom}`):(selectedBot?selectedBot.name:"Match"), pool:timeControl.pool, result:result==="win"?"Win":result==="draw"?"Draw":"Loss", delta, date:new Date().toLocaleDateString(), snapshots:snapHistory.map(cloneB), moves:[...moveList] }); historyGames = historyGames.slice(0, 80); saveJ(K_HIS, historyGames); document.getElementById("statusBox").innerHTML = `${reason?reason+" — ":""}${result}`; persistCloudMatchResult(result).then(() => { syncAccountUI(); renderClocks(); }); }
+    function finishGame(result, reason = "") { if (gameOver) return; gameOver = true; premove = null; updatePremoveUI(); setMmQueueUI(false); document.getElementById("drawBanner").classList.remove("active"); stopClock(); clearAi(); playSfx("gameEnd"); document.getElementById("newGameBtn").classList.remove("hidden-btn"); const delta = onlineActive ? (result === "win" ? `+${WIN_ELO}` : result === "loss" ? `-${LOSS_ELO}` : "0") : "0"; historyGames.unshift({ player:myProfile?.username||"Guest", opponent:onlineActive?(onlineOpponentName||`Room ${currentRoom}`):(selectedBot?selectedBot.name:"Match"), pool:timeControl.pool, result:result==="win"?"Win":result==="draw"?"Draw":"Loss", delta, date:new Date().toLocaleDateString(), snapshots:snapHistory.map(cloneB), moves:[...moveList] }); historyGames = historyGames.slice(0, 80); saveJ(K_HIS, historyGames); document.getElementById("statusBox").innerHTML = `${reason?reason+" — ":""}${result}`; persistCloudMatchResult(result).then(() => { syncAccountUI(); renderClocks(); }); }
 
     function checkGame() { let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { if (board[r][c]?.color==="white") w++; if (board[r][c]?.color==="black") b++; } if (b===0) { finishGame(onlineActive?(onlineRole==="white"?"win":"loss"):"win"); return true; } if (w===0) { finishGame(onlineActive?(onlineRole==="black"?"win":"loss"):"loss"); return true; } if (getAllMoves(board, turn, null).length===0) { const winner = turn==="black"?"white":"black"; finishGame(onlineActive?(onlineRole===winner?"win":"loss"):(winner==="white"?"win":"loss")); return true; } return false; }
 
@@ -638,7 +736,30 @@
     window.addEventListener("pointermove", e => { if (!dragState) return; dragState.moved = true; dragState.ghost.style.left = `${e.clientX}px`; dragState.ghost.style.top = `${e.clientY}px`; });
     window.addEventListener("pointerup", e => { if (!dragState) return; const st = dragState; dragState = null; st.ghost.remove(); if (!st.moved) return; const vc = Math.floor((e.clientX-st.rect.left)/st.size), vr = Math.floor((e.clientY-st.rect.top)/st.size); const move = st.pieceMoves.find(m => m.to[0]===(st.flipped?7-vr:vr) && m.to[1]===(st.flipped?7-vc:vc)); if (move) st.onCommitMove(move); });
 
-    function renderGridInto(gridEl, b, opts = {}) { gridEl.innerHTML = ""; const fl = Boolean(opts.flipped); for (let i = 0; i < 64; i++) { const r = fl ? 7-Math.floor(i/8) : Math.floor(i/8), c = fl ? 7-(i%8) : i%8; const cell = document.createElement("div"); cell.className = `cell ${(r+c)%2?"dark":"light"}`; if (gfx.coords && (fl ? c===7 : c===0)) { const coord = document.createElement("span"); coord.className = "coord"; coord.textContent = String(8-r); cell.appendChild(coord); } if (opts.lastMove && ((r===opts.lastMove.from[0]&&c===opts.lastMove.from[1])||(r===opts.lastMove.to[0]&&c===opts.lastMove.to[1]))) cell.classList.add("last-move"); if (opts.premove && ((r===opts.premove.from[0]&&c===opts.premove.from[1])||(r===opts.premove.to[0]&&c===opts.premove.to[1]))) cell.classList.add("premove-cell"); if (opts.selected && opts.selected[0]===r && opts.selected[1]===c) cell.classList.add("selected"); if (opts.hint && ((opts.hint.from[0]===r&&opts.hint.from[1]===c)||(opts.hint.to[0]===r&&opts.hint.to[1]===c))) cell.classList.add("hint-cell"); if (opts.legalMoves?.some(m => m.to[0]===r && m.to[1]===c)) { cell.classList.add("valid-move"); cell.addEventListener("click", () => opts.onTarget?.(r, c)); } const p = b[r][c], hidden = opts.hideCoord && opts.hideCoord[0]===r && opts.hideCoord[1]===c; if (p && !hidden) { const pe = document.createElement("div"); pe.className = `piece ${p.color} ${p.king?"king":""}`; if (opts.canPick?.(r,c,p)) { const pMoves = (opts.allMoves||[]).filter(m=>m.from[0]===r&&m.from[1]===c); pe.addEventListener("pointerdown", e => { e.stopPropagation(); opts.onPick?.(r,c); if (opts.onCommitMove) startPieceDrag(e,gridEl,r,c,p,pMoves,opts.onCommitMove,fl); }); } cell.appendChild(pe); } gridEl.appendChild(cell); } }
+    function renderGridInto(gridEl, b, opts = {}) {
+      gridEl.innerHTML = ""; const fl = Boolean(opts.flipped);
+      for (let i = 0; i < 64; i++) {
+        const r = fl ? 7-Math.floor(i/8) : Math.floor(i/8), c = fl ? 7-(i%8) : i%8;
+        const cell = document.createElement("div"); cell.className = `cell ${(r+c)%2?"dark":"light"}`;
+        if (opts.onCellClick) cell.addEventListener("click", () => opts.onCellClick(r, c));
+        if (gfx.coords && (fl ? c===7 : c===0)) { const coord = document.createElement("span"); coord.className = "coord"; coord.textContent = String(8-r); cell.appendChild(coord); }
+        if (opts.lastMove && ((r===opts.lastMove.from[0]&&c===opts.lastMove.from[1])||(r===opts.lastMove.to[0]&&c===opts.lastMove.to[1]))) cell.classList.add("last-move");
+        if (opts.premove && ((r===opts.premove.from[0]&&c===opts.premove.from[1])||(r===opts.premove.to[0]&&c===opts.premove.to[1]))) cell.classList.add("premove-cell");
+        if (opts.selected && opts.selected[0]===r && opts.selected[1]===c) cell.classList.add("selected");
+        if (opts.hint && ((opts.hint.from[0]===r&&opts.hint.from[1]===c)||(opts.hint.to[0]===r&&opts.hint.to[1]===c))) cell.classList.add("hint-cell");
+        if (opts.legalMoves?.some(m => m.to[0]===r && m.to[1]===c)) { cell.classList.add("valid-move"); cell.addEventListener("click", e => { e.stopPropagation(); opts.onTarget?.(r, c); }); }
+        const p = b[r][c], hidden = opts.hideCoord && opts.hideCoord[0]===r && opts.hideCoord[1]===c;
+        if (p && !hidden) {
+          const pe = document.createElement("div"); pe.className = `piece ${p.color} ${p.king?"king":""}`;
+          if (opts.canPick?.(r,c,p)) {
+            const pMoves = (opts.allMoves||[]).filter(m=>m.from[0]===r&&m.from[1]===c);
+            pe.addEventListener("pointerdown", e => { e.stopPropagation(); opts.onPick?.(r,c); if (opts.onCommitMove) startPieceDrag(e,gridEl,r,c,p,pMoves,opts.onCommitMove,fl); });
+          }
+          cell.appendChild(pe);
+        }
+        gridEl.appendChild(cell);
+      }
+    }
 
     const sendOnlinePayload = payload => { if (onlineActive && onlineChannel) onlineChannel.send({ type:"broadcast", event:"game_event", payload:{ ...payload, senderId:clientId } }); };
     function commitPlayMove(move) { const [r,c] = move.to, piece = { ...board[move.from[0]][move.from[1]] }; selected = null; legalMoves = []; renderBoard(move.from); glideMove(move, piece, () => { applyMove(move); sendOnlinePayload({ type:"move", color:piece.color, move }); const cont = move.capture ? getPieceMoves(board,r,c,true).filter(m=>m.capture) : []; if (cont.length) { chainPiece=[r,c]; selected=[r,c]; legalMoves=cont; renderBoard(); return; } chainPiece=null; if (turn==="white") whiteTime+=timeControl.incSec; else blackTime+=timeControl.incSec; turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !onlineActive && botMode) scheduleAi(); else if (!gameOver && onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn..."; }); }
@@ -646,14 +767,41 @@
     function renderBoard(hideCoord = null) { const myColor = onlineActive ? onlineRole : "white", isMyTurn = !gameOver && !animating && turn===myColor, canQueuePremove = !gameOver && !isMyTurn && !chainPiece; const all = isMyTurn ? getAllMoves(board, myColor, chainPiece) : (canQueuePremove && selected ? getPseudoPremoveMoves(board,selected[0],selected[1],myColor) : []); renderGridInto(document.getElementById("boardGrid"), board, { flipped, lastMove, premove, selected, legalMoves:isMyTurn?legalMoves:all, hideCoord, allMoves:all, canPick:(r,c,p) => !gameOver && p.color===myColor && (isMyTurn ? (getAllMoves(board,myColor,chainPiece).some(m=>m.from[0]===r&&m.from[1]===c) && (!chainPiece||(chainPiece[0]===r&&chainPiece[1]===c))) : !chainPiece), onPick:(r,c) => { selected=[r,c]; legalMoves = isMyTurn ? getAllMoves(board,myColor,chainPiece).filter(m=>m.from[0]===r&&m.from[1]===c) : getPseudoPremoveMoves(board,r,c,myColor); renderBoard(); }, onTarget:(r,c) => { if (isMyTurn) { const m=legalMoves.find(x=>x.to[0]===r&&x.to[1]===c); if (m) commitPlayMove(m); } else if (selected) { premove={from:selected,to:[r,c]}; selected=null; legalMoves=[]; updatePremoveUI(); renderBoard(); } }, onCommitMove:m => { if (isMyTurn) commitPlayMove(m); else { premove={from:m.from,to:m.to}; selected=null; legalMoves=[]; updatePremoveUI(); renderBoard(); } } }); }
 
     const renderPreview = () => renderGridInto(document.getElementById("previewGrid"), createInitialBoard(), {});
-    function loadAnalysisFromHistory() { if (!snapHistory.length) snapHistory=[createInitialBoard()]; viewIdx=Math.max(0,Math.min(viewIdx,snapHistory.length-1)); anBoard=cloneB(snapHistory[viewIdx]); anSel=null; anMoves=[]; anTurn="white"; }
-    function commitAnalysisMove(m) { const [r,c]=m.to, p=anBoard[m.from[0]][m.from[1]]; anBoard[r][c]=p; anBoard[m.from[0]][m.from[1]]=null; if (m.capture) anBoard[m.capture[0]][m.capture[1]]=null; if ((p.color==="white"&&r===0)||(p.color==="black"&&r===7)) p.king=true; anSel=null; anMoves=[]; anTurn=anTurn==="white"?"black":"white"; renderAnalysis(); }
-    function renderAnalysis() { if (!anBoard.length) loadAnalysisFromHistory(); const all = getAllMoves(anBoard, anTurn, null); let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p=anBoard[r][c]; if (!p) continue; const v=p.king?4.2:1; if (p.color==="white") w+=v; else b+=v; } renderGridInto(document.getElementById("analysisGrid"), anBoard, { flipped, selected:anSel, legalMoves:anMoves, allMoves:all, canPick:(r,c,p)=>p.color===anTurn&&all.some(m=>m.from[0]===r&&m.from[1]===c), onPick:(r,c)=>{anSel=[r,c];anMoves=all.filter(m=>m.from[0]===r&&m.from[1]===c);renderAnalysis();}, onTarget:(r,c)=>{const m=anMoves.find(x=>x.to[0]===r&&x.to[1]===c);if(m)commitAnalysisMove(m);}, onCommitMove:commitAnalysisMove }); const d=(w-b).toFixed(1); document.getElementById("evalPill").textContent=d>0?`+${d}`:d; const log=document.getElementById("analysisLog"); log.innerHTML = moveList.length ? moveList.map((m,i)=>`<div class="move-item ${i+1===viewIdx?"active":""}" data-vi="${i+1}">${i+1}. ${m}</div>`).join("") : "Interactive sandbox"; log.querySelectorAll("[data-vi]").forEach(el=>el.addEventListener("click",()=>{viewIdx=Number(el.dataset.vi);loadAnalysisFromHistory();renderAnalysis();})); }
 
-    const TUTORIALS = [{ title:"Lesson 1: Capture", desc:"Capture the black piece.", setup:()=>{const b=Array.from({length:8},()=>Array(8).fill(null));b[5][2]={color:"white",king:false};b[4][3]={color:"black",king:false};return b;} }];
-    function loadTutorial(idx) { tutIdx=(idx+TUTORIALS.length)%TUTORIALS.length; tutBoard=TUTORIALS[tutIdx].setup(); tutSel=null; tutMoves=[]; tutHint=null; document.getElementById("tutTitle").textContent=TUTORIALS[tutIdx].title; document.getElementById("tutDesc").textContent=TUTORIALS[tutIdx].desc; renderTutorialBoard(); }
-    function commitTutMove(m) { const [r,c]=m.to, p=tutBoard[m.from[0]][m.from[1]]; tutBoard[r][c]=p; tutBoard[m.from[0]][m.from[1]]=null; if (m.capture) tutBoard[m.capture[0]][m.capture[1]]=null; if (r===0) p.king=true; tutSel=null; tutMoves=[]; tutHint=null; playSfx(m.capture?"capture":"move"); document.getElementById("tutFeedback").textContent="Complete! Click Next."; renderTutorialBoard(); }
-    function renderTutorialBoard() { if (!tutBoard?.length) return; const all=getAllMoves(tutBoard,"white",null); renderGridInto(document.getElementById("tutorialGrid"), tutBoard, { selected:tutSel, legalMoves:tutMoves, hint:tutHint, allMoves:all, canPick:(r,c,p)=>p.color==="white"&&all.some(m=>m.from[0]===r&&m.from[1]===c), onPick:(r,c)=>{tutSel=[r,c];tutMoves=all.filter(m=>m.from[0]===r&&m.from[1]===c);renderTutorialBoard();}, onTarget:(r,c)=>{const m=tutMoves.find(x=>x.to[0]===r&&x.to[1]===c);if(m)commitTutMove(m);}, onCommitMove:commitTutMove }); }
+    function loadAnalysisFromHistory() { if (!snapHistory.length) snapHistory=[createInitialBoard()]; viewIdx=Math.max(0,Math.min(viewIdx,snapHistory.length-1)); anBoard=cloneB(snapHistory[viewIdx]); anSel=null; anMoves=[]; anTurn="white"; }
+    function commitAnalysisMove(m) { const [r,c]=m.to, p=anBoard[m.from[0]][m.from[1]]; anBoard[r][c]=p; anBoard[m.from[0]][m.from[1]]=null; if (m.capture) anBoard[m.capture[0]][m.capture[1]]=null; if ((p.color==="white"&&r===0)||(p.color==="black"&&r===7)) p.king=true; playSfx(m.capture?"capture":"move"); snapHistory=snapHistory.slice(0,viewIdx+1); snapHistory.push(cloneB(anBoard)); moveList=moveList.slice(0,viewIdx); moveList.push(`${p.color==="white"?"W":"B"} ${m.from[0]},${m.from[1]}→${r},${c}${m.capture?"x":""}`); viewIdx=snapHistory.length-1; anSel=null; anMoves=[]; anTurn=anTurn==="white"?"black":"white"; renderAnalysis(); }
+    function applyBrush(r, c) {
+      if ((r + c) % 2 === 0) return;
+      if (anBrush === "erase") anBoard[r][c] = null;
+      else if (anBrush === "w_man") anBoard[r][c] = { color:"white", king:false };
+      else if (anBrush === "w_king") anBoard[r][c] = { color:"white", king:true };
+      else if (anBrush === "b_man") anBoard[r][c] = { color:"black", king:false };
+      else if (anBrush === "b_king") anBoard[r][c] = { color:"black", king:true };
+      snapHistory = [cloneB(anBoard)]; moveList = []; viewIdx = 0; playSfx("move"); renderAnalysis();
+    }
+    function renderAnalysis() {
+      if (!anBoard.length) loadAnalysisFromHistory();
+      const all = anSetupMode ? [] : getAllMoves(anBoard, anTurn, null);
+      let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p=anBoard[r][c]; if (!p) continue; const v=p.king?4.2:1; if (p.color==="white") w+=v; else b+=v; }
+      renderGridInto(document.getElementById("analysisGrid"), anBoard, {
+        flipped, selected:anSetupMode?null:anSel, legalMoves:anSetupMode?[]:anMoves, allMoves:all,
+        onCellClick: anSetupMode ? applyBrush : null,
+        canPick: (r,c,p) => !anSetupMode && p.color===anTurn && all.some(m=>m.from[0]===r&&m.from[1]===c),
+        onPick: (r,c) => { anSel=[r,c]; anMoves=all.filter(m=>m.from[0]===r&&m.from[1]===c); renderAnalysis(); },
+        onTarget: (r,c) => { const m=anMoves.find(x=>x.to[0]===r&&x.to[1]===c); if (m) commitAnalysisMove(m); },
+        onCommitMove: commitAnalysisMove
+      });
+      const d=(w-b).toFixed(1); document.getElementById("evalPill").textContent=d>0?`+${d}`:d;
+      const log=document.getElementById("analysisLog");
+      log.innerHTML = anSetupMode ? "Setup mode: click dark squares to place/remove pieces." : (moveList.length ? moveList.map((m,i)=>`<div class="move-item ${i+1===viewIdx?"active":""}" data-vi="${i+1}">${i+1}. ${m}</div>`).join("") : "Chess.com analysis: play moves or switch to Setup Board.");
+      log.querySelectorAll("[data-vi]").forEach(el=>el.addEventListener("click",()=>{viewIdx=Number(el.dataset.vi);loadAnalysisFromHistory();renderAnalysis();}));
+    }
+    anPlayModeBtn.addEventListener("click", () => { anSetupMode = false; anPlayModeBtn.classList.add("active"); anSetupModeBtn.classList.remove("active"); setupTools.classList.add("hidden-btn"); renderAnalysis(); });
+    anSetupModeBtn.addEventListener("click", () => { anSetupMode = true; anSetupModeBtn.classList.add("active"); anPlayModeBtn.classList.remove("active"); setupTools.classList.remove("hidden-btn"); renderAnalysis(); });
+    document.querySelectorAll("[data-brush]").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll("[data-brush]").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); anBrush = btn.dataset.brush; }));
+    setupStartBtn.addEventListener("click", () => { anBoard = createInitialBoard(); snapHistory=[cloneB(anBoard)]; moveList=[]; viewIdx=0; anTurn="white"; renderAnalysis(); });
+    setupClearBtn.addEventListener("click", () => { anBoard = Array.from({length:8},()=>Array(8).fill(null)); snapHistory=[cloneB(anBoard)]; moveList=[]; viewIdx=0; renderAnalysis(); });
+    setupTurnBtn.addEventListener("click", () => { anTurn = anTurn==="white"?"black":"white"; setupTurnBtn.textContent = `Turn: ${anTurn==="white"?"W":"B"}`; renderAnalysis(); });
 
     const PUZZLES = Array.from({length:50},(_,idx)=>{const b=Array.from({length:8},()=>Array(8).fill(null));const r=2+((idx*3)%5),c=((idx*5)%6)+1,diag=(idx%2===0)?1:-1;b[r][c]={color:"white",king:idx>=25&&idx%3===0};const mr=r-1,mc=c+diag;if(inB(mr,mc)&&!(mr===r&&mc===c))b[mr][mc]={color:"black",king:false};return{id:idx+1,hard:idx>=25,board:b};});
     function loadPuzzle(idx) { currentPuzzleIdx=(idx+50)%50; const pz=PUZZLES[currentPuzzleIdx]; puzzleBoard=cloneB(pz.board); puzzleSel=null; puzzleMoves=[]; puzzleChain=null; puzzleHint=null; document.getElementById("puzzleTitle").textContent=`Puzzle #${pz.id}`; document.getElementById("puzzleDiff").textContent=pz.hard?"Hard":"Easy"; renderPuzzleList(); renderPuzzleBoard(); }
@@ -663,12 +811,11 @@
 
     function startNewGame(broadcast = true) { clearAi(); board=createInitialBoard(); turn="white"; selected=null; legalMoves=[]; chainPiece=null; lastMove=null; premove=null; updatePremoveUI(); document.getElementById("drawBanner").classList.remove("active"); gameOver=false; animating=false; whiteTime=blackTime=timeControl.baseSec; snapHistory=[cloneB(board)]; moveList=[]; viewIdx=0; loadAnalysisFromHistory(); document.getElementById("liveMoveList").textContent="No moves yet."; document.getElementById("newGameBtn").classList.add("hidden-btn"); if (onlineActive && broadcast) sendOnlinePayload({ type:"reset" }); syncAccountUI(); renderClocks(); startClock(); renderBoard(); }
     function switchView(id, bypassAuthGuard = false) {
-      const guarded = ["playView", "botsView", "onlineView", "friendsView", "profileView"];
+      const guarded = ["playView", "botsView", "friendsView", "profileView"];
       if (guarded.includes(id) && !bypassAuthGuard && !authUser) { authMsg.textContent = "Sign in with Google to continue."; authModal.classList.add("open"); return; }
       document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
       document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
       if (id==="analysisView"){loadAnalysisFromHistory();renderAnalysis();}
-      if (id==="tutorialView")loadTutorial(tutIdx);
       if (id==="puzzleView")loadPuzzle(currentPuzzleIdx);
       if (id==="leaderboardView")loadCloudLeaderboard();
       if (id==="historyView")renderHistory();
@@ -682,12 +829,14 @@
     closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
 
     async function signInWithGoogle() { authMsg.textContent = ""; if (!sb?.auth) { authMsg.textContent = "Supabase Auth is not available."; return; } const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } }); if (error) authMsg.textContent = error.message; }
-    async function signOutAll() { if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; profileRequestSeq++; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
+    async function signOutAll() { stopMatchmakingTimers(); await cleanupMatchmakingChannel(); await cleanupOnlineChannel(); await stopInviteWatcher(); await stopPresence(); if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; profileRequestSeq++; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
 
     async function applySession(session) {
       const user = session?.user || null;
-      if (!user) { authUser = null; myProfile = null; viewedProfileId = null; profileRequestSeq++; syncAccountUI(); return; }
+      if (!user) { stopMatchmakingTimers(); await cleanupMatchmakingChannel(); await stopInviteWatcher(); await stopPresence(); authUser = null; myProfile = null; viewedProfileId = null; profileRequestSeq++; syncAccountUI(); return; }
       authUser = user; authModal.classList.remove("open");
+      startPresence();
+      startInviteWatcher();
       const { data: prof, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
       if (prof && prof.username) {
         myProfile = prof; viewedProfileId = prof.id;
@@ -713,9 +862,72 @@
     logoutBtn.addEventListener("click", signOutAll);
     if (sb?.auth) { sb.auth.getSession().then(({data})=>applySession(data?.session)); sb.auth.onAuthStateChange((_e,s)=>applySession(s)); }
 
-    homePlayBtn.addEventListener("click",()=>requireAuth(()=>{botMode=false;selectedBot=null;switchView("playView",true);startNewGame(false);}));
-    homePuzzleBtn.addEventListener("click",()=>switchView("puzzleView"));
-    newGameBtn.addEventListener("click",()=>startNewGame(true));
+    async function cleanupMatchmakingChannel() { if (mmChannel && sb) { try { await sb.removeChannel(mmChannel); } catch {} } mmChannel = null; }
+    async function startMatchmaking() {
+      if (!requireAuth(() => {}) || !sb) return;
+      stopMatchmakingTimers();
+      await cleanupMatchmakingChannel();
+      await cleanupOnlineChannel();
+      botMode = false; selectedBot = null; onlineActive = false;
+      switchView("playView", true); startNewGame(false);
+      setMmQueueUI(true);
+
+      const startedAt = Date.now();
+      const statusEl = document.getElementById("statusBox");
+      statusEl.textContent = `Searching for ${timeControl.pool} opponent... (0s)`;
+      mmTimer = setInterval(() => {
+        const sec = Math.floor((Date.now() - startedAt) / 1000);
+        statusEl.textContent = `Searching for ${timeControl.pool} opponent... (${sec}s)`;
+      }, 1000);
+      mmTimeoutTimer = setTimeout(() => {
+        statusEl.textContent = "No opponent found yet. Cancel Search or click Play Bot.";
+      }, 20000);
+
+      const poolKey = `mm_${timeControl.pool}_${timeControl.baseSec}_${timeControl.incSec}`;
+      mmChannel = sb.channel(poolKey, { config: { presence: { key: authUser.id } } });
+      let matched = false;
+      mmChannel.on("presence", { event: "sync" }, async () => {
+        if (matched) return;
+        const peers = Object.keys(mmChannel.presenceState() || {}).filter(id => id !== authUser.id);
+        if (!peers.length) return;
+        matched = true;
+        stopMatchmakingTimers();
+        const oppId = peers[0];
+        const roomName = "mm:" + [authUser.id, oppId].sort().join("_");
+        const role = authUser.id < oppId ? "white" : "black";
+        let oppName = "Opponent";
+        try {
+          const { data: prof } = await sb.from("profiles").select("username").eq("id", oppId).maybeSingle();
+          if (prof?.username) oppName = prof.username;
+        } catch {}
+        await cleanupMatchmakingChannel();
+        await subscribeSupabaseRoom(roomName, role, oppName, "", oppId);
+      });
+      mmChannel.subscribe(async status => {
+        if (status === "SUBSCRIBED") {
+          await mmChannel.track({ user_id: authUser.id, pool: timeControl.pool, at: Date.now() });
+        }
+      });
+    }
+
+    document.getElementById("cancelMmBtn").addEventListener("click", async () => {
+      stopMatchmakingTimers();
+      await cleanupMatchmakingChannel();
+      document.getElementById("statusBox").textContent = "Search cancelled.";
+    });
+    document.getElementById("mmFallbackBotBtn").addEventListener("click", async () => {
+      stopMatchmakingTimers();
+      await cleanupMatchmakingChannel();
+      botMode = true;
+      selectedBot = BOTS[0];
+      flipped = false;
+      syncAccountUI();
+      startNewGame(false);
+    });
+
+    homePlayBtn.addEventListener("click", () => startMatchmaking());
+    homePuzzleBtn.addEventListener("click", () => switchView("puzzleView"));
+    newGameBtn.addEventListener("click", () => { if (onlineActive) startNewGame(true); else startMatchmaking(); });
     drawBtn.addEventListener("click", () => { if (gameOver) return; if (!onlineActive) { finishGame("draw", "Draw agreed"); return; } sendOnlinePayload({ type:"draw_offer", from:onlineRole }); document.getElementById("statusBox").textContent = "Draw offer sent to opponent..."; });
     document.getElementById("acceptDrawBtn").addEventListener("click", () => { document.getElementById("drawBanner").classList.remove("active"); sendOnlinePayload({ type:"draw_accept" }); finishGame("draw", "Draw agreed"); });
     document.getElementById("declineDrawBtn").addEventListener("click", () => { document.getElementById("drawBanner").classList.remove("active"); sendOnlinePayload({ type:"draw_decline" }); document.getElementById("statusBox").textContent = "Draw declined."; });
@@ -725,19 +937,32 @@
     nextMoveBtn.addEventListener("click",()=>{if(viewIdx<snapHistory.length-1){viewIdx++;loadAnalysisFromHistory();renderAnalysis();}});
     flipBoardBtn.addEventListener("click",()=>{flipped=!flipped;renderAnalysis();});
     resetAnalysisBtn.addEventListener("click",()=>{snapHistory=[createInitialBoard()];moveList=[];viewIdx=0;loadAnalysisFromHistory();renderAnalysis();});
-    tutHintBtn.addEventListener("click",()=>{const m=getAllMoves(tutBoard,"white",null);tutHint=m[0]||null;renderTutorialBoard();});
-    tutNextBtn.addEventListener("click",()=>loadTutorial(tutIdx+1));
     puzzleHintBtn.addEventListener("click",()=>{const m=getAllMoves(puzzleBoard,"white",puzzleChain);puzzleHint=m[0]||null;renderPuzzleBoard();});
     puzzleResetBtn.addEventListener("click",()=>loadPuzzle(currentPuzzleIdx));
     puzzleNextBtn.addEventListener("click",()=>loadPuzzle(currentPuzzleIdx+1));
 
     async function cleanupOnlineChannel() { if (onlineChannel && sb) { try { await sb.removeChannel(onlineChannel); } catch {} } onlineChannel = null; }
+    async function leaveInviteMatch() {
+      stopMatchmakingTimers();
+      if (onlineActive) sendOnlinePayload({ type:"end", result:"win", reason:"Opponent left the match" });
+      await cleanupOnlineChannel();
+      onlineActive = false; botMode = false; selectedBot = null; flipped = false;
+      activeGameId = ""; currentRoom = ""; onlineOpponentName = ""; onlineOpponentId = null;
+      syncAccountUI();
+    }
     async function subscribeSupabaseRoom(channelName, role, opponentName = "", gameId = "", opponentId = null) {
       if (!requireAuth(() => {})) return;
-      await cleanupOnlineChannel(); botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; flipped=role==="black";
+      stopMatchmakingTimers();
+      await cleanupMatchmakingChannel();
+      await cleanupOnlineChannel();
+      botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; flipped=role==="black";
       if (sb) {
         onlineChannel = sb.channel(channelName, { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"game_event" }, ({ payload }) => {
           if (!payload || payload.senderId===clientId) return;
+          if (payload.type==="ready") {
+            document.getElementById("statusBox").textContent = onlineRole==="white" ? "Opponent connected. Your turn!" : "Opponent connected. Waiting for White...";
+            return;
+          }
           if (payload.type==="move" && payload.color!==onlineRole) {
             const m=payload.move, p=board[m.from[0]]?.[m.from[1]]; if (!p) return;
             glideMove(m, {...p}, () => { applyMove(m); const cont = m.capture ? getPieceMoves(board,m.to[0],m.to[1],true).filter(x=>x.capture) : []; if (cont.length) { renderBoard(); return; } turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !tryExecutePremove()) document.getElementById("statusBox").textContent="Your turn!"; });
@@ -746,17 +971,15 @@
           else if (payload.type==="draw_decline") { playSfx("notify"); document.getElementById("statusBox").textContent = "Opponent declined draw."; }
           else if (payload.type==="reset") startNewGame(false);
           else if (payload.type==="end") finishGame(payload.result, payload.reason || "Opponent left");
-        }).subscribe();
+        }).subscribe(async status => {
+          if (status === "SUBSCRIBED") {
+            document.getElementById("statusBox").textContent = role === "white" ? "Matched as White. Your turn!" : "Matched as Black. Waiting for White...";
+            await onlineChannel.send({ type:"broadcast", event:"game_event", payload:{ type:"ready", senderId:clientId } });
+          }
+        });
       }
-      document.getElementById("onlineModeLabel").textContent=channelName; document.getElementById("onlineColorLabel").textContent=role;
       switchView("playView", true); startNewGame(false);
     }
-
-    async function startMatchmaking() { return; }
-
-    createRoomBtn.addEventListener("click", async () => requireAuth(async () => { await subscribeSupabaseRoom("room:"+(roomCodeInput.value||"ROOM101").trim().toUpperCase(),"white","Guest"); }));
-    joinRoomBtn.addEventListener("click", async () => requireAuth(async () => { await subscribeSupabaseRoom("room:"+(roomCodeInput.value||"ROOM101").trim().toUpperCase(),"black","Host"); }));
-    leaveRoomBtn.addEventListener("click", async () => { await cleanupOnlineChannel(); onlineActive=false; botMode=false; selectedBot=null; flipped=false; activeGameId=""; currentRoom=""; onlineOpponentName=""; onlineOpponentId=null; document.getElementById("onlineModeLabel").textContent="Offline"; syncAccountUI(); startNewGame(false); });
 
     board = createInitialBoard(); snapHistory = [cloneB(board)]; loadAnalysisFromHistory(); applyGfx(false); syncAccountUI(); renderClocks(); renderBoard();
   </script>
