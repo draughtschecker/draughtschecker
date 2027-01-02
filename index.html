@@ -901,7 +901,13 @@
 
       const { data: inserted, error } = await sb
         .from("match_queue")
-        .insert({ user_id: authUser.id, username: myProfile?.username || "Player", pool, room_name: null })
+        .insert({
+          user_id: authUser.id,
+          username: myProfile?.username || "Player",
+          pool,
+          variant: VARIANT,
+          room_name: null
+        })
         .select()
         .single();
 
