@@ -213,7 +213,21 @@
         </div>
         <div class="card">
           <h2 style="font-size:20px;margin-bottom:8px;" data-i18n="about_title">About draughtschecker.com</h2>
-          <p class="muted">Google girişi olmadan oyuna daxil olmaq mümkün deyil. Ad seçimi hər hesabda yalnız ilk girişdə açılır.</p>
+          <p class="muted" style="margin-bottom:10px;">
+            <strong>Russian Draughts (Rus şaşkisi)</strong> — 8×8 taxtada oynanılan ən sürətli və taktiki dama növlərindən biridir. Hər tərəf 12 daşla başlayır və əsas məqsəd rəqibin daşlarını vurmaq və ya hərəkətsiz qoymaqdır.
+          </p>
+          <p class="muted" style="margin-bottom:10px;">
+            <strong>Əsas qaydalar:</strong> Adi daşlar irəli diaqonal hərəkət edir, lakin <strong>vurma (capture) həm irəli, həm geri məcburidir</strong>. Çoxlu vurma zənciri varsa, ən uzun/ardıcıl vurmanı tamamlamaq vacibdir.
+          </p>
+          <p class="muted" style="margin-bottom:10px;">
+            <strong>Damka (King):</strong> Daş sonuncu sıraya çatanda damkaya çevrilir və bütün diaqonal boyu istənilən məsafəyə gedə bilir. Rus şaškində vurma zamanı sonuncu sıraya çatan daş <strong>dərhal damkaya çevrilir</strong> və həmin gedişdə vurmağa davam edə bilər.
+          </p>
+          <div class="muted" style="font-size:12.5px;line-height:1.65;margin-bottom:10px;">
+            • <strong>Bullet:</strong> Win +13–16 / Loss -11–13 ELO<br>
+            • <strong>Blitz:</strong> Win +12–15 / Loss -8–11 ELO<br>
+            • <strong>Rapid:</strong> Win +19–23 / Loss -12–15 ELO
+          </div>
+          <p class="muted" style="font-size:12.5px;">20 saniyədə rəqib tapılmasa, ELO-na uyğun çətin-orta səviyyə Rated Bot düşür və bu oyunda da ELO dəyişir.</p>
           <div class="clock-row" style="margin-top:12px;"><span data-i18n="solved_label">Solved</span><strong id="homePuzzleProgress">0 / 50</strong></div>
         </div>
       </div>
@@ -241,7 +255,7 @@
           <div class="move-log" id="statusBox">Ready.</div>
           <div id="mmQueueBar" class="hidden-btn" style="display:flex;gap:7px;align-items:center;">
             <button class="btn secondary" id="cancelMmBtn" type="button">Cancel Search</button>
-            <button class="btn secondary" id="mmFallbackBotBtn" type="button">Play Bot</button>
+            <button class="btn secondary" id="mmFallbackBotBtn" type="button">Play Rated Bot Now</button>
           </div>
           <div class="clock-row">
             <div><div style="font-weight:800;" id="meName">Guest</div><div class="muted" style="font-size:12px;" id="meMeta">Blitz • 150 ELO</div></div>
@@ -460,7 +474,20 @@
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
     const clientId = "c_" + Math.random().toString(36).slice(2, 10);
 
-    const BOARD_SIZE = 8, VARIANT = "russian", BASE_ELO = { bullet: 100, blitz: 150, rapid: 200 }, WIN_ELO = 25, LOSS_ELO = 20;
+    const BOARD_SIZE = 8, VARIANT = "russian", BASE_ELO = { bullet: 100, blitz: 150, rapid: 200 };
+    const ELO_RANGES = {
+      bullet: { win: [13, 16], loss: [11, 13] },
+      blitz:  { win: [12, 15], loss: [8, 11] },
+      rapid:  { win: [19, 23], loss: [12, 15] }
+    };
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    function calcEloDelta(pool, result) {
+      const r = ELO_RANGES[pool] || ELO_RANGES.blitz;
+      if (result === "win") return randInt(r.win[0], r.win[1]);
+      if (result === "loss") return -randInt(r.loss[0], r.loss[1]);
+      return 0;
+    }
+
     const I18N = {
       en: { nav_home:"Home", nav_play:"Play", nav_history:"History", nav_puzzle:"Puzzles (50)", nav_lb:"Leaderboard", nav_bots:"Bots (32)", nav_analysis:"Analysis", nav_settings:"Settings", auth_open:"Sign In", home_sub:"Flat 8×8 board • Russian Draughts • Google Sign-In Required for Play • Bullet (100), Blitz (150) & Rapid (200) ELO.", play_now:"Play Match", open_puzzles:"50 Puzzles", about_title:"About draughtschecker.com", solved_label:"Solved", new_game:"New Game", bots_sub:"32 rated bots (100–1260 ELO).", lang_label:"Language", theme_label:"Theme", reset:"Reset" },
       az: { nav_home:"Ana səhifə", nav_play:"Oyna", nav_history:"Tarixçə", nav_puzzle:"Tapmacalar (50)", nav_lb:"Liderlik", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Daxil ol", home_sub:"Düz 8×8 taxta • Rus şaşkisi • Yalnız Google girişi ilə oyun • Bullet (100), Blitz (150), Rapid (200).", play_now:"Oyuna başla", open_puzzles:"50 Tapmaca", about_title:"draughtschecker.com haqqında", solved_label:"Həll olundu", new_game:"Yeni oyun", bots_sub:"100–1260 ELO arası 32 bot.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla" }
@@ -489,9 +516,9 @@
     if (!PIECE_SETS.includes(gfx.pieceSet)) gfx.pieceSet = "wood";
 
     let authUser = null, myProfile = null, viewedProfileId = null, profileRequestSeq = 0, leaderboardProfiles = [], friendProfiles = [], friendIds = new Set(), incomingFriendRequests = [], incomingInvites = [];
-    let onlineUserIds = new Set(), presenceChannel = null, inviteSubChannel = null;
+    let onlineUserIds = new Set(), presenceChannel = null, inviteSubChannel = null, invitePollTimer = null;
     let mmTimer = null, mmTimeoutTimer = null, mmRowId = null, matchWaiting = false;
-    let selectedBot = null, botMode = false, lbPool = "all";
+    let selectedBot = null, botMode = false, ratedBotMatch = false, lbPool = "all";
     let timeControl = { pool:"blitz", baseSec:180, incSec:0, label:"3 min" }, whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
     let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "", onlineOpponentId = null, activeGameId = null;
     let board = [], turn = "white", selected = null, legalMoves = [], chainPiece = null, lastMove = null, premove = null, gameOver = false, animating = false;
@@ -501,7 +528,7 @@
     let audioCtx = null;
     function ensureAudio() { if (!gfx.sound) return null; audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); return audioCtx; }
     function playWoodKnock(freq, dur, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const start = ctx.currentTime + delay; const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(freq, start); o.frequency.exponentialRampToValueAtTime(freq * 0.48, start + dur); f.type = "bandpass"; f.frequency.setValueAtTime(freq * 2.2, start); f.Q.setValueAtTime(2.4, start); g.gain.setValueAtTime(0.0008, start); g.gain.linearRampToValueAtTime(gainVal, start + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + dur + 0.01); }
-    function playSnapNoise(dur, freq, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const len = Math.max(1, Math.floor(ctx.sampleRate * dur)); const buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28)); const src = ctx.createBufferSource(); src.buffer = buf; const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.setValueAtTime(freq, ctx.currentTime + delay); const g = ctx.createGain(); const start = ctx.currentTime + delay; g.gain.setValueAtTime(gainVal, start); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(start); src.stop(start + dur + 0.01); }
+    function playSnapNoise(dur, freq, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const len = Math.max(1, Math.floor(ctx.sampleRate * dur)); const buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28)); const src = ctx.createBufferSource(); src.buffer = buf; const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.setValueAtTime(freq, ctx.currentTime + delay); const g = ctx.createGain(); const start = ctx.currentTime + delay; g.gain.setValueAtTime(gainVal, start); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); src.connect(f); f.connect(g); f.connect(ctx.destination); src.start(start); src.stop(start + dur + 0.01); }
     function playChime(freq, dur, gainVal, delay = 0) { const ctx = ensureAudio(); if (!ctx) return; const start = ctx.currentTime + delay; const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(freq, start); g.gain.setValueAtTime(0.0008, start); g.gain.linearRampToValueAtTime(gainVal, start + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, start + dur); o.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + dur + 0.01); }
     function playSfx(kind) { if (kind === "move") { playWoodKnock(210, 0.055, 0.34, 0); playSnapNoise(0.025, 1900, 0.14, 0); } else if (kind === "capture") { playWoodKnock(145, 0.085, 0.42, 0); playSnapNoise(0.055, 2400, 0.28, 0.004); playWoodKnock(280, 0.04, 0.16, 0.03); } else if (kind === "king") { playChime(587.33, 0.12, 0.16, 0); playChime(783.99, 0.14, 0.16, 0.07); playChime(1046.5, 0.22, 0.18, 0.14); } else if (kind === "notify") { playChime(659.25, 0.09, 0.13, 0); playChime(880, 0.14, 0.13, 0.08); } else if (kind === "gameEnd") { playChime(523.25, 0.14, 0.15, 0); playChime(392, 0.18, 0.14, 0.11); playChime(329.63, 0.26, 0.14, 0.23); } }
 
@@ -533,6 +560,32 @@
     async function clearMyQueueRow() { if (mmRowId && sb) { try { await sb.from("match_queue").delete().eq("id", mmRowId); } catch {} } mmRowId = null; }
     function stopMatchmakingTimers() { if (mmTimer) { clearInterval(mmTimer); mmTimer = null; } if (mmTimeoutTimer) { clearTimeout(mmTimeoutTimer); mmTimeoutTimer = null; } setMmQueueUI(false); }
 
+    function pickRatedBotForElo(elo) {
+      const target = (Number(elo) || 150) + 140;
+      let best = BOTS[0], bestDiff = Infinity;
+      for (const b of BOTS) {
+        const diff = Math.abs(b.elo - target);
+        if (diff < bestDiff) { bestDiff = diff; best = b; }
+      }
+      return { ...best, depth: Math.max(best.depth, 3), blunder: Math.min(best.blunder, 0.22) };
+    }
+
+    async function startRatedBotFallback() {
+      stopMatchmakingTimers();
+      await clearMyQueueRow();
+      matchWaiting = false;
+      onlineActive = false;
+      ratedBotMatch = true;
+      botMode = true;
+      flipped = false;
+      const myElo = getMyElo(timeControl.pool);
+      selectedBot = pickRatedBotForElo(myElo);
+      syncAccountUI();
+      startNewGame(false);
+      document.getElementById("statusBox").textContent =
+        `No human found in 20s. Matched vs ${selectedBot.name} (${selectedBot.elo} ELO) — Rated!`;
+    }
+
     function syncPresenceUI() {
       setStatusBadge(document.getElementById("railOnlineBadge"), Boolean(authUser));
       if (viewedProfileId) setStatusBadge(document.getElementById("profOnlineBadge"), isUserOnline(viewedProfileId));
@@ -548,22 +601,51 @@
     }
     async function stopPresence() { if (presenceChannel && sb) { try { await sb.removeChannel(presenceChannel); } catch {} } presenceChannel = null; onlineUserIds = new Set(); syncPresenceUI(); }
 
+    async function joinAcceptedInviteRow(row) {
+      if (!row || !row.room_name || onlineActive) return;
+      let oppName = "Opponent";
+      try {
+        const { data: prof } = await sb.from("profiles").select("username").eq("id", row.to_user).maybeSingle();
+        if (prof?.username) oppName = prof.username;
+      } catch {}
+      await subscribeSupabaseRoom(row.room_name, "white", oppName, "", row.to_user);
+    }
+
     async function startInviteWatcher() {
       if (!sb || !authUser || inviteSubChannel) return;
-      inviteSubChannel = sb.channel("inbox_" + authUser.id)
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "match_invites", filter: `from_user=eq.${authUser.id}` }, async ({ new: row }) => {
-          if (row?.status === "accepted" && row.room_name && !onlineActive) {
-            let oppName = "Opponent";
-            try { const { data: prof } = await sb.from("profiles").select("username").eq("id", row.to_user).maybeSingle(); if (prof?.username) oppName = prof.username; } catch {}
-            await subscribeSupabaseRoom(row.room_name, "white", oppName, "", row.to_user);
+      inviteSubChannel = sb.channel("inbox_" + authUser.id, { config: { broadcast: { self: false } } })
+        .on("broadcast", { event: "invite_accepted" }, async ({ payload }) => {
+          if (payload?.room_name && !onlineActive) {
+            await subscribeSupabaseRoom(payload.room_name, "white", payload.from_name || "Opponent", "", payload.from_user || null);
           }
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "match_invites", filter: `from_user=eq.${authUser.id}` }, async ({ new: row }) => {
+          if (row?.status === "accepted") await joinAcceptedInviteRow(row);
         })
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "match_invites", filter: `to_user=eq.${authUser.id}` }, () => { playSfx("notify"); loadFriendsAndInvites(); })
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "friend_requests", filter: `to_user=eq.${authUser.id}` }, () => { playSfx("notify"); loadFriendsAndInvites(); })
         .on("postgres_changes", { event: "UPDATE", schema: "public", table: "friend_requests", filter: `from_user=eq.${authUser.id}` }, () => { playSfx("notify"); loadFriendsAndInvites(); })
         .subscribe();
+
+      if (invitePollTimer) clearInterval(invitePollTimer);
+      invitePollTimer = setInterval(async () => {
+        if (!sb || !authUser || onlineActive) return;
+        const { data } = await sb
+          .from("match_invites")
+          .select("*")
+          .eq("from_user", authUser.id)
+          .eq("status", "accepted")
+          .order("created_at", { ascending: false })
+          .limit(1);
+        if (data && data.length) await joinAcceptedInviteRow(data[0]);
+      }, 4000);
     }
-    async function stopInviteWatcher() { if (inviteSubChannel && sb) { try { await sb.removeChannel(inviteSubChannel); } catch {} } inviteSubChannel = null; }
+
+    async function stopInviteWatcher() {
+      if (invitePollTimer) { clearInterval(invitePollTimer); invitePollTimer = null; }
+      if (inviteSubChannel && sb) { try { await sb.removeChannel(inviteSubChannel); } catch {} }
+      inviteSubChannel = null;
+    }
 
     function syncAccountUI() {
       const signedIn = Boolean(authUser), name = myProfile?.username || "Guest";
@@ -577,7 +659,7 @@
       document.getElementById("meName").innerHTML = formatNamedTitle(name, curElo);
       document.getElementById("meMeta").textContent = `${timeControl.pool.toUpperCase()} • ${curElo} ELO (${onlineActive ? onlineRole.toUpperCase() : "WHITE"})`;
       if (onlineActive) { document.getElementById("oppName").innerHTML = escapeHtml(onlineOpponentName || `Room ${currentRoom}`); document.getElementById("oppStyle").textContent = `Online • ${onlineRole==="white"?"Black":"White"}`; }
-      else if (botMode && selectedBot) { document.getElementById("oppName").innerHTML = formatNamedTitle(selectedBot.name, selectedBot.elo); document.getElementById("oppStyle").textContent = `${selectedBot.elo} ELO • Bot (Black)`; }
+      else if (botMode && selectedBot) { document.getElementById("oppName").innerHTML = formatNamedTitle(selectedBot.name, selectedBot.elo); document.getElementById("oppStyle").textContent = ratedBotMatch ? `${selectedBot.elo} ELO • Rated Bot` : `${selectedBot.elo} ELO • Bot (Black)`; }
       else { document.getElementById("oppName").textContent = "Opponent"; document.getElementById("oppStyle").textContent = "Waiting..."; }
       document.getElementById("homePuzzleProgress").textContent = `${solvedPuzzles.size} / 50`;
       updateInboxBadge(); renderLeaderboard(); renderHistory();
@@ -727,14 +809,33 @@
     async function declineFriendRequest(reqId) { if (!sb) return; await sb.from("friend_requests").update({ status: "declined" }).eq("id", reqId); await loadFriendsAndInvites(); }
     async function removeFriend(friendId) { if (!sb || !authUser) return; await sb.from("friendships").delete().or(`and(user_id.eq.${authUser.id},friend_id.eq.${friendId}),and(user_id.eq.${friendId},friend_id.eq.${authUser.id})`); await loadFriendsAndInvites(); }
     async function sendMatchInvite(toUserId, toUsername) { if (!requireAuth(() => {}) || !sb) return; if (!isFriend(toUserId)) return alert("You can only send match invites to friends."); const roomName = "invite:" + authUser.id.slice(0, 6) + "_" + toUserId.slice(0, 6) + "_" + Date.now().toString(36); const { error } = await sb.from("match_invites").insert({ from_user: authUser.id, to_user: toUserId, pool: timeControl.pool, status: "pending", room_name: roomName }); if (error) return alert(error.message); playSfx("notify"); alert(`Match invite sent to ${toUsername}'s Inbox.`); }
-    async function acceptInvite(inviteId, roomName, fromUsername, fromUserId) { if (!sb) return; const { error } = await sb.from("match_invites").update({ status: "accepted" }).eq("id", inviteId); if (error) return alert(error.message); await loadFriendsAndInvites(); await subscribeSupabaseRoom(roomName, "black", fromUsername, "", fromUserId); }
+    async function acceptInvite(inviteId, roomName, fromUsername, fromUserId) {
+      if (!sb) return;
+      const { error } = await sb.from("match_invites").update({ status: "accepted" }).eq("id", inviteId);
+      if (error) return alert(error.message);
+      try {
+        const ch = sb.channel("inbox_" + fromUserId);
+        ch.subscribe(async (status) => {
+          if (status === "SUBSCRIBED") {
+            await ch.send({
+              type: "broadcast",
+              event: "invite_accepted",
+              payload: { room_name: roomName, from_user: authUser.id, from_name: myProfile?.username || "Opponent" }
+            });
+            setTimeout(() => sb.removeChannel(ch), 1200);
+          }
+        });
+      } catch {}
+      await loadFriendsAndInvites();
+      await subscribeSupabaseRoom(roomName, "black", fromUsername, "", fromUserId);
+    }
     async function declineInvite(inviteId) { if (!sb) return; await sb.from("match_invites").update({ status: "declined" }).eq("id", inviteId); await loadFriendsAndInvites(); }
 
     function renderHistory() { const tb = document.getElementById("historyBody"); tb.innerHTML = historyGames.length ? historyGames.map((g, i) => `<tr><td>${g.date}</td><td>${escapeHtml(g.opponent)}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("") : `<tr><td colspan="6" class="muted">—</td></tr>`; tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => { const g = historyGames[Number(btn.dataset.hi)]; if (!g?.snapshots?.length) return; snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves||[])]; viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView"); })); }
     document.getElementById("clearHistoryBtn").addEventListener("click", () => { historyGames = []; saveJ(K_HIS, historyGames); renderHistory(); });
 
     const botsGrid = document.getElementById("botsGrid");
-    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(async () => { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); matchWaiting = false; onlineActive = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
+    BOTS.forEach(bot => { const card = document.createElement("div"); card.className = "bot-card"; card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`; card.querySelector("button").addEventListener("click", () => requireAuth(async () => { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); matchWaiting = false; onlineActive = false; ratedBotMatch = false; botMode = true; flipped = false; selectedBot = bot; syncAccountUI(); switchView("playView", true); startNewGame(false); })); botsGrid.appendChild(card); });
 
     document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number); timeControl = { pool:btn.dataset.pool, baseSec, incSec, label:btn.textContent.trim() }; whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI(); }));
     const fmtClock = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
@@ -745,7 +846,7 @@
 
     const applySimMove = (b, m) => { const nb = cloneB(b), p = nb[m.from[0]][m.from[1]]; if (!p) return nb; nb[m.to[0]][m.to[1]] = p; nb[m.from[0]][m.from[1]] = null; if (m.capture) nb[m.capture[0]][m.capture[1]] = null; if (p.color==="white"&&m.to[0]===0) p.king=true; if (p.color==="black"&&m.to[0]===7) p.king=true; return nb; };
     const evalBoard = b => { let s=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p=b[r][c]; if (!p) continue; const v=p.king?4.2:1.0; s+=p.color==="black"?v:-v; } return s; };
-    function minimax(b, depth, color, alpha, beta) { const moves = getAllMoves(b, color, null); if (!moves.length) return color==="black"?-120:120; if (depth===0) return evalBoard(b); const ordered = moves.slice().sort((a,c)=>(c.capture?1:0)-(a.capture?1:0)).slice(0,14); if (color==="black") { let best=-1e9; for (const m of ordered) { const sc=minimax(applySimMove(b,m),depth-1,"white",alpha,beta); if (sc>best) best=sc; if (best>alpha) alpha=best; if (beta<=alpha) break; } return best; } let best=1e9; for (const m of ordered) { const sc=minimax(applySimMove(b,m),depth-1,"black",alpha,beta); if (sc<best) best=sc; if (best<beta) beta=best; if (beta<=alpha) break; } return best; }
+    function minimax(b, depth, color, alpha, beta) { const moves = getAllMoves(b, color, null); if (!moves.length) return color==="black"?-120:120; if (depth===0) return evalBoard(b); const ordered = moves.slice().sort((a,c)=>(c.capture?1:0)-(a.capture?1:0)).slice(0,14); if (color==="black") { let best=-1e9; for (const m of ordered) { const sc=minimax(applySimMove(b,m),depth-1,"white",alpha,beta); if (sc>best) best=sc; if (best>alpha) alpha=best; if (beta<=alpha) break; } return best; } let best=1e9; for (const m of ordered) { const sc=minimax(applySimMove(b,m),depth-1,"black",alpha,beta); if (sc<best) best=sc; if (best<beta) beta=sc; if (beta<=alpha) break; } return best; }
 
     function updatePremoveUI() { const banner = document.getElementById("premoveBanner"); if (premove) { banner.classList.add("active"); document.getElementById("premoveText").textContent = `Premove: ${premove.from[0]},${premove.from[1]} → ${premove.to[0]},${premove.to[1]}`; } else banner.classList.remove("active"); }
     document.getElementById("clearPremoveBtn").addEventListener("click", () => { premove = null; updatePremoveUI(); renderBoard(); });
@@ -759,9 +860,42 @@
 
     function applyMove(move) { const [fr,fc]=move.from, [tr,tc]=move.to, p=board[fr][fc]; board[tr][tc]=p; board[fr][fc]=null; let promoted = false; if (move.capture) board[move.capture[0]][move.capture[1]]=null; if ((p.color==="white"&&tr===0) || (p.color==="black"&&tr===7)) { if (!p.king) promoted = true; p.king=true; } if (promoted) playSfx("king"); else if (move.capture) playSfx("capture"); else playSfx("move"); lastMove = move; moveList.push(`${p.color==="white"?"W":"B"} ${fr},${fc}→${tr},${tc}${move.capture?"x":""}`); snapHistory.push(cloneB(board)); viewIdx = snapHistory.length - 1; document.getElementById("liveMoveList").innerHTML = moveList.map((m,i)=>`<div>${i+1}. ${m}</div>`).join("") || "No moves yet."; }
 
-    async function persistCloudMatchResult(result) { if (!authUser || !myProfile || !sb || !onlineActive) return; const pool = timeControl.pool, col = pool === "bullet" ? "bullet_elo" : pool === "rapid" ? "rapid_elo" : "blitz_elo"; let newElo = myProfile[col] ?? BASE_ELO[pool], wins = myProfile.wins || 0, losses = myProfile.losses || 0; if (result === "win") { newElo += WIN_ELO; wins += 1; } else if (result === "loss") { newElo = Math.max(100, newElo - LOSS_ELO); losses += 1; } const { data: updated } = await sb.from("profiles").update({ [col]: newElo, wins, losses }).eq("id", authUser.id).select().single(); if (updated) myProfile = updated; loadCloudLeaderboard(); }
+    async function persistCloudMatchResult(result, exactDelta) {
+      if (!authUser || !myProfile || !sb) return;
+      if (!onlineActive && !ratedBotMatch) return;
+      const pool = timeControl.pool, col = pool === "bullet" ? "bullet_elo" : pool === "rapid" ? "rapid_elo" : "blitz_elo";
+      let newElo = (myProfile[col] ?? BASE_ELO[pool]) + exactDelta;
+      if (newElo < 100) newElo = 100;
+      let wins = myProfile.wins || 0, losses = myProfile.losses || 0;
+      if (result === "win") wins += 1; else if (result === "loss") losses += 1;
+      const { data: updated } = await sb.from("profiles").update({ [col]: newElo, wins, losses }).eq("id", authUser.id).select().single();
+      if (updated) myProfile = updated;
+      loadCloudLeaderboard();
+    }
 
-    function finishGame(result, reason = "") { if (gameOver) return; gameOver = true; matchWaiting = false; premove = null; updatePremoveUI(); setMmQueueUI(false); document.getElementById("drawBanner").classList.remove("active"); stopClock(); clearAi(); playSfx("gameEnd"); document.getElementById("newGameBtn").classList.remove("hidden-btn"); const delta = onlineActive ? (result === "win" ? `+${WIN_ELO}` : result === "loss" ? `-${LOSS_ELO}` : "0") : "0"; historyGames.unshift({ player:myProfile?.username||"Guest", opponent:onlineActive?(onlineOpponentName||`Room ${currentRoom}`):(selectedBot?selectedBot.name:"Match"), pool:timeControl.pool, result:result==="win"?"Win":result==="draw"?"Draw":"Loss", delta, date:new Date().toLocaleDateString(), snapshots:snapHistory.map(cloneB), moves:[...moveList] }); historyGames = historyGames.slice(0, 80); saveJ(K_HIS, historyGames); document.getElementById("statusBox").innerHTML = `${reason?reason+" — ":""}${result}`; persistCloudMatchResult(result).then(() => { syncAccountUI(); renderClocks(); }); }
+    function finishGame(result, reason = "") {
+      if (gameOver) return;
+      gameOver = true; matchWaiting = false; premove = null; updatePremoveUI(); setMmQueueUI(false);
+      document.getElementById("drawBanner").classList.remove("active");
+      stopClock(); clearAi(); playSfx("gameEnd");
+      document.getElementById("newGameBtn").classList.remove("hidden-btn");
+      const isRated = onlineActive || ratedBotMatch;
+      const deltaNum = isRated ? calcEloDelta(timeControl.pool, result) : 0;
+      const deltaStr = deltaNum > 0 ? `+${deltaNum}` : String(deltaNum);
+      historyGames.unshift({
+        player: myProfile?.username || "Guest",
+        opponent: onlineActive ? (onlineOpponentName || `Room ${currentRoom}`) : (selectedBot ? `${selectedBot.name}${ratedBotMatch ? " (Rated)" : ""}` : "Match"),
+        pool: timeControl.pool,
+        result: result==="win"?"Win":result==="draw"?"Draw":"Loss",
+        delta: deltaStr,
+        date: new Date().toLocaleDateString(),
+        snapshots: snapHistory.map(cloneB),
+        moves: [...moveList]
+      });
+      historyGames = historyGames.slice(0, 80); saveJ(K_HIS, historyGames);
+      document.getElementById("statusBox").innerHTML = `${reason?reason+" — ":""}${result}${isRated ? ` (${deltaStr} ELO)` : ""}`;
+      persistCloudMatchResult(result, deltaNum).then(() => { syncAccountUI(); renderClocks(); });
+    }
 
     function checkGame() { let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { if (board[r][c]?.color==="white") w++; if (board[r][c]?.color==="black") b++; } if (b===0) { finishGame(onlineActive?(onlineRole==="white"?"win":"loss"):"win"); return true; } if (w===0) { finishGame(onlineActive?(onlineRole==="black"?"win":"loss"):"loss"); return true; } if (getAllMoves(board, turn, null).length===0) { const winner = turn==="black"?"white":"black"; finishGame(onlineActive?(onlineRole===winner?"win":"loss"):(winner==="white"?"win":"loss")); return true; } return false; }
 
@@ -887,7 +1021,7 @@
     closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
 
     async function signInWithGoogle() { authMsg.textContent = ""; if (!sb?.auth) { authMsg.textContent = "Supabase Auth is not available."; return; } const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } }); if (error) authMsg.textContent = error.message; }
-    async function signOutAll() { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); await stopInviteWatcher(); await stopPresence(); if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; friendIds=new Set(); friendProfiles=[]; incomingFriendRequests=[]; incomingInvites=[]; profileRequestSeq++; matchWaiting=false; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
+    async function signOutAll() { stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel(); await stopInviteWatcher(); await stopPresence(); if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } authUser=null; myProfile=null; viewedProfileId=null; friendIds=new Set(); friendProfiles=[]; incomingFriendRequests=[]; incomingInvites=[]; profileRequestSeq++; matchWaiting=false; ratedBotMatch=false; stopClock(); clearAi(); onlineActive=false; switchView("homeView", true); syncAccountUI(); }
 
     async function applySession(session) {
       const user = session?.user || null;
@@ -914,10 +1048,10 @@
     async function startMatchmaking() {
       if (!requireAuth(() => {}) || !sb) return;
       stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel();
-      botMode = false; selectedBot = null; onlineActive = false; matchWaiting = true;
+      botMode = false; ratedBotMatch = false; selectedBot = null; onlineActive = false; matchWaiting = true;
       switchView("playView", true); startNewGame(false); setMmQueueUI(true);
       const statusEl = document.getElementById("statusBox"), pool = timeControl.pool;
-      statusEl.textContent = `Searching ${pool} queue...`;
+      statusEl.textContent = `Searching ${pool} queue... (0s / 20s)`;
       await sb.from("match_queue").delete().eq("user_id", authUser.id);
       const { data: waiting } = await sb.from("match_queue").select("*").eq("pool", pool).is("room_name", null).neq("user_id", authUser.id).order("created_at", { ascending: true }).limit(1);
       if (waiting && waiting.length) {
@@ -930,7 +1064,7 @@
       mmRowId = inserted.id;
       let sec = 0;
       mmTimer = setInterval(async () => {
-        sec += 2; statusEl.textContent = `Searching ${pool} queue... (${sec}s)`;
+        sec += 2; statusEl.textContent = `Searching ${pool} queue... (${sec}s / 20s)`;
         const { data: row } = await sb.from("match_queue").select("*").eq("id", inserted.id).maybeSingle();
         if (row?.room_name) {
           stopMatchmakingTimers(); let oppName = "Opponent";
@@ -938,11 +1072,11 @@
           await clearMyQueueRow(); await subscribeSupabaseRoom(row.room_name, "white", oppName, "", row.matched_with || null);
         }
       }, 2000);
-      mmTimeoutTimer = setTimeout(async () => { stopMatchmakingTimers(); await clearMyQueueRow(); matchWaiting = false; renderClocks(); renderBoard(); statusEl.textContent = "No opponent found. Click Play Bot or try again."; }, 25000);
+      mmTimeoutTimer = setTimeout(() => { startRatedBotFallback(); }, 20000);
     }
 
     document.getElementById("cancelMmBtn").addEventListener("click", async () => { stopMatchmakingTimers(); await clearMyQueueRow(); matchWaiting = false; renderClocks(); renderBoard(); document.getElementById("statusBox").textContent = "Search cancelled."; });
-    document.getElementById("mmFallbackBotBtn").addEventListener("click", async () => { stopMatchmakingTimers(); await clearMyQueueRow(); matchWaiting = false; botMode = true; selectedBot = BOTS[0]; flipped = false; syncAccountUI(); startNewGame(false); });
+    document.getElementById("mmFallbackBotBtn").addEventListener("click", () => { startRatedBotFallback(); });
 
     homePlayBtn.addEventListener("click", () => startMatchmaking());
     homePuzzleBtn.addEventListener("click", () => switchView("puzzleView"));
@@ -964,7 +1098,7 @@
     async function subscribeSupabaseRoom(channelName, role, opponentName = "", gameId = "", opponentId = null) {
       if (!requireAuth(() => {})) return;
       stopMatchmakingTimers(); await clearMyQueueRow(); await cleanupOnlineChannel();
-      botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; matchWaiting=false; flipped=role==="black";
+      botMode=false; ratedBotMatch=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineOpponentId=opponentId; onlineActive=true; matchWaiting=false; flipped=role==="black";
       if (sb) {
         onlineChannel = sb.channel(channelName, { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"game_event" }, ({ payload }) => {
           if (!payload || payload.senderId===clientId) return;
