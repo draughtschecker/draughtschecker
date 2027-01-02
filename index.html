@@ -80,34 +80,18 @@
 
     body.set-wood .piece.white {
       background:
-        repeating-radial-gradient(circle at 50% 50%,
-          rgba(165, 134, 92, 0.38) 0px,
-          rgba(165, 134, 92, 0.38) 2px,
-          rgba(246, 232, 204, 0.92) 3px,
-          rgba(225, 198, 156, 0.92) 8px),
+        repeating-radial-gradient(circle at 50% 50%, rgba(165, 134, 92, 0.38) 0px, rgba(165, 134, 92, 0.38) 2px, rgba(246, 232, 204, 0.92) 3px, rgba(225, 198, 156, 0.92) 8px),
         radial-gradient(circle at 35% 30%, #faf0da, #d4b483 78%);
-      border: 3px solid #9d7b4c;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 1px 2px rgba(255,255,255,0.65);
+      border: 3px solid #9d7b4c; box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 1px 2px rgba(255,255,255,0.65);
     }
-    body.set-wood .piece.white::before {
-      border: 2px solid rgba(130, 99, 60, 0.48);
-      box-shadow: inset 0 0 0 4px rgba(250, 240, 218, 0.35), inset 0 0 0 6px rgba(130, 99, 60, 0.38);
-    }
+    body.set-wood .piece.white::before { border: 2px solid rgba(130, 99, 60, 0.48); box-shadow: inset 0 0 0 4px rgba(250, 240, 218, 0.35), inset 0 0 0 6px rgba(130, 99, 60, 0.38); }
     body.set-wood .piece.black {
       background:
-        repeating-radial-gradient(circle at 50% 50%,
-          rgba(22, 14, 10, 0.55) 0px,
-          rgba(22, 14, 10, 0.55) 2px,
-          rgba(92, 66, 50, 0.92) 3px,
-          rgba(56, 38, 28, 0.95) 8px),
+        repeating-radial-gradient(circle at 50% 50%, rgba(22, 14, 10, 0.55) 0px, rgba(22, 14, 10, 0.55) 2px, rgba(92, 66, 50, 0.92) 3px, rgba(56, 38, 28, 0.95) 8px),
         radial-gradient(circle at 35% 30%, #6d503e, #251711 78%);
-      border: 3px solid #1b110c;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.16);
+      border: 3px solid #1b110c; box-shadow: 0 4px 8px rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.16);
     }
-    body.set-wood .piece.black::before {
-      border: 2px solid rgba(18, 11, 8, 0.65);
-      box-shadow: inset 0 0 0 4px rgba(110, 82, 64, 0.25), inset 0 0 0 6px rgba(18, 11, 8, 0.55);
-    }
+    body.set-wood .piece.black::before { border: 2px solid rgba(18, 11, 8, 0.65); box-shadow: inset 0 0 0 4px rgba(110, 82, 64, 0.25), inset 0 0 0 6px rgba(18, 11, 8, 0.55); }
 
     body.set-classic .piece.white { background: radial-gradient(circle at 35% 30%, #fffef9, #d9ccb2 70%); border: 3px solid #9d8d6c; box-shadow: 0 3px 6px rgba(0,0,0,0.35); }
     body.set-classic .piece.black { background: radial-gradient(circle at 35% 30%, #e44b4b, #8b1616 70%); border: 3px solid #4c0909; box-shadow: 0 3px 6px rgba(0,0,0,0.35); }
@@ -129,8 +113,9 @@
     .clock-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-family: ui-monospace, monospace; font-size: 15px; font-weight: 800; min-width: 72px; text-align: center; }
     .clock-box.active { border-color: var(--accent); color: var(--accent); } .clock-box.low { border-color: var(--danger); color: var(--danger); }
     .pill { background: var(--bg); border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; color: var(--accent); font-weight: 800; font-size: 12px; }
-    .premove-banner { background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45); color: var(--premove); border-radius: 9px; padding: 7px 10px; font-size: 12.5px; font-weight: 700; display: none; justify-content: space-between; align-items: center; }
-    .premove-banner.active { display: flex; }
+    .premove-banner, .draw-banner { background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45); color: var(--premove); border-radius: 9px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; display: none; justify-content: space-between; align-items: center; gap: 8px; }
+    .draw-banner { background: rgba(243,207,71,0.14); border-color: rgba(243,207,71,0.5); color: var(--gold); }
+    .premove-banner.active, .draw-banner.active { display: flex; }
     .move-log { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px; max-height: 150px; overflow-y: auto; font-size: 12.5px; color: var(--muted); }
     .move-item { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
     .move-item.active { background: rgba(129,182,76,0.2); color: var(--accent); font-weight: 700; }
@@ -252,6 +237,13 @@
             <div><div style="font-weight:800;" id="oppName">Opponent</div><div class="muted" style="font-size:12px;" id="oppStyle">Waiting for match</div></div>
             <div class="clock-box" id="blackClock">03:00</div>
           </div>
+          <div class="draw-banner" id="drawBanner">
+            <span>Opponent offered a draw</span>
+            <div style="display:flex;gap:6px;">
+              <button class="small-btn" style="margin:0;padding:4px 8px;" id="acceptDrawBtn" type="button">Accept</button>
+              <button class="small-btn" style="margin:0;padding:4px 8px;" id="declineDrawBtn" type="button">Decline</button>
+            </div>
+          </div>
           <div class="premove-banner" id="premoveBanner"><span id="premoveText">Premove queued</span><button class="small-btn" style="margin:0;padding:3px 8px;" id="clearPremoveBtn" type="button">Cancel</button></div>
           <div class="move-log" id="statusBox">Click "Find Opponent" to match with a player.</div>
           <div class="clock-row">
@@ -261,7 +253,7 @@
           <div class="move-log" id="liveMoveList">No moves yet.</div>
           <button class="btn hidden-btn" id="newGameBtn" type="button" data-i18n="new_game">New Game</button>
           <div style="display:flex;gap:7px;">
-            <button class="btn secondary" id="drawBtn" type="button">Draw</button>
+            <button class="btn secondary" id="drawBtn" type="button">Offer Draw</button>
             <button class="btn secondary" id="resignBtn" type="button">Resign</button>
           </div>
           <button class="btn secondary" id="goAnalysisBtn" type="button" data-i18n="nav_analysis">Analysis</button>
@@ -435,11 +427,7 @@
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TjUZESMm4Y-iMqLm7PH77w_qpu55WHD";
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 
-    const BOARD_SIZE = 8;
-    const VARIANT = "russian";
-    const BASE_ELO = { bullet: 100, blitz: 150, rapid: 200 };
-    const WIN_ELO = 25, LOSS_ELO = 20;
-
+    const BOARD_SIZE = 8, VARIANT = "russian", BASE_ELO = { bullet: 100, blitz: 150, rapid: 200 }, WIN_ELO = 25, LOSS_ELO = 20;
     const I18N = {
       az: { nav_home:"Ana səhifə", nav_play:"Oyna", nav_history:"Tarixçə", nav_tutorial:"Təlim", nav_puzzle:"Tapmacalar (50)", nav_lb:"Liderlik", nav_online:"Onlayn", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Daxil ol / Qeydiyyat", home_sub:"Düz 8×8 taxta • Rus şaşkisi • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150), Rapid (200).", play_now:"Oyuna başla", open_puzzles:"50 Tapmaca", about_title:"draughtschecker.com haqqında", solved_label:"Həll olundu", new_game:"Yeni oyun", bots_sub:"100–1260 ELO arası 32 bot; reytinqə görə güc.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Növbəti" },
       tr: { nav_home:"Ana Sayfa", nav_play:"Oyna", nav_history:"Geçmiş", nav_tutorial:"Eğitim", nav_puzzle:"Bulmacalar (50)", nav_lb:"Sıralama", nav_online:"Çevrimiçi", nav_bots:"Botlar (32)", nav_analysis:"Analiz", nav_settings:"Ayarlar", auth_open:"Giriş / Kayıt", home_sub:"Düz 8×8 tahta • Rus daması • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150), Rapid (200).", play_now:"Maç Başlat", open_puzzles:"50 Bulmaca", about_title:"draughtschecker.com Hakkında", solved_label:"Çözüldü", new_game:"Yeni Oyun", bots_sub:"100–1260 ELO arası 32 bot; ELO'ya göre güç.", lang_label:"Dil", theme_label:"Tema", reset:"Sıfırla", next:"Sonraki" },
@@ -447,51 +435,17 @@
       ru: { nav_home:"Главная", nav_play:"Играть", nav_history:"История", nav_tutorial:"Обучение", nav_puzzle:"Задачи (50)", nav_lb:"Рейтинг", nav_online:"Онлайн", nav_bots:"Боты (32)", nav_analysis:"Анализ", nav_settings:"Настройки", auth_open:"Вход / Регистрация", home_sub:"Плоская доска 8×8 • Русские шашки • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150), Rapid (200).", play_now:"Начать матч", open_puzzles:"50 Задач", about_title:"О draughtschecker.com", solved_label:"Решено", new_game:"Новая игра", bots_sub:"32 бота (100–1260 ELO) с силой по рейтингу.", lang_label:"Язык", theme_label:"Тема", reset:"Сброс", next:"Далее" },
       es: { nav_home:"Inicio", nav_play:"Jugar", nav_history:"Historial", nav_tutorial:"Tutorial", nav_puzzle:"Puzles (50)", nav_lb:"Clasificación", nav_online:"En línea", nav_bots:"Bots (32)", nav_analysis:"Análisis", nav_settings:"Ajustes", auth_open:"Entrar / Registro", home_sub:"Tablero plano 8×8 • Damas rusas • Multiplayer Matchmaking • Premove • Bullet (100), Blitz (150), Rapid (200).", play_now:"Jugar", open_puzzles:"50 Puzles", about_title:"Sobre draughtschecker.com", solved_label:"Resueltos", new_game:"Nueva partida", bots_sub:"32 bots (100–1260 ELO) con fuerza escalada.", lang_label:"Idioma", theme_label:"Tema", reset:"Reiniciar", next:"Siguiente" }
     };
-
-    function getTitle(elo) {
-      if (elo >= 1000) return "GM";
-      if (elo >= 600) return "FM";
-      if (elo >= 350) return "IM";
-      if (elo >= 200) return "IFM";
-      return "";
-    }
-    function formatNamedTitle(name, elo) {
-      const t = getTitle(elo);
-      return t ? `<span class="title-badge">${t}</span>${name}` : name;
-    }
-
-    const BOT_NAMES = [
-      "Novice Leo","Rookie Maya","Tariq Mansour","Elena Rostova","Mateo Silva","Sofia Lindholm","Kamran Aliyev","Viktor Koval",
-      "Aysel Mammadova","Lukas Weber","Hana Sato","Omar Haddad","Chloe Dubois","Dmitry Volkov","Priya Nair","Jonas Lind",
-      "Amara Okafor","Rafael Costa","Mei Lin","Sander Bakker","Zara Khan","Eirik Solberg","Nadia Petrova","Caleb Wright",
-      "Ines Morales","Farid Karimov","Klara Novak","Henrik Dahl","Yusuf Demir","Tessa Moore","Gael Moreau","Grandmaster Soren"
-    ];
-
-    function botStrength(elo) {
-      if (elo <= 140) return { depth: 1, blunder: 0.78, noise: 3.8 };
-      if (elo <= 260) return { depth: 1, blunder: 0.55, noise: 2.2 };
-      if (elo <= 420) return { depth: 2, blunder: 0.34, noise: 1.2 };
-      if (elo <= 650) return { depth: 3, blunder: 0.18, noise: 0.65 };
-      if (elo <= 920) return { depth: 4, blunder: 0.07, noise: 0.25 };
-      return { depth: 5, blunder: 0.01, noise: 0.05 };
-    }
-
-    const BOTS = BOT_NAMES.map((name, i) => {
-      const elo = 100 + i * 37;
-      return { name, elo, ...botStrength(elo) };
-    });
-
+    const getTitle = elo => elo >= 1000 ? "GM" : elo >= 600 ? "FM" : elo >= 350 ? "IM" : elo >= 200 ? "IFM" : "";
+    const formatNamedTitle = (name, elo) => { const t = getTitle(elo); return t ? `<span class="title-badge">${t}</span>${name}` : name; };
+    const BOT_NAMES = ["Novice Leo","Rookie Maya","Tariq Mansour","Elena Rostova","Mateo Silva","Sofia Lindholm","Kamran Aliyev","Viktor Koval","Aysel Mammadova","Lukas Weber","Hana Sato","Omar Haddad","Chloe Dubois","Dmitry Volkov","Priya Nair","Jonas Lind","Amara Okafor","Rafael Costa","Mei Lin","Sander Bakker","Zara Khan","Eirik Solberg","Nadia Petrova","Caleb Wright","Ines Morales","Farid Karimov","Klara Novak","Henrik Dahl","Yusuf Demir","Tessa Moore","Gael Moreau","Grandmaster Soren"];
+    const botStrength = elo => elo <= 140 ? { depth:1, blunder:0.78, noise:3.8 } : elo <= 260 ? { depth:1, blunder:0.55, noise:2.2 } : elo <= 420 ? { depth:2, blunder:0.34, noise:1.2 } : elo <= 650 ? { depth:3, blunder:0.18, noise:0.65 } : elo <= 920 ? { depth:4, blunder:0.07, noise:0.25 } : { depth:5, blunder:0.01, noise:0.05 };
+    const BOTS = BOT_NAMES.map((name, i) => { const elo = 100 + i * 37; return { name, elo, ...botStrength(elo) }; });
     const BOARD_THEMES = {
-      green: { light: "#e8e2ce", dark: "#6b8a4e", frame: "#352b20" },
-      wood: { light: "#edd7b1", dark: "#9a6b3e", frame: "#4a2e16" },
-      tournament: { light: "#e5e9f0", dark: "#4b6b8a", frame: "#1f2d3d" },
-      dark: { light: "#6b7280", dark: "#1f2937", frame: "#111827" },
-      walnut: { light: "#d6b48c", dark: "#4a2c18", frame: "#24140a" },
-      ivory: { light: "#faf6ec", dark: "#8c7a6b", frame: "#3f352c" }
+      green: { light:"#e8e2ce", dark:"#6b8a4e", frame:"#352b20" }, wood: { light:"#edd7b1", dark:"#9a6b3e", frame:"#4a2e16" },
+      tournament: { light:"#e5e9f0", dark:"#4b6b8a", frame:"#1f2d3d" }, dark: { light:"#6b7280", dark:"#1f2937", frame:"#111827" },
+      walnut: { light:"#d6b48c", dark:"#4a2c18", frame:"#24140a" }, ivory: { light:"#faf6ec", dark:"#8c7a6b", frame:"#3f352c" }
     };
-
     const PIECE_SETS = ["wood", "classic", "glass", "obsidian", "marble", "emerald"];
-
     const K_ACC = "dr_v2_acc", K_SES = "dr_v2_ses", K_HIS = "dr_v2_his", K_GFX = "dr_v2_gfx", K_PZS = "dr_v2_pzs";
     const loadJ = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } };
     const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -504,144 +458,70 @@
         if (!v || typeof v !== "object") continue;
         const key = normUser(k || v.name);
         if (!key) continue;
-        clean[key] = {
-          name: String(v.name || key).trim() || key,
-          password: String(v.password ?? ""),
-          bullet: Number.isFinite(Number(v.bullet)) ? Math.max(100, Number(v.bullet)) : BASE_ELO.bullet,
-          blitz: Number.isFinite(Number(v.blitz)) ? Math.max(100, Number(v.blitz)) : BASE_ELO.blitz,
-          rapid: Number.isFinite(Number(v.rapid)) ? Math.max(100, Number(v.rapid)) : BASE_ELO.rapid,
-          wins: Number(v.wins) || 0,
-          losses: Number(v.losses) || 0
-        };
+        clean[key] = { name: String(v.name || key).trim() || key, password: String(v.password ?? ""), bullet: Math.max(100, Number(v.bullet) || BASE_ELO.bullet), blitz: Math.max(100, Number(v.blitz) || BASE_ELO.blitz), rapid: Math.max(100, Number(v.rapid) || BASE_ELO.rapid), wins: Number(v.wins) || 0, losses: Number(v.losses) || 0 };
       }
       return clean;
     }
 
-    let accounts = sanitizeAccounts(loadJ(K_ACC, {}));
-    saveJ(K_ACC, accounts);
+    let accounts = sanitizeAccounts(loadJ(K_ACC, {})); saveJ(K_ACC, accounts);
     let historyGames = Array.isArray(loadJ(K_HIS, [])) ? loadJ(K_HIS, []) : [];
     let solvedPuzzles = new Set(Array.isArray(loadJ(K_PZS, [])) ? loadJ(K_PZS, []) : []);
-    let gfx = Object.assign({ lang: "az", theme: "dark", variant: VARIANT, board: "green", pieceSet: "wood", coords: true, fastGlide: false, sound: true }, loadJ(K_GFX, {}));
+    let gfx = Object.assign({ lang:"az", theme:"dark", variant:VARIANT, board:"green", pieceSet:"wood", coords:true, fastGlide:false, sound:true }, loadJ(K_GFX, {}));
     gfx.variant = VARIANT;
     if (!BOARD_THEMES[gfx.board]) gfx.board = "green";
     if (!PIECE_SETS.includes(gfx.pieceSet)) gfx.pieceSet = "wood";
-
     let activeKey = normUser(localStorage.getItem(K_SES) || "");
     if (activeKey && !accounts[activeKey]) activeKey = "";
-    let googleUser = null;
-
-    let selectedBot = null;
-    let botMode = false;
-    let lbPool = "all";
-    let timeControl = { pool: "blitz", baseSec: 180, incSec: 0, label: "3 min" };
-    let whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
-
-    let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "";
-    let mmPoll = null, mmQueueId = null, activeGameId = null;
-
-    let board = [], turn = "white", selected = null, legalMoves = [], chainPiece = null, lastMove = null, premove = null;
-    let gameOver = false, animating = false;
-    let snapHistory = [], moveList = [], viewIdx = 0, flipped = false;
-    let anBoard = [], anSel = null, anMoves = [], anTurn = "white";
-
-    let tutIdx = 0, tutBoard = [], tutSel = null, tutMoves = [], tutHint = null;
-    let currentPuzzleIdx = 0, puzzleBoard = [], puzzleSel = null, puzzleMoves = [], puzzleChain = null, puzzleHint = null;
-    let dragState = null;
+    let googleUser = null, selectedBot = null, botMode = false, lbPool = "all";
+    let timeControl = { pool:"blitz", baseSec:180, incSec:0, label:"3 min" }, whiteTime = 180, blackTime = 180, clockTimer = null, aiTimer = null;
+    let onlineChannel = null, onlineActive = false, onlineRole = "white", currentRoom = "", onlineOpponentName = "", mmPoll = null, mmQueueId = null, activeGameId = null;
+    let board = [], turn = "white", selected = null, legalMoves = [], chainPiece = null, lastMove = null, premove = null, gameOver = false, animating = false;
+    let snapHistory = [], moveList = [], viewIdx = 0, flipped = false, anBoard = [], anSel = null, anMoves = [], anTurn = "white";
+    let tutIdx = 0, tutBoard = [], tutSel = null, tutMoves = [], tutHint = null, currentPuzzleIdx = 0, puzzleBoard = [], puzzleSel = null, puzzleMoves = [], puzzleChain = null, puzzleHint = null, dragState = null;
 
     let audioCtx = null;
     function playTone(freq = 440, dur = 0.06) {
       if (!gfx.sound) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.frequency.value = freq; g.gain.value = 0.05;
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + dur);
-      } catch {}
+      try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = freq; g.gain.value = 0.05; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur); } catch {}
     }
-
-    const DIRS = [[-1,-1],[-1,1],[1,-1],[1,1]];
-    const cloneB = b => b.map(r => r.map(c => c ? { ...c } : null));
-    const inB = (r, c) => r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
+    const DIRS = [[-1,-1],[-1,1],[1,-1],[1,1]], cloneB = b => b.map(r => r.map(c => c ? { ...c } : null)), inB = (r, c) => r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
 
     function createInitialBoard() {
       const b = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
-      for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) {
-        if ((r + c) % 2 === 1) {
-          if (r < 3) b[r][c] = { color: "black", king: false };
-          if (r > 4) b[r][c] = { color: "white", king: false };
-        }
-      }
+      for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) if ((r + c) % 2 === 1) { if (r < 3) b[r][c] = { color:"black", king:false }; if (r > 4) b[r][c] = { color:"white", king:false }; }
       return b;
     }
-
     function getPieceMoves(b, r, c, capOnly = false) {
       if (!b || !b[r]) return [];
       const p = b[r][c]; if (!p) return [];
       const caps = [], norms = [];
       if (!p.king) {
-        for (const [dr, dc] of DIRS) {
-          const mr = r + dr, mc = c + dc, jr = r + dr * 2, jc = c + dc * 2;
-          if (inB(jr, jc) && b[mr][mc] && b[mr][mc].color !== p.color && !b[jr][jc]) {
-            caps.push({ from: [r, c], to: [jr, jc], capture: [mr, mc] });
-          }
-        }
-        if (!capOnly) {
-          const stepDirs = p.color === "white" ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]];
-          for (const [dr, dc] of stepDirs) {
-            const nr = r + dr, nc = c + dc;
-            if (inB(nr, nc) && !b[nr][nc]) norms.push({ from: [r, c], to: [nr, nc], capture: null });
-          }
-        }
+        for (const [dr, dc] of DIRS) { const mr = r+dr, mc = c+dc, jr = r+dr*2, jc = c+dc*2; if (inB(jr,jc) && b[mr][mc] && b[mr][mc].color !== p.color && !b[jr][jc]) caps.push({ from:[r,c], to:[jr,jc], capture:[mr,mc] }); }
+        if (!capOnly) for (const [dr, dc] of (p.color==="white"?[[-1,-1],[-1,1]]:[[1,-1],[1,1]])) { const nr=r+dr, nc=c+dc; if (inB(nr,nc) && !b[nr][nc]) norms.push({ from:[r,c], to:[nr,nc], capture:null }); }
       } else {
         for (const [dr, dc] of DIRS) {
-          let nr = r + dr, nc = c + dc, enemy = null;
-          while (inB(nr, nc)) {
-            if (!b[nr][nc]) {
-              if (enemy) caps.push({ from: [r, c], to: [nr, nc], capture: enemy });
-              else if (!capOnly) norms.push({ from: [r, c], to: [nr, nc], capture: null });
-            } else {
-              if (b[nr][nc].color === p.color || enemy) break;
-              enemy = [nr, nc];
-            }
-            nr += dr; nc += dc;
-          }
+          let nr=r+dr, nc=c+dc, enemy=null;
+          while (inB(nr,nc)) { if (!b[nr][nc]) { if (enemy) caps.push({ from:[r,c], to:[nr,nc], capture:enemy }); else if (!capOnly) norms.push({ from:[r,c], to:[nr,nc], capture:null }); } else { if (b[nr][nc].color===p.color || enemy) break; enemy=[nr,nc]; } nr+=dr; nc+=dc; }
         }
       }
       return caps.length ? caps : norms;
     }
-
     function getAllMoves(b, color, locked = null) {
       if (!b || !b.length) return [];
       if (locked) return getPieceMoves(b, locked[0], locked[1], true);
       const caps = [], norms = [];
-      for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) {
-        if (b[r]?.[c]?.color !== color) continue;
-        for (const m of getPieceMoves(b, r, c, false)) (m.capture ? caps : norms).push(m);
-      }
+      for (let r = 0; r < BOARD_SIZE; r++) for (let c = 0; c < BOARD_SIZE; c++) { if (b[r]?.[c]?.color !== color) continue; for (const m of getPieceMoves(b,r,c,false)) (m.capture?caps:norms).push(m); }
       return caps.length ? caps : norms;
     }
 
-    function applyLang() {
-      const dict = I18N[gfx.lang] || I18N.az;
-      document.documentElement.lang = gfx.lang;
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const k = el.dataset.i18n;
-        if (dict[k]) el.textContent = dict[k];
-      });
-    }
-
+    function applyLang() { const dict = I18N[gfx.lang] || I18N.az; document.documentElement.lang = gfx.lang; document.querySelectorAll("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; }); }
     function applyGfx(resetGame = false) {
       gfx.variant = VARIANT;
       const t = BOARD_THEMES[gfx.board] || BOARD_THEMES.green;
-      document.documentElement.style.setProperty("--board-light", t.light);
-      document.documentElement.style.setProperty("--board-dark", t.dark);
-      document.documentElement.style.setProperty("--board-frame", t.frame);
+      document.documentElement.style.setProperty("--board-light", t.light); document.documentElement.style.setProperty("--board-dark", t.dark); document.documentElement.style.setProperty("--board-frame", t.frame);
       document.documentElement.style.setProperty("--glide-ms", gfx.fastGlide ? "120ms" : "220ms");
-      document.body.classList.toggle("theme-light", gfx.theme === "light");
-      document.body.classList.toggle("no-coords", !gfx.coords);
-      PIECE_SETS.forEach(s => document.body.classList.remove(`set-${s}`));
-      document.body.classList.add(`set-${gfx.pieceSet}`);
+      document.body.classList.toggle("theme-light", gfx.theme === "light"); document.body.classList.toggle("no-coords", !gfx.coords);
+      PIECE_SETS.forEach(s => document.body.classList.remove(`set-${s}`)); document.body.classList.add(`set-${gfx.pieceSet}`);
       document.getElementById("langSelect").value = gfx.lang;
       document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === gfx.theme));
       document.querySelectorAll("[data-board]").forEach(b => b.classList.toggle("active", b.dataset.board === gfx.board));
@@ -650,10 +530,8 @@
       document.getElementById("toggleSpeedBtn").textContent = `Glide: ${gfx.fastGlide ? "Fast" : "Normal"}`;
       document.getElementById("toggleSoundBtn").textContent = `Sound: ${gfx.sound ? "ON" : "OFF"}`;
       applyLang(); saveJ(K_GFX, gfx); renderPreview();
-      if (resetGame) startNewGame(false);
-      else { renderBoard(); renderAnalysis(); renderPuzzleBoard(); renderTutorialBoard(); }
+      if (resetGame) startNewGame(false); else { renderBoard(); renderAnalysis(); renderPuzzleBoard(); renderTutorialBoard(); }
     }
-
     document.getElementById("langSelect").addEventListener("change", e => { gfx.lang = e.target.value; applyGfx(false); });
     document.querySelectorAll("[data-theme]").forEach(b => b.addEventListener("click", () => { gfx.theme = b.dataset.theme; applyGfx(false); }));
     document.querySelectorAll("[data-board]").forEach(b => b.addEventListener("click", () => { gfx.board = b.dataset.board; applyGfx(false); }));
@@ -662,847 +540,313 @@
     document.getElementById("toggleSpeedBtn").addEventListener("click", () => { gfx.fastGlide = !gfx.fastGlide; applyGfx(false); });
     document.getElementById("toggleSoundBtn").addEventListener("click", () => { gfx.sound = !gfx.sound; applyGfx(false); });
 
-    function getActiveUser() { return activeKey && accounts[activeKey] ? accounts[activeKey] : null; }
-
+    const getActiveUser = () => activeKey && accounts[activeKey] ? accounts[activeKey] : null;
     function syncAccountUI() {
-      const u = getActiveUser() || { name: "Guest", bullet: BASE_ELO.bullet, blitz: BASE_ELO.blitz, rapid: BASE_ELO.rapid };
-      const curElo = u[timeControl.pool];
+      const u = getActiveUser() || { name:"Guest", bullet:BASE_ELO.bullet, blitz:BASE_ELO.blitz, rapid:BASE_ELO.rapid }, curElo = u[timeControl.pool];
       document.getElementById("mobileElo").textContent = String(curElo);
       document.getElementById("railAccountName").innerHTML = formatNamedTitle(u.name, u.rapid);
       document.getElementById("railEloSummary").textContent = `Bu:${u.bullet} • Bl:${u.blitz} • Rp:${u.rapid}`;
       document.getElementById("logoutBtn").classList.toggle("hidden-btn", !(getActiveUser() || googleUser));
       document.getElementById("meName").innerHTML = formatNamedTitle(u.name, curElo);
       document.getElementById("meMeta").textContent = `${timeControl.pool.toUpperCase()} • ${curElo} ELO (${onlineActive ? onlineRole.toUpperCase() : "WHITE"})`;
-      if (onlineActive) {
-        document.getElementById("oppName").innerHTML = onlineOpponentName || `Room ${currentRoom}`;
-        document.getElementById("oppStyle").textContent = `Online • ${onlineRole === "white" ? "Black" : "White"}`;
-      } else if (botMode && selectedBot) {
-        document.getElementById("oppName").innerHTML = formatNamedTitle(selectedBot.name, selectedBot.elo);
-        document.getElementById("oppStyle").textContent = `${selectedBot.elo} ELO • Bot (Black)`;
-      } else {
-        document.getElementById("oppName").textContent = "Opponent";
-        document.getElementById("oppStyle").textContent = "Matchmaking only";
-      }
+      if (onlineActive) { document.getElementById("oppName").innerHTML = onlineOpponentName || `Room ${currentRoom}`; document.getElementById("oppStyle").textContent = `Online • ${onlineRole==="white"?"Black":"White"}`; }
+      else if (botMode && selectedBot) { document.getElementById("oppName").innerHTML = formatNamedTitle(selectedBot.name, selectedBot.elo); document.getElementById("oppStyle").textContent = `${selectedBot.elo} ELO • Bot (Black)`; }
+      else { document.getElementById("oppName").textContent = "Opponent"; document.getElementById("oppStyle").textContent = "Matchmaking only"; }
       document.getElementById("homePuzzleProgress").textContent = `${solvedPuzzles.size} / 50`;
-      if (!mmPoll && !onlineActive) {
-        document.getElementById("mmSub").textContent = `${timeControl.label} • Russian Draughts • ${curElo} ELO`;
-      }
+      if (!mmPoll && !onlineActive) document.getElementById("mmSub").textContent = `${timeControl.label} • Russian Draughts • ${curElo} ELO`;
       renderLeaderboard(); renderHistory();
     }
 
     function renderLeaderboard() {
       const tb = document.getElementById("leaderboardBody");
-      const list = Object.values(accounts).map(d => ({
-        name: d.name, bullet: d.bullet ?? BASE_ELO.bullet, blitz: d.blitz ?? BASE_ELO.blitz, rapid: d.rapid ?? BASE_ELO.rapid
-      }));
-      list.sort((a, b) => lbPool === "all" ? (b.bullet+b.blitz+b.rapid)-(a.bullet+a.blitz+a.rapid) : b[lbPool]-a[lbPool]);
-      if (!list.length) { tb.innerHTML = `<tr><td colspan="5" class="muted">—</td></tr>`; return; }
-      tb.innerHTML = list.map((p, i) => {
-        const cls = i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":"";
-        const isMe = normUser(p.name) === activeKey;
-        return `<tr class="${isMe?"lb-row me":""}"><td><span class="rank-badge ${cls}">${i+1}</span></td><td><strong>${formatNamedTitle(p.name, p.rapid)}</strong></td><td>${p.bullet}</td><td>${p.blitz}</td><td>${p.rapid}</td></tr>`;
-      }).join("");
+      const list = Object.values(accounts).map(d => ({ name:d.name, bullet:d.bullet??BASE_ELO.bullet, blitz:d.blitz??BASE_ELO.blitz, rapid:d.rapid??BASE_ELO.rapid }));
+      list.sort((a, b) => lbPool==="all" ? (b.bullet+b.blitz+b.rapid)-(a.bullet+a.blitz+a.rapid) : b[lbPool]-a[lbPool]);
+      tb.innerHTML = list.length ? list.map((p, i) => `<tr class="${normUser(p.name)===activeKey?"lb-row me":""}"><td><span class="rank-badge ${i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":""}">${i+1}</span></td><td><strong>${formatNamedTitle(p.name, p.rapid)}</strong></td><td>${p.bullet}</td><td>${p.blitz}</td><td>${p.rapid}</td></tr>`).join("") : `<tr><td colspan="5" class="muted">—</td></tr>`;
     }
-
-    document.querySelectorAll("[data-lbpool]").forEach(b => b.addEventListener("click", () => {
-      document.querySelectorAll("[data-lbpool]").forEach(x => x.classList.remove("active"));
-      b.classList.add("active"); lbPool = b.dataset.lbpool; renderLeaderboard();
-    }));
-
-    document.getElementById("seedDemoBtn").addEventListener("click", () => {
-      accounts["aysel"] = { name:"Aysel", password:"", bullet:140, blitz:220, rapid:640, wins:12, losses:3 };
-      accounts["murad"] = { name:"Murad", password:"", bullet:210, blitz:390, rapid:1050, wins:19, losses:4 };
-      saveJ(K_ACC, accounts); renderLeaderboard();
-    });
+    document.querySelectorAll("[data-lbpool]").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("[data-lbpool]").forEach(x => x.classList.remove("active")); b.classList.add("active"); lbPool = b.dataset.lbpool; renderLeaderboard(); }));
+    document.getElementById("seedDemoBtn").addEventListener("click", () => { accounts["aysel"] = { name:"Aysel", password:"", bullet:140, blitz:220, rapid:640, wins:12, losses:3 }; accounts["murad"] = { name:"Murad", password:"", bullet:210, blitz:390, rapid:1050, wins:19, losses:4 }; saveJ(K_ACC, accounts); renderLeaderboard(); });
 
     function renderHistory() {
-      const tb = document.getElementById("historyBody");
-      const rows = activeKey ? historyGames.filter(g => normUser(g.player) === activeKey) : historyGames;
-      if (!rows.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">—</td></tr>`; return; }
-      tb.innerHTML = rows.map((g, i) => `<tr><td>${g.date}</td><td>${g.opponent}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("");
-      tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => {
-        const g = rows[Number(btn.dataset.hi)];
-        if (!g?.snapshots?.length) return;
-        snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves || [])];
-        viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView");
-      }));
+      const tb = document.getElementById("historyBody"), rows = activeKey ? historyGames.filter(g => normUser(g.player) === activeKey) : historyGames;
+      tb.innerHTML = rows.length ? rows.map((g, i) => `<tr><td>${g.date}</td><td>${g.opponent}</td><td>${g.pool}</td><td class="${g.result==="Win"?"win-txt":g.result==="Draw"?"":"loss-txt"}">${g.result}</td><td>${g.delta}</td><td><button class="small-btn" data-hi="${i}">Analyze</button></td></tr>`).join("") : `<tr><td colspan="6" class="muted">—</td></tr>`;
+      tb.querySelectorAll("[data-hi]").forEach(btn => btn.addEventListener("click", () => { const g = rows[Number(btn.dataset.hi)]; if (!g?.snapshots?.length) return; snapHistory = g.snapshots.map(cloneB); moveList = [...(g.moves||[])]; viewIdx = snapHistory.length - 1; loadAnalysisFromHistory(); switchView("analysisView"); }));
     }
-
     document.getElementById("clearHistoryBtn").addEventListener("click", () => { historyGames = []; saveJ(K_HIS, historyGames); renderHistory(); });
 
     const botsGrid = document.getElementById("botsGrid");
     BOTS.forEach(bot => {
       const card = document.createElement("div"); card.className = "bot-card";
       card.innerHTML = `<div class="bot-top"><strong>${formatNamedTitle(bot.name, bot.elo)}</strong><span class="bot-rating">${bot.elo}</span></div><div class="muted" style="font-size:12px;">Depth ${bot.depth} • Blunder ${Math.round(bot.blunder*100)}%</div><button class="btn" type="button">Play</button>`;
-      card.querySelector("button").addEventListener("click", () => {
-        stopMatchmaking(); cleanupOnlineChannel();
-        onlineActive = false; botMode = true; flipped = false; selectedBot = bot;
-        document.getElementById("mmTitle").textContent = `Bot Match: ${bot.name}`;
-        syncAccountUI(); switchView("playView"); startNewGame(false);
-      });
+      card.querySelector("button").addEventListener("click", () => { stopMatchmaking(); cleanupOnlineChannel(); onlineActive = false; botMode = true; flipped = false; selectedBot = bot; document.getElementById("mmTitle").textContent = `Bot Match: ${bot.name}`; syncAccountUI(); switchView("playView"); startNewGame(false); });
       botsGrid.appendChild(card);
     });
 
-    document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => {
-      document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number);
-      timeControl = { pool: btn.dataset.pool, baseSec, incSec, label: btn.textContent.trim() };
-      whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI();
-    }));
-
+    document.querySelectorAll(".tc-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".tc-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); const [baseSec, incSec] = btn.dataset.tc.split(",").map(Number); timeControl = { pool:btn.dataset.pool, baseSec, incSec, label:btn.textContent.trim() }; whiteTime = blackTime = baseSec; renderClocks(); syncAccountUI(); }));
     const fmtClock = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
-    function renderClocks() {
-      const w = document.getElementById("whiteClock"), b = document.getElementById("blackClock");
-      w.textContent = fmtClock(whiteTime); b.textContent = fmtClock(blackTime);
-      w.className = `clock-box ${!gameOver && turn==="white" ? "active" : ""} ${whiteTime<=15?"low":""}`;
-      b.className = `clock-box ${!gameOver && turn==="black" ? "active" : ""} ${blackTime<=15?"low":""}`;
-    }
-    function stopClock() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
-    function clearAi() { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } }
-    function startClock() {
-      stopClock();
-      clockTimer = setInterval(() => {
-        if (gameOver || animating) return;
-        if (turn === "white") whiteTime = Math.max(0, whiteTime - 0.1);
-        else blackTime = Math.max(0, blackTime - 0.1);
-        renderClocks();
-        if (whiteTime <= 0) finishGame(onlineActive ? (onlineRole === "black" ? "win" : "loss") : "loss", "Time");
-        else if (blackTime <= 0) finishGame(onlineActive ? (onlineRole === "white" ? "win" : "loss") : "win", "Time");
-      }, 100);
-    }
+    function renderClocks() { const w = document.getElementById("whiteClock"), b = document.getElementById("blackClock"); w.textContent = fmtClock(whiteTime); b.textContent = fmtClock(blackTime); w.className = `clock-box ${!gameOver && turn==="white"?"active":""} ${whiteTime<=15?"low":""}`; b.className = `clock-box ${!gameOver && turn==="black"?"active":""} ${blackTime<=15?"low":""}`; }
+    const stopClock = () => { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } };
+    const clearAi = () => { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } };
+    function startClock() { stopClock(); clockTimer = setInterval(() => { if (gameOver || animating) return; if (turn==="white") whiteTime = Math.max(0, whiteTime-0.1); else blackTime = Math.max(0, blackTime-0.1); renderClocks(); if (whiteTime<=0) finishGame(onlineActive?(onlineRole==="black"?"win":"loss"):"loss","Time"); else if (blackTime<=0) finishGame(onlineActive?(onlineRole==="white"?"win":"loss"):"win","Time"); }, 100); }
 
-    function applySimMove(b, m) {
-      const nb = cloneB(b);
-      const p = nb[m.from[0]][m.from[1]];
-      if (!p) return nb;
-      nb[m.to[0]][m.to[1]] = p; nb[m.from[0]][m.from[1]] = null;
-      if (m.capture) nb[m.capture[0]][m.capture[1]] = null;
-      if (p.color === "white" && m.to[0] === 0) p.king = true;
-      if (p.color === "black" && m.to[0] === 7) p.king = true;
-      return nb;
-    }
-
-    function evalBoard(b) {
-      let s = 0;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const p = b[r][c]; if (!p) continue;
-        const v = p.king ? 4.2 : 1.0;
-        s += p.color === "black" ? v : -v;
-      }
-      return s;
-    }
-
+    const applySimMove = (b, m) => { const nb = cloneB(b), p = nb[m.from[0]][m.from[1]]; if (!p) return nb; nb[m.to[0]][m.to[1]] = p; nb[m.from[0]][m.from[1]] = null; if (m.capture) nb[m.capture[0]][m.capture[1]] = null; if (p.color==="white"&&m.to[0]===0) p.king=true; if (p.color==="black"&&m.to[0]===7) p.king=true; return nb; };
+    const evalBoard = b => { let s=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p=b[r][c]; if (!p) continue; const v=p.king?4.2:1.0; s+=p.color==="black"?v:-v; } return s; };
     function minimax(b, depth, color, alpha, beta) {
-      const moves = getAllMoves(b, color, null);
-      if (!moves.length) return color === "black" ? -120 : 120;
-      if (depth === 0) return evalBoard(b);
-      const ordered = moves.slice().sort((a, c) => (c.capture ? 1 : 0) - (a.capture ? 1 : 0)).slice(0, 14);
-      if (color === "black") {
-        let best = -1e9;
-        for (const m of ordered) {
-          const sc = minimax(applySimMove(b, m), depth - 1, "white", alpha, beta);
-          if (sc > best) best = sc;
-          if (best > alpha) alpha = best;
-          if (beta <= alpha) break;
-        }
-        return best;
-      } else {
-        let best = 1e9;
-        for (const m of ordered) {
-          const sc = minimax(applySimMove(b, m), depth - 1, "black", alpha, beta);
-          if (sc < best) best = sc;
-          if (best < beta) beta = best;
-          if (beta <= alpha) break;
-        }
-        return best;
-      }
+      const moves = getAllMoves(b, color, null); if (!moves.length) return color==="black"?-120:120; if (depth===0) return evalBoard(b);
+      const ordered = moves.slice().sort((a,c)=>(c.capture?1:0)-(a.capture?1:0)).slice(0,14);
+      if (color==="black") { let best=-1e9; for (const m of ordered) { const sc=minimax(applySimMove(b,m),depth-1,"white",alpha,beta); if (sc>best) best=sc; if (best>alpha) alpha=best; if (beta<=alpha) break; } return best; }
+      let best=1e9; for (const m of ordered) { const sc=minimax(applySimMove(b,m),depth-1,"black",alpha,beta); if (sc<best) best=sc; if (best<beta) beta=best; if (beta<=alpha) break; } return best;
     }
 
-    function updatePremoveUI() {
-      const banner = document.getElementById("premoveBanner");
-      const txt = document.getElementById("premoveText");
-      if (premove) {
-        banner.classList.add("active");
-        txt.textContent = `Premove: ${premove.from[0]},${premove.from[1]} → ${premove.to[0]},${premove.to[1]}`;
-      } else {
-        banner.classList.remove("active");
-      }
-    }
+    function updatePremoveUI() { const banner = document.getElementById("premoveBanner"); if (premove) { banner.classList.add("active"); document.getElementById("premoveText").textContent = `Premove: ${premove.from[0]},${premove.from[1]} → ${premove.to[0]},${premove.to[1]}`; } else banner.classList.remove("active"); }
     document.getElementById("clearPremoveBtn").addEventListener("click", () => { premove = null; updatePremoveUI(); renderBoard(); });
-
-    function getPseudoPremoveMoves(b, r, c, color) {
-      const p = b[r][c]; if (!p || p.color !== color) return [];
-      const out = [];
-      if (!p.king) {
-        for (const [dr, dc] of DIRS) {
-          const nr = r + dr, nc = c + dc;
-          if (inB(nr, nc) && !b[nr][nc]) out.push({ from: [r, c], to: [nr, nc], capture: null });
-          const jr = r + dr * 2, jc = c + dc * 2;
-          if (inB(jr, jc) && !b[jr][jc]) out.push({ from: [r, c], to: [jr, jc], capture: [nr, nc] });
-        }
-      } else {
-        for (const [dr, dc] of DIRS) {
-          let nr = r + dr, nc = c + dc;
-          while (inB(nr, nc)) {
-            if (!b[nr][nc]) out.push({ from: [r, c], to: [nr, nc], capture: null });
-            nr += dr; nc += dc;
-          }
-        }
-      }
-      return out;
-    }
-
-    function tryExecutePremove() {
-      const myColor = onlineActive ? onlineRole : "white";
-      if (!premove || gameOver || animating || turn !== myColor) return false;
-      const pm = premove; premove = null; updatePremoveUI();
-      const legal = getAllMoves(board, myColor, null);
-      const exact = legal.find(m => m.from[0]===pm.from[0] && m.from[1]===pm.from[1] && m.to[0]===pm.to[0] && m.to[1]===pm.to[1]);
-      if (!exact) return false;
-      commitPlayMove(exact);
-      return true;
-    }
+    function getPseudoPremoveMoves(b, r, c, color) { const p = b[r][c]; if (!p || p.color!==color) return []; const out = []; if (!p.king) for (const [dr,dc] of DIRS) { const nr=r+dr,nc=c+dc,jr=r+dr*2,jc=c+dc*2; if (inB(nr,nc)&&!b[nr][nc]) out.push({from:[r,c],to:[nr,nc],capture:null}); if (inB(jr,jc)&&!b[jr][jc]) out.push({from:[r,c],to:[jr,jc],capture:[nr,nc]}); } else for (const [dr,dc] of DIRS) { let nr=r+dr,nc=c+dc; while (inB(nr,nc)) { if (!b[nr][nc]) out.push({from:[r,c],to:[nr,nc],capture:null}); nr+=dr; nc+=dc; } } return out; }
+    function tryExecutePremove() { const myColor = onlineActive ? onlineRole : "white"; if (!premove || gameOver || animating || turn!==myColor) return false; const pm = premove; premove = null; updatePremoveUI(); const exact = getAllMoves(board, myColor, null).find(m => m.from[0]===pm.from[0] && m.from[1]===pm.from[1] && m.to[0]===pm.to[0] && m.to[1]===pm.to[1]); if (!exact) return false; commitPlayMove(exact); return true; }
 
     function scheduleAi(locked = null) {
-      clearAi();
-      if (gameOver || onlineActive || !botMode || !selectedBot) return;
+      clearAi(); if (gameOver || onlineActive || !botMode || !selectedBot) return;
       document.getElementById("statusBox").textContent = `${selectedBot.name} (${selectedBot.elo}) is thinking...`;
       aiTimer = setTimeout(() => {
-        const moves = getAllMoves(board, "black", locked);
-        if (!moves.length) { turn = "white"; renderBoard(); checkGame(); return; }
-        let chosen = moves[Math.floor(Math.random() * moves.length)];
-        if (Math.random() >= selectedBot.blunder) {
-          const scored = moves.map(m => {
-            const nb = applySimMove(board, m);
-            const sc = minimax(nb, Math.max(0, selectedBot.depth - 1), "white", -1e9, 1e9) + (m.capture ? 1.8 : 0);
-            return { m, sc: sc + (Math.random() - 0.5) * selectedBot.noise };
-          }).sort((a, b) => b.sc - a.sc);
-          chosen = scored[0].m;
-        }
-        const piece = { ...board[chosen.from[0]][chosen.from[1]] };
-        renderBoard(chosen.from);
-        glideMove(chosen, piece, () => {
-          applyMove(chosen);
-          const cont = chosen.capture ? getPieceMoves(board, chosen.to[0], chosen.to[1], true).filter(m => m.capture) : [];
-          if (cont.length) { renderBoard(); scheduleAi(chosen.to); return; }
-          blackTime += timeControl.incSec;
-          turn = "white"; renderClocks(); renderBoard();
-          if (!checkGame()) {
-            if (!tryExecutePremove()) document.getElementById("statusBox").textContent = "Your turn (White).";
-          }
-        });
+        const moves = getAllMoves(board, "black", locked); if (!moves.length) { turn="white"; renderBoard(); checkGame(); return; }
+        let chosen = moves[Math.floor(Math.random()*moves.length)];
+        if (Math.random() >= selectedBot.blunder) chosen = moves.map(m => ({ m, sc: minimax(applySimMove(board,m), Math.max(0,selectedBot.depth-1), "white", -1e9, 1e9) + (m.capture?1.8:0) + (Math.random()-0.5)*selectedBot.noise })).sort((a,b)=>b.sc-a.sc)[0].m;
+        const piece = { ...board[chosen.from[0]][chosen.from[1]] }; renderBoard(chosen.from);
+        glideMove(chosen, piece, () => { applyMove(chosen); const cont = chosen.capture ? getPieceMoves(board,chosen.to[0],chosen.to[1],true).filter(m=>m.capture) : []; if (cont.length) { renderBoard(); scheduleAi(chosen.to); return; } blackTime += timeControl.incSec; turn="white"; renderClocks(); renderBoard(); if (!checkGame() && !tryExecutePremove()) document.getElementById("statusBox").textContent = "Your turn (White)."; });
       }, 520);
     }
 
-    function toVisualCoord(r, c, fl) {
-      if (!fl) return { leftCol: c, topRow: r };
-      return { leftCol: 7 - c, topRow: 7 - r };
-    }
-
+    const toVisualCoord = (r, c, fl) => fl ? { leftCol:7-c, topRow:7-r } : { leftCol:c, topRow:r };
     function glideMove(move, piece, done) {
-      animating = true;
-      const grid = document.getElementById("boardGrid");
-      const size = Math.max(32, grid.clientWidth / BOARD_SIZE), pad = size * 0.08, pSize = size * 0.84;
-      const fromV = toVisualCoord(move.from[0], move.from[1], flipped);
-      const toV = toVisualCoord(move.to[0], move.to[1], flipped);
-      const el = document.createElement("div");
-      el.className = `glide-piece piece ${piece.color} ${piece.king ? "king" : ""}`;
-      el.style.width = `${pSize}px`; el.style.height = `${pSize}px`;
-      el.style.left = `${fromV.leftCol * size + pad}px`; el.style.top = `${fromV.topRow * size + pad}px`;
-      document.getElementById("glideLayer").appendChild(el);
-      requestAnimationFrame(() => { el.style.left = `${toV.leftCol * size + pad}px`; el.style.top = `${toV.topRow * size + pad}px`; });
+      animating = true; const grid = document.getElementById("boardGrid"), size = Math.max(32, grid.clientWidth/BOARD_SIZE), pad = size*0.08, pSize = size*0.84;
+      const fromV = toVisualCoord(move.from[0], move.from[1], flipped), toV = toVisualCoord(move.to[0], move.to[1], flipped);
+      const el = document.createElement("div"); el.className = `glide-piece piece ${piece.color} ${piece.king?"king":""}`; el.style.width = el.style.height = `${pSize}px`; el.style.left = `${fromV.leftCol*size+pad}px`; el.style.top = `${fromV.topRow*size+pad}px`;
+      document.getElementById("glideLayer").appendChild(el); requestAnimationFrame(() => { el.style.left = `${toV.leftCol*size+pad}px`; el.style.top = `${toV.topRow*size+pad}px`; });
       setTimeout(() => { el.remove(); animating = false; done(); }, gfx.fastGlide ? 120 : 210);
     }
 
     function applyMove(move) {
-      const [fr,fc] = move.from, [tr,tc] = move.to, p = board[fr][fc];
-      board[tr][tc] = p; board[fr][fc] = null;
-      if (move.capture) { board[move.capture[0]][move.capture[1]] = null; playTone(260, 0.09); }
-      else playTone(520, 0.05);
-      if (p.color === "white" && tr === 0) p.king = true;
-      if (p.color === "black" && tr === 7) p.king = true;
-      lastMove = move;
-      moveList.push(`${p.color==="white"?"W":"B"} ${fr},${fc}→${tr},${tc}${move.capture?"x":""}`);
-      snapHistory.push(cloneB(board)); viewIdx = snapHistory.length - 1;
-      document.getElementById("liveMoveList").innerHTML = moveList.map((m, i) => `<div>${i+1}. ${m}</div>`).join("") || "No moves yet.";
+      const [fr,fc]=move.from, [tr,tc]=move.to, p=board[fr][fc]; board[tr][tc]=p; board[fr][fc]=null;
+      if (move.capture) { board[move.capture[0]][move.capture[1]]=null; playTone(260,0.09); } else playTone(520,0.05);
+      if (p.color==="white"&&tr===0) p.king=true; if (p.color==="black"&&tr===7) p.king=true;
+      lastMove = move; moveList.push(`${p.color==="white"?"W":"B"} ${fr},${fc}→${tr},${tc}${move.capture?"x":""}`); snapHistory.push(cloneB(board)); viewIdx = snapHistory.length - 1;
+      document.getElementById("liveMoveList").innerHTML = moveList.map((m,i)=>`<div>${i+1}. ${m}</div>`).join("") || "No moves yet.";
     }
 
     function finishGame(result, reason = "") {
-      if (gameOver) return;
-      gameOver = true; premove = null; updatePremoveUI(); stopClock(); clearAi();
+      if (gameOver) return; gameOver = true; premove = null; updatePremoveUI(); document.getElementById("drawBanner").classList.remove("active"); stopClock(); clearAi();
       document.getElementById("newGameBtn").classList.remove("hidden-btn");
-      let delta = "0";
-      const u = getActiveUser();
-      if (u && onlineActive) {
-        const pool = timeControl.pool;
-        if (result === "win") { u[pool] += WIN_ELO; u.wins++; delta = `+${WIN_ELO}`; }
-        else if (result === "loss") { u[pool] = Math.max(100, u[pool] - LOSS_ELO); u.losses++; delta = `-${LOSS_ELO}`; }
-        accounts[activeKey] = u;
-        saveJ(K_ACC, accounts);
-      }
-      historyGames.unshift({
-        player: u ? u.name : "Guest",
-        opponent: onlineActive ? (onlineOpponentName || `Room ${currentRoom}`) : (selectedBot ? selectedBot.name : "Match"),
-        pool: timeControl.pool,
-        result: result === "win" ? "Win" : result === "draw" ? "Draw" : "Loss", delta, date: new Date().toLocaleDateString(),
-        snapshots: snapHistory.map(cloneB), moves: [...moveList]
-      });
-      historyGames = historyGames.slice(0, 80);
-      saveJ(K_HIS, historyGames);
-      document.getElementById("statusBox").innerHTML = `${reason ? reason+" — " : ""}${result}`;
-      syncAccountUI(); renderClocks();
+      let delta = "0"; const u = getActiveUser();
+      if (u && onlineActive) { const pool = timeControl.pool; if (result==="win") { u[pool]+=WIN_ELO; u.wins++; delta=`+${WIN_ELO}`; } else if (result==="loss") { u[pool]=Math.max(100,u[pool]-LOSS_ELO); u.losses++; delta=`-${LOSS_ELO}`; } accounts[activeKey]=u; saveJ(K_ACC, accounts); }
+      historyGames.unshift({ player:u?u.name:"Guest", opponent:onlineActive?(onlineOpponentName||`Room ${currentRoom}`):(selectedBot?selectedBot.name:"Match"), pool:timeControl.pool, result:result==="win"?"Win":result==="draw"?"Draw":"Loss", delta, date:new Date().toLocaleDateString(), snapshots:snapHistory.map(cloneB), moves:[...moveList] });
+      historyGames = historyGames.slice(0, 80); saveJ(K_HIS, historyGames);
+      document.getElementById("statusBox").innerHTML = `${reason?reason+" — ":""}${result}`; syncAccountUI(); renderClocks();
     }
 
     function checkGame() {
-      let w = 0, b = 0;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { if (board[r][c]?.color==="white") w++; if (board[r][c]?.color==="black") b++; }
-      if (b === 0) { finishGame(onlineActive ? (onlineRole === "white" ? "win" : "loss") : "win"); return true; }
-      if (w === 0) { finishGame(onlineActive ? (onlineRole === "black" ? "win" : "loss") : "loss"); return true; }
-      if (getAllMoves(board, turn, null).length === 0) {
-        const winner = turn === "black" ? "white" : "black";
-        finishGame(onlineActive ? (onlineRole === winner ? "win" : "loss") : (winner === "white" ? "win" : "loss"));
-        return true;
-      }
+      let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { if (board[r][c]?.color==="white") w++; if (board[r][c]?.color==="black") b++; }
+      if (b===0) { finishGame(onlineActive?(onlineRole==="white"?"win":"loss"):"win"); return true; }
+      if (w===0) { finishGame(onlineActive?(onlineRole==="black"?"win":"loss"):"loss"); return true; }
+      if (getAllMoves(board, turn, null).length===0) { const winner = turn==="black"?"white":"black"; finishGame(onlineActive?(onlineRole===winner?"win":"loss"):(winner==="white"?"win":"loss")); return true; }
       return false;
     }
 
     function startPieceDrag(e, gridEl, r, c, p, pieceMoves, onCommitMove, fl = false) {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
-      const rect = gridEl.getBoundingClientRect();
-      const size = rect.width / BOARD_SIZE;
-      const ghost = document.createElement("div");
-      ghost.className = `drag-floating piece ${p.color} ${p.king ? "king" : ""}`;
-      ghost.style.width = `${size * 0.84}px`; ghost.style.height = `${size * 0.84}px`;
-      ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`;
-      document.body.appendChild(ghost);
-      dragState = { gridEl, rect, size, flipped: fl, from: [r, c], pieceMoves, onCommitMove, ghost, moved: false };
+      if (e.button!==0 && e.pointerType==="mouse") return;
+      const rect = gridEl.getBoundingClientRect(), size = rect.width/BOARD_SIZE, ghost = document.createElement("div");
+      ghost.className = `drag-floating piece ${p.color} ${p.king?"king":""}`; ghost.style.width = ghost.style.height = `${size*0.84}px`; ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`;
+      document.body.appendChild(ghost); dragState = { gridEl, rect, size, flipped:fl, from:[r,c], pieceMoves, onCommitMove, ghost, moved:false };
     }
-
-    window.addEventListener("pointermove", e => {
-      if (!dragState) return;
-      dragState.moved = true; dragState.ghost.style.left = `${e.clientX}px`; dragState.ghost.style.top = `${e.clientY}px`;
-    });
-
-    window.addEventListener("pointerup", e => {
-      if (!dragState) return;
-      const st = dragState; dragState = null; st.ghost.remove();
-      if (!st.moved) return;
-      const vc = Math.floor((e.clientX - st.rect.left) / st.size);
-      const vr = Math.floor((e.clientY - st.rect.top) / st.size);
-      const row = st.flipped ? 7 - vr : vr;
-      const col = st.flipped ? 7 - vc : vc;
-      const move = st.pieceMoves.find(m => m.to[0] === row && m.to[1] === col);
-      if (move) st.onCommitMove(move);
-    });
+    window.addEventListener("pointermove", e => { if (!dragState) return; dragState.moved = true; dragState.ghost.style.left = `${e.clientX}px`; dragState.ghost.style.top = `${e.clientY}px`; });
+    window.addEventListener("pointerup", e => { if (!dragState) return; const st = dragState; dragState = null; st.ghost.remove(); if (!st.moved) return; const vc = Math.floor((e.clientX-st.rect.left)/st.size), vr = Math.floor((e.clientY-st.rect.top)/st.size); const move = st.pieceMoves.find(m => m.to[0]===(st.flipped?7-vr:vr) && m.to[1]===(st.flipped?7-vc:vc)); if (move) st.onCommitMove(move); });
 
     function renderGridInto(gridEl, b, opts = {}) {
-      gridEl.innerHTML = "";
-      const fl = Boolean(opts.flipped);
+      gridEl.innerHTML = ""; const fl = Boolean(opts.flipped);
       for (let i = 0; i < 64; i++) {
-        const r = fl ? 7 - Math.floor(i/8) : Math.floor(i/8);
-        const c = fl ? 7 - (i%8) : i%8;
-        const cell = document.createElement("div");
-        cell.className = `cell ${(r+c)%2 ? "dark" : "light"}`;
-        if (gfx.coords && (fl ? c === 7 : c === 0)) {
-          const coord = document.createElement("span"); coord.className = "coord"; coord.textContent = String(8 - r); cell.appendChild(coord);
-        }
+        const r = fl ? 7-Math.floor(i/8) : Math.floor(i/8), c = fl ? 7-(i%8) : i%8;
+        const cell = document.createElement("div"); cell.className = `cell ${(r+c)%2?"dark":"light"}`;
+        if (gfx.coords && (fl ? c===7 : c===0)) { const coord = document.createElement("span"); coord.className = "coord"; coord.textContent = String(8-r); cell.appendChild(coord); }
         if (opts.lastMove && ((r===opts.lastMove.from[0]&&c===opts.lastMove.from[1])||(r===opts.lastMove.to[0]&&c===opts.lastMove.to[1]))) cell.classList.add("last-move");
         if (opts.premove && ((r===opts.premove.from[0]&&c===opts.premove.from[1])||(r===opts.premove.to[0]&&c===opts.premove.to[1]))) cell.classList.add("premove-cell");
         if (opts.selected && opts.selected[0]===r && opts.selected[1]===c) cell.classList.add("selected");
         if (opts.hint && ((opts.hint.from[0]===r&&opts.hint.from[1]===c)||(opts.hint.to[0]===r&&opts.hint.to[1]===c))) cell.classList.add("hint-cell");
-        const isTarget = opts.legalMoves?.some(m => m.to[0]===r && m.to[1]===c);
-        if (isTarget) { cell.classList.add("valid-move"); cell.addEventListener("click", () => opts.onTarget?.(r, c)); }
-        const p = b[r][c];
-        const hidden = opts.hideCoord && opts.hideCoord[0]===r && opts.hideCoord[1]===c;
-        if (p && !hidden) {
-          const pe = document.createElement("div"); pe.className = `piece ${p.color} ${p.king?"king":""}`;
-          if (opts.canPick?.(r, c, p)) {
-            const pMoves = (opts.allMoves || []).filter(m => m.from[0]===r && m.from[1]===c);
-            pe.addEventListener("pointerdown", e => {
-              e.stopPropagation(); opts.onPick?.(r, c);
-              if (opts.onCommitMove) startPieceDrag(e, gridEl, r, c, p, pMoves, opts.onCommitMove, fl);
-            });
-          }
-          cell.appendChild(pe);
-        }
+        if (opts.legalMoves?.some(m => m.to[0]===r && m.to[1]===c)) { cell.classList.add("valid-move"); cell.addEventListener("click", () => opts.onTarget?.(r, c)); }
+        const p = b[r][c], hidden = opts.hideCoord && opts.hideCoord[0]===r && opts.hideCoord[1]===c;
+        if (p && !hidden) { const pe = document.createElement("div"); pe.className = `piece ${p.color} ${p.king?"king":""}`; if (opts.canPick?.(r,c,p)) { const pMoves = (opts.allMoves||[]).filter(m=>m.from[0]===r&&m.from[1]===c); pe.addEventListener("pointerdown", e => { e.stopPropagation(); opts.onPick?.(r,c); if (opts.onCommitMove) startPieceDrag(e,gridEl,r,c,p,pMoves,opts.onCommitMove,fl); }); } cell.appendChild(pe); }
         gridEl.appendChild(cell);
       }
     }
 
-    function sendOnlinePayload(payload) {
-      if (!onlineActive || !onlineChannel) return;
-      onlineChannel.send({ type: "broadcast", event: "game_event", payload });
-    }
-
+    const sendOnlinePayload = payload => { if (onlineActive && onlineChannel) onlineChannel.send({ type:"broadcast", event:"game_event", payload }); };
     function commitPlayMove(move) {
-      const [r, c] = move.to;
-      const piece = { ...board[move.from[0]][move.from[1]] };
-      selected = null; legalMoves = []; renderBoard(move.from);
-      glideMove(move, piece, () => {
-        applyMove(move);
-        sendOnlinePayload({ type: "move", color: piece.color, move });
-        const cont = move.capture ? getPieceMoves(board, r, c, true).filter(m => m.capture) : [];
-        if (cont.length) { chainPiece = [r,c]; selected = [r,c]; legalMoves = cont; renderBoard(); return; }
-        chainPiece = null;
-        if (turn === "white") whiteTime += timeControl.incSec; else blackTime += timeControl.incSec;
-        turn = turn === "white" ? "black" : "white"; renderClocks(); renderBoard();
-        if (!checkGame() && !onlineActive && botMode) scheduleAi();
-        else if (!gameOver && onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn...";
-      });
+      const [r,c] = move.to, piece = { ...board[move.from[0]][move.from[1]] }; selected = null; legalMoves = []; renderBoard(move.from);
+      glideMove(move, piece, () => { applyMove(move); sendOnlinePayload({ type:"move", color:piece.color, move }); const cont = move.capture ? getPieceMoves(board,r,c,true).filter(m=>m.capture) : []; if (cont.length) { chainPiece=[r,c]; selected=[r,c]; legalMoves=cont; renderBoard(); return; } chainPiece=null; if (turn==="white") whiteTime+=timeControl.incSec; else blackTime+=timeControl.incSec; turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !onlineActive && botMode) scheduleAi(); else if (!gameOver && onlineActive) document.getElementById("statusBox").textContent = "Opponent's turn..."; });
     }
 
     function renderBoard(hideCoord = null) {
-      const myColor = onlineActive ? onlineRole : "white";
-      const isMyTurn = !gameOver && !animating && turn === myColor;
-      const canQueuePremove = !gameOver && !isMyTurn && !chainPiece;
-      const all = isMyTurn
-        ? getAllMoves(board, myColor, chainPiece)
-        : (canQueuePremove && selected ? getPseudoPremoveMoves(board, selected[0], selected[1], myColor) : []);
-
+      const myColor = onlineActive ? onlineRole : "white", isMyTurn = !gameOver && !animating && turn===myColor, canQueuePremove = !gameOver && !isMyTurn && !chainPiece;
+      const all = isMyTurn ? getAllMoves(board, myColor, chainPiece) : (canQueuePremove && selected ? getPseudoPremoveMoves(board,selected[0],selected[1],myColor) : []);
       renderGridInto(document.getElementById("boardGrid"), board, {
-        flipped, lastMove, premove, selected, legalMoves: isMyTurn ? legalMoves : all, hideCoord, allMoves: all,
-        canPick: (r, c, p) => {
-          if (gameOver || p.color !== myColor) return false;
-          if (isMyTurn) {
-            const lm = getAllMoves(board, myColor, chainPiece);
-            return lm.some(m => m.from[0]===r && m.from[1]===c) && (!chainPiece || (chainPiece[0]===r && chainPiece[1]===c));
-          }
-          return !chainPiece;
-        },
-        onPick: (r, c) => {
-          if (isMyTurn) {
-            const lm = getAllMoves(board, myColor, chainPiece);
-            selected = [r,c]; legalMoves = lm.filter(m => m.from[0]===r && m.from[1]===c);
-          } else {
-            selected = [r,c]; legalMoves = getPseudoPremoveMoves(board, r, c, myColor);
-          }
-          renderBoard();
-        },
-        onTarget: (r, c) => {
-          if (isMyTurn) {
-            const m = legalMoves.find(x => x.to[0]===r && x.to[1]===c);
-            if (m) commitPlayMove(m);
-          } else if (selected) {
-            premove = { from: selected, to: [r, c] };
-            selected = null; legalMoves = [];
-            updatePremoveUI(); renderBoard();
-          }
-        },
-        onCommitMove: (m) => {
-          if (isMyTurn) commitPlayMove(m);
-          else { premove = { from: m.from, to: m.to }; selected = null; legalMoves = []; updatePremoveUI(); renderBoard(); }
-        }
+        flipped, lastMove, premove, selected, legalMoves:isMyTurn?legalMoves:all, hideCoord, allMoves:all,
+        canPick:(r,c,p) => !gameOver && p.color===myColor && (isMyTurn ? (getAllMoves(board,myColor,chainPiece).some(m=>m.from[0]===r&&m.from[1]===c) && (!chainPiece||(chainPiece[0]===r&&chainPiece[1]===c))) : !chainPiece),
+        onPick:(r,c) => { selected=[r,c]; legalMoves = isMyTurn ? getAllMoves(board,myColor,chainPiece).filter(m=>m.from[0]===r&&m.from[1]===c) : getPseudoPremoveMoves(board,r,c,myColor); renderBoard(); },
+        onTarget:(r,c) => { if (isMyTurn) { const m=legalMoves.find(x=>x.to[0]===r&&x.to[1]===c); if (m) commitPlayMove(m); } else if (selected) { premove={from:selected,to:[r,c]}; selected=null; legalMoves=[]; updatePremoveUI(); renderBoard(); } },
+        onCommitMove:m => { if (isMyTurn) commitPlayMove(m); else { premove={from:m.from,to:m.to}; selected=null; legalMoves=[]; updatePremoveUI(); renderBoard(); } }
       });
     }
 
-    function renderPreview() { renderGridInto(document.getElementById("previewGrid"), createInitialBoard(), {}); }
-
-    function loadAnalysisFromHistory() {
-      if (!snapHistory.length) snapHistory = [createInitialBoard()];
-      viewIdx = Math.max(0, Math.min(viewIdx, snapHistory.length - 1));
-      anBoard = cloneB(snapHistory[viewIdx]); anSel = null; anMoves = []; anTurn = "white";
-    }
-    function commitAnalysisMove(m) {
-      const [r, c] = m.to;
-      const p = anBoard[m.from[0]][m.from[1]]; anBoard[r][c] = p; anBoard[m.from[0]][m.from[1]] = null;
-      if (m.capture) anBoard[m.capture[0]][m.capture[1]] = null;
-      if ((p.color==="white"&&r===0)||(p.color==="black"&&r===7)) p.king = true;
-      anSel = null; anMoves = []; anTurn = anTurn === "white" ? "black" : "white"; renderAnalysis();
-    }
+    const renderPreview = () => renderGridInto(document.getElementById("previewGrid"), createInitialBoard(), {});
+    function loadAnalysisFromHistory() { if (!snapHistory.length) snapHistory=[createInitialBoard()]; viewIdx=Math.max(0,Math.min(viewIdx,snapHistory.length-1)); anBoard=cloneB(snapHistory[viewIdx]); anSel=null; anMoves=[]; anTurn="white"; }
+    function commitAnalysisMove(m) { const [r,c]=m.to, p=anBoard[m.from[0]][m.from[1]]; anBoard[r][c]=p; anBoard[m.from[0]][m.from[1]]=null; if (m.capture) anBoard[m.capture[0]][m.capture[1]]=null; if ((p.color==="white"&&r===0)||(p.color==="black"&&r===7)) p.king=true; anSel=null; anMoves=[]; anTurn=anTurn==="white"?"black":"white"; renderAnalysis(); }
     function renderAnalysis() {
-      if (!anBoard.length) loadAnalysisFromHistory();
-      const all = getAllMoves(anBoard, anTurn, null);
-      let w = 0, b = 0;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = anBoard[r][c]; if (!p) continue; const v = p.king?4.2:1; if (p.color==="white") w+=v; else b+=v; }
-      renderGridInto(document.getElementById("analysisGrid"), anBoard, {
-        flipped, selected: anSel, legalMoves: anMoves, allMoves: all,
-        canPick: (r, c, p) => p.color === anTurn && all.some(m => m.from[0]===r && m.from[1]===c),
-        onPick: (r, c) => { anSel = [r,c]; anMoves = all.filter(m => m.from[0]===r && m.from[1]===c); renderAnalysis(); },
-        onTarget: (r, c) => { const m = anMoves.find(x => x.to[0]===r && x.to[1]===c); if (m) commitAnalysisMove(m); },
-        onCommitMove: commitAnalysisMove
-      });
-      const d = (w - b).toFixed(1);
-      document.getElementById("evalPill").textContent = d > 0 ? `+${d}` : d;
-      const log = document.getElementById("analysisLog");
-      log.innerHTML = moveList.length ? moveList.map((m, i) => `<div class="move-item ${i+1===viewIdx?"active":""}" data-vi="${i+1}">${i+1}. ${m}</div>`).join("") : "Interactive sandbox";
-      log.querySelectorAll("[data-vi]").forEach(el => el.addEventListener("click", () => { viewIdx = Number(el.dataset.vi); loadAnalysisFromHistory(); renderAnalysis(); }));
+      if (!anBoard.length) loadAnalysisFromHistory(); const all = getAllMoves(anBoard, anTurn, null); let w=0,b=0; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p=anBoard[r][c]; if (!p) continue; const v=p.king?4.2:1; if (p.color==="white") w+=v; else b+=v; }
+      renderGridInto(document.getElementById("analysisGrid"), anBoard, { flipped, selected:anSel, legalMoves:anMoves, allMoves:all, canPick:(r,c,p)=>p.color===anTurn&&all.some(m=>m.from[0]===r&&m.from[1]===c), onPick:(r,c)=>{anSel=[r,c];anMoves=all.filter(m=>m.from[0]===r&&m.from[1]===c);renderAnalysis();}, onTarget:(r,c)=>{const m=anMoves.find(x=>x.to[0]===r&&x.to[1]===c);if(m)commitAnalysisMove(m);}, onCommitMove:commitAnalysisMove });
+      const d=(w-b).toFixed(1); document.getElementById("evalPill").textContent=d>0?`+${d}`:d; const log=document.getElementById("analysisLog");
+      log.innerHTML = moveList.length ? moveList.map((m,i)=>`<div class="move-item ${i+1===viewIdx?"active":""}" data-vi="${i+1}">${i+1}. ${m}</div>`).join("") : "Interactive sandbox";
+      log.querySelectorAll("[data-vi]").forEach(el=>el.addEventListener("click",()=>{viewIdx=Number(el.dataset.vi);loadAnalysisFromHistory();renderAnalysis();}));
     }
 
     const TUTORIALS = [
-      { title: "Lesson 1: Capture", desc: "Capture the black piece.", setup: () => { const b = Array.from({length:8},()=>Array(8).fill(null)); b[5][2]={color:"white",king:false}; b[4][3]={color:"black",king:false}; return b; } },
-      { title: "Lesson 2: Double Jump", desc: "Capture two pieces in sequence.", setup: () => { const b = Array.from({length:8},()=>Array(8).fill(null)); b[6][1]={color:"white",king:false}; b[5][2]={color:"black",king:false}; b[3][4]={color:"black",king:false}; return b; } },
-      { title: "Lesson 3: Promotion", desc: "Crown your man on the last rank.", setup: () => { const b = Array.from({length:8},()=>Array(8).fill(null)); b[1][2]={color:"white",king:false}; return b; } }
+      { title:"Lesson 1: Capture", desc:"Capture the black piece.", setup:()=>{const b=Array.from({length:8},()=>Array(8).fill(null));b[5][2]={color:"white",king:false};b[4][3]={color:"black",king:false};return b;} },
+      { title:"Lesson 2: Double Jump", desc:"Capture two pieces in sequence.", setup:()=>{const b=Array.from({length:8},()=>Array(8).fill(null));b[6][1]={color:"white",king:false};b[5][2]={color:"black",king:false};b[3][4]={color:"black",king:false};return b;} },
+      { title:"Lesson 3: Promotion", desc:"Crown your man on the last rank.", setup:()=>{const b=Array.from({length:8},()=>Array(8).fill(null));b[1][2]={color:"white",king:false};return b;} }
     ];
-    function loadTutorial(idx) {
-      tutIdx = (idx + TUTORIALS.length) % TUTORIALS.length;
-      tutBoard = TUTORIALS[tutIdx].setup(); tutSel = null; tutMoves = []; tutHint = null;
-      document.getElementById("tutTitle").textContent = TUTORIALS[tutIdx].title; document.getElementById("tutDesc").textContent = TUTORIALS[tutIdx].desc;
-      renderTutorialBoard();
-    }
-    function commitTutMove(m) {
-      const [r, c] = m.to;
-      const p = tutBoard[m.from[0]][m.from[1]]; tutBoard[r][c] = p; tutBoard[m.from[0]][m.from[1]] = null;
-      if (m.capture) tutBoard[m.capture[0]][m.capture[1]] = null;
-      if (r === 0) p.king = true;
-      tutSel = null; tutMoves = []; tutHint = null;
-      document.getElementById("tutFeedback").textContent = "Complete! Click Next."; renderTutorialBoard();
-    }
-    function renderTutorialBoard() {
-      if (!tutBoard || !tutBoard.length) return;
-      const all = getAllMoves(tutBoard, "white", null);
-      renderGridInto(document.getElementById("tutorialGrid"), tutBoard, {
-        selected: tutSel, legalMoves: tutMoves, hint: tutHint, allMoves: all,
-        canPick: (r, c, p) => p.color === "white" && all.some(m => m.from[0]===r && m.from[1]===c),
-        onPick: (r, c) => { tutSel = [r,c]; tutMoves = all.filter(m => m.from[0]===r && m.from[1]===c); renderTutorialBoard(); },
-        onTarget: (r, c) => { const m = tutMoves.find(x => x.to[0]===r && x.to[1]===c); if (m) commitTutMove(m); },
-        onCommitMove: commitTutMove
-      });
-    }
-    const tutBtns = document.getElementById("tutButtons");
-    TUTORIALS.forEach((_, i) => { const b = document.createElement("button"); b.className = "opt-btn"; b.textContent = `#${i+1}`; b.addEventListener("click", () => loadTutorial(i)); tutBtns.appendChild(b); });
+    function loadTutorial(idx) { tutIdx=(idx+TUTORIALS.length)%TUTORIALS.length; tutBoard=TUTORIALS[tutIdx].setup(); tutSel=null; tutMoves=[]; tutHint=null; document.getElementById("tutTitle").textContent=TUTORIALS[tutIdx].title; document.getElementById("tutDesc").textContent=TUTORIALS[tutIdx].desc; renderTutorialBoard(); }
+    function commitTutMove(m) { const [r,c]=m.to, p=tutBoard[m.from[0]][m.from[1]]; tutBoard[r][c]=p; tutBoard[m.from[0]][m.from[1]]=null; if (m.capture) tutBoard[m.capture[0]][m.capture[1]]=null; if (r===0) p.king=true; tutSel=null; tutMoves=[]; tutHint=null; document.getElementById("tutFeedback").textContent="Complete! Click Next."; renderTutorialBoard(); }
+    function renderTutorialBoard() { if (!tutBoard?.length) return; const all=getAllMoves(tutBoard,"white",null); renderGridInto(document.getElementById("tutorialGrid"), tutBoard, { selected:tutSel, legalMoves:tutMoves, hint:tutHint, allMoves:all, canPick:(r,c,p)=>p.color==="white"&&all.some(m=>m.from[0]===r&&m.from[1]===c), onPick:(r,c)=>{tutSel=[r,c];tutMoves=all.filter(m=>m.from[0]===r&&m.from[1]===c);renderTutorialBoard();}, onTarget:(r,c)=>{const m=tutMoves.find(x=>x.to[0]===r&&x.to[1]===c);if(m)commitTutMove(m);}, onCommitMove:commitTutMove }); }
+    TUTORIALS.forEach((_,i)=>{const b=document.createElement("button");b.className="opt-btn";b.textContent=`#${i+1}`;b.addEventListener("click",()=>loadTutorial(i));document.getElementById("tutButtons").appendChild(b);});
 
-    const PUZZLES = Array.from({ length: 50 }, (_, idx) => {
-      const b = Array.from({ length: 8 }, () => Array(8).fill(null));
-      const r = 2 + ((idx * 3) % 5), c = ((idx * 5) % 6) + 1, diag = (idx % 2 === 0) ? 1 : -1;
-      b[r][c] = { color: "white", king: idx >= 25 && idx % 3 === 0 };
-      const mr = r - 1, mc = c + diag;
-      if (inB(mr, mc) && !(mr === r && mc === c)) b[mr][mc] = { color: "black", king: false };
-      if (idx >= 15) {
-        const er = Math.max(0, r - 3), ec = Math.min(7, Math.max(0, c + diag * 3));
-        if (!(er === r && ec === c) && !(er === mr && ec === mc)) b[er][ec] = { color: "black", king: idx >= 35 };
-      }
-      if (idx >= 30) {
-        const dr = (idx % 6) + 1, dc = (idx % 3) * 2 + 1;
-        if (!b[dr][dc]) b[dr][dc] = { color: "black", king: true };
-      }
-      return { id: idx + 1, hard: idx >= 25, board: b };
-    });
+    const PUZZLES = Array.from({length:50},(_,idx)=>{const b=Array.from({length:8},()=>Array(8).fill(null));const r=2+((idx*3)%5),c=((idx*5)%6)+1,diag=(idx%2===0)?1:-1;b[r][c]={color:"white",king:idx>=25&&idx%3===0};const mr=r-1,mc=c+diag;if(inB(mr,mc)&&!(mr===r&&mc===c))b[mr][mc]={color:"black",king:false};if(idx>=15){const er=Math.max(0,r-3),ec=Math.min(7,Math.max(0,c+diag*3));if(!(er===r&&ec===c)&&!(er===mr&&ec===mc))b[er][ec]={color:"black",king:idx>=35};}if(idx>=30){const dr=(idx%6)+1,dc=(idx%3)*2+1;if(!b[dr][dc])b[dr][dc]={color:"black",king:true};}return{id:idx+1,hard:idx>=25,board:b};});
+    function loadPuzzle(idx) { currentPuzzleIdx=(idx+50)%50; const pz=PUZZLES[currentPuzzleIdx]; puzzleBoard=cloneB(pz.board); puzzleSel=null; puzzleMoves=[]; puzzleChain=null; puzzleHint=null; document.getElementById("puzzleTitle").textContent=`Puzzle #${pz.id}`; document.getElementById("puzzleDiff").textContent=pz.hard?"Hard":"Easy"; renderPuzzleList(); renderPuzzleBoard(); }
+    function renderPuzzleList() { const el=document.getElementById("puzzleList"); el.innerHTML=PUZZLES.map((p,i)=>`<button class="pz-btn ${solvedPuzzles.has(p.id)?"solved":""} ${i===currentPuzzleIdx?"active":""}" data-pi="${i}">${p.id}</button>`).join(""); el.querySelectorAll("[data-pi]").forEach(b=>b.addEventListener("click",()=>loadPuzzle(Number(b.dataset.pi)))); }
+    function commitPuzzleMove(m) { const [r,c]=m.to, p=puzzleBoard[m.from[0]][m.from[1]]; puzzleBoard[r][c]=p; puzzleBoard[m.from[0]][m.from[1]]=null; if (m.capture) puzzleBoard[m.capture[0]][m.capture[1]]=null; if (r===0) p.king=true; puzzleSel=null; puzzleMoves=[]; puzzleHint=null; const cont=m.capture?getPieceMoves(puzzleBoard,r,c,true).filter(x=>x.capture):[]; if (cont.length){puzzleChain=[r,c];puzzleSel=[r,c];puzzleMoves=cont;renderPuzzleBoard();return;} puzzleChain=null; solvedPuzzles.add(PUZZLES[currentPuzzleIdx].id); saveJ(K_PZS,[...solvedPuzzles]); document.getElementById("homePuzzleProgress").textContent=`${solvedPuzzles.size} / 50`; document.getElementById("puzzleDesc").textContent="Solved!"; renderPuzzleList(); renderPuzzleBoard(); }
+    function renderPuzzleBoard() { if (!puzzleBoard?.length) return; const all=getAllMoves(puzzleBoard,"white",puzzleChain); renderGridInto(document.getElementById("puzzleGrid"), puzzleBoard, { selected:puzzleSel, legalMoves:puzzleMoves, hint:puzzleHint, allMoves:all, canPick:(r,c,p)=>p.color==="white"&&all.some(m=>m.from[0]===r&&m.from[1]===c), onPick:(r,c)=>{puzzleSel=[r,c];puzzleMoves=all.filter(m=>m.from[0]===r&&m.from[1]===c);renderPuzzleBoard();}, onTarget:(r,c)=>{const m=puzzleMoves.find(x=>x.to[0]===r&&x.to[1]===c);if(m)commitPuzzleMove(m);}, onCommitMove:commitPuzzleMove }); }
 
-    function loadPuzzle(idx) {
-      currentPuzzleIdx = (idx + 50) % 50;
-      const pz = PUZZLES[currentPuzzleIdx];
-      puzzleBoard = cloneB(pz.board); puzzleSel = null; puzzleMoves = []; puzzleChain = null; puzzleHint = null;
-      document.getElementById("puzzleTitle").textContent = `Puzzle #${pz.id}`; document.getElementById("puzzleDiff").textContent = pz.hard ? "Hard" : "Easy";
-      renderPuzzleList(); renderPuzzleBoard();
-    }
-    function renderPuzzleList() {
-      const el = document.getElementById("puzzleList");
-      el.innerHTML = PUZZLES.map((p, i) => `<button class="pz-btn ${solvedPuzzles.has(p.id)?"solved":""} ${i===currentPuzzleIdx?"active":""}" data-pi="${i}">${p.id}</button>`).join("");
-      el.querySelectorAll("[data-pi]").forEach(b => b.addEventListener("click", () => loadPuzzle(Number(b.dataset.pi))));
-    }
-    function commitPuzzleMove(m) {
-      const [r, c] = m.to;
-      const p = puzzleBoard[m.from[0]][m.from[1]]; puzzleBoard[r][c] = p; puzzleBoard[m.from[0]][m.from[1]] = null;
-      if (m.capture) puzzleBoard[m.capture[0]][m.capture[1]] = null;
-      if (r === 0) p.king = true;
-      puzzleSel = null; puzzleMoves = []; puzzleHint = null;
-      const cont = m.capture ? getPieceMoves(puzzleBoard, r, c, true).filter(x => x.capture) : [];
-      if (cont.length) { puzzleChain = [r,c]; puzzleSel = [r,c]; puzzleMoves = cont; renderPuzzleBoard(); return; }
-      puzzleChain = null;
-      solvedPuzzles.add(PUZZLES[currentPuzzleIdx].id); saveJ(K_PZS, [...solvedPuzzles]);
-      document.getElementById("homePuzzleProgress").textContent = `${solvedPuzzles.size} / 50`;
-      document.getElementById("puzzleDesc").textContent = "Solved!"; renderPuzzleList(); renderPuzzleBoard();
-    }
-    function renderPuzzleBoard() {
-      if (!puzzleBoard || !puzzleBoard.length) return;
-      const all = getAllMoves(puzzleBoard, "white", puzzleChain);
-      renderGridInto(document.getElementById("puzzleGrid"), puzzleBoard, {
-        selected: puzzleSel, legalMoves: puzzleMoves, hint: puzzleHint, allMoves: all,
-        canPick: (r, c, p) => p.color === "white" && all.some(m => m.from[0]===r && m.from[1]===c),
-        onPick: (r, c) => { puzzleSel = [r,c]; puzzleMoves = all.filter(m => m.from[0]===r && m.from[1]===c); renderPuzzleBoard(); },
-        onTarget: (r, c) => { const m = puzzleMoves.find(x => x.to[0]===r && x.to[1]===c); if (m) commitPuzzleMove(m); },
-        onCommitMove: commitPuzzleMove
-      });
-    }
+    function startNewGame(broadcast = true) { clearAi(); board=createInitialBoard(); turn="white"; selected=null; legalMoves=[]; chainPiece=null; lastMove=null; premove=null; updatePremoveUI(); document.getElementById("drawBanner").classList.remove("active"); gameOver=false; animating=false; whiteTime=blackTime=timeControl.baseSec; snapHistory=[cloneB(board)]; moveList=[]; viewIdx=0; loadAnalysisFromHistory(); document.getElementById("liveMoveList").textContent="No moves yet."; document.getElementById("newGameBtn").classList.add("hidden-btn"); if (onlineActive && broadcast) sendOnlinePayload({ type:"reset" }); syncAccountUI(); renderClocks(); startClock(); renderBoard(); }
+    function switchView(id) { document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id)); document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===id)); if (id==="analysisView"){loadAnalysisFromHistory();renderAnalysis();} if (id==="tutorialView")loadTutorial(tutIdx); if (id==="puzzleView")loadPuzzle(currentPuzzleIdx); if (id==="leaderboardView")renderLeaderboard(); if (id==="historyView")renderHistory(); }
+    document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
 
-    function startNewGame(broadcast = true) {
-      clearAi();
-      board = createInitialBoard(); turn = "white"; selected = null; legalMoves = []; chainPiece = null; lastMove = null; premove = null;
-      updatePremoveUI(); gameOver = false; animating = false;
-      whiteTime = blackTime = timeControl.baseSec;
-      snapHistory = [cloneB(board)]; moveList = []; viewIdx = 0; loadAnalysisFromHistory();
-      document.getElementById("liveMoveList").textContent = "No moves yet.";
-      document.getElementById("newGameBtn").classList.add("hidden-btn");
-      if (onlineActive && broadcast) sendOnlinePayload({ type: "reset" });
-      syncAccountUI(); renderClocks(); startClock(); renderBoard();
-    }
-
-    function switchView(id) {
-      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
-      if (id === "analysisView") { loadAnalysisFromHistory(); renderAnalysis(); }
-      if (id === "tutorialView") loadTutorial(tutIdx);
-      if (id === "puzzleView") loadPuzzle(currentPuzzleIdx);
-      if (id === "leaderboardView") renderLeaderboard();
-      if (id === "historyView") renderHistory();
-    }
-    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
-
-    const authModal = document.getElementById("authModal");
-    const authMsg = document.getElementById("authMsg");
+    const authModal = document.getElementById("authModal"), authMsg = document.getElementById("authMsg");
     let authMode = "login";
-    function openAuth(mode) {
-      authMode = mode; authMsg.textContent = "";
-      loginTab.classList.toggle("active", mode==="login"); registerTab.classList.toggle("active", mode==="register");
-      authSubmitBtn.textContent = mode==="login"?"Sign In":"Register"; authModal.classList.add("open");
-    }
-    openAuthBtn.addEventListener("click", () => openAuth("login"));
-    mobileAuthBtn.addEventListener("click", () => openAuth("login"));
-    closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
-    loginTab.addEventListener("click", () => openAuth("login"));
-    registerTab.addEventListener("click", () => openAuth("register"));
+    function openAuth(mode) { authMode=mode; authMsg.textContent=""; loginTab.classList.toggle("active",mode==="login"); registerTab.classList.toggle("active",mode==="register"); authSubmitBtn.textContent=mode==="login"?"Sign In":"Register"; authModal.classList.add("open"); }
+    openAuthBtn.addEventListener("click",()=>openAuth("login")); mobileAuthBtn.addEventListener("click",()=>openAuth("login")); closeAuthBtn.addEventListener("click",()=>authModal.classList.remove("open")); loginTab.addEventListener("click",()=>openAuth("login")); registerTab.addEventListener("click",()=>openAuth("register"));
 
     async function signInWithGoogle() {
       authMsg.textContent = "";
-      if (!sb || !sb.auth) { authMsg.textContent = "Supabase Auth hazır deyil."; return; }
-      const redirectTo = window.location.origin + window.location.pathname;
-      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+      if (!sb?.auth) { authMsg.textContent = "Supabase Auth hazır deyil."; return; }
+      const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } });
       if (error) authMsg.textContent = error.message;
     }
-
-    async function signOutAll() {
-      if (sb && sb.auth) { try { await sb.auth.signOut(); } catch {} }
-      googleUser = null; activeKey = ""; localStorage.removeItem(K_SES); syncAccountUI();
-    }
-
+    async function signOutAll() { if (sb?.auth) { try { await sb.auth.signOut(); } catch {} } googleUser=null; activeKey=""; localStorage.removeItem(K_SES); syncAccountUI(); }
     function applyGoogleSession(session) {
-      const user = session?.user || null;
-      if (!user) { googleUser = null; syncAccountUI(); return; }
+      const user = session?.user || null; if (!user) { googleUser=null; syncAccountUI(); return; }
       const displayName = user.user_metadata?.full_name || user.user_metadata?.name || (user.email ? user.email.split("@")[0] : "Google User");
       const key = normUser("google_" + (user.email || user.id));
-      if (!accounts[key]) {
-        accounts[key] = { name: displayName, password: "", bullet: BASE_ELO.bullet, blitz: BASE_ELO.blitz, rapid: BASE_ELO.rapid, wins: 0, losses: 0 };
-      } else {
-        accounts[key].name = displayName;
-      }
-      saveJ(K_ACC, accounts);
-      googleUser = { id: user.id, email: user.email || "", name: displayName, key };
-      activeKey = key; localStorage.setItem(K_SES, key);
-      authModal.classList.remove("open");
-      syncAccountUI();
+      if (!accounts[key]) accounts[key] = { name:displayName, password:"", bullet:BASE_ELO.bullet, blitz:BASE_ELO.blitz, rapid:BASE_ELO.rapid, wins:0, losses:0 };
+      else accounts[key].name = displayName;
+      saveJ(K_ACC, accounts); googleUser = { id:user.id, email:user.email||"", name:displayName, key }; activeKey = key; localStorage.setItem(K_SES, key); authModal.classList.remove("open"); syncAccountUI();
     }
-
     document.getElementById("googleAuthBtn").addEventListener("click", signInWithGoogle);
     logoutBtn.addEventListener("click", signOutAll);
-
-    if (sb && sb.auth) {
-      sb.auth.getSession().then(({ data }) => applyGoogleSession(data?.session));
-      sb.auth.onAuthStateChange((_event, session) => applyGoogleSession(session));
-    }
+    if (sb?.auth) { sb.auth.getSession().then(({data})=>applyGoogleSession(data?.session)); sb.auth.onAuthStateChange((_e,s)=>applyGoogleSession(s)); }
 
     authForm.addEventListener("submit", e => {
-      e.preventDefault();
-      accounts = sanitizeAccounts(loadJ(K_ACC, accounts));
+      e.preventDefault(); accounts = sanitizeAccounts(loadJ(K_ACC, accounts));
       const rawName = authUsername.value.trim(), key = normUser(rawName), p = authPassword.value;
       if (!key) { authMsg.textContent = "Username required."; return; }
-      if (authMode === "register") {
-        if (accounts[key]) { authMsg.textContent = "Account already exists. Switch to Sign In."; return; }
-        accounts[key] = { name: rawName, password: p, bullet: BASE_ELO.bullet, blitz: BASE_ELO.blitz, rapid: BASE_ELO.rapid, wins: 0, losses: 0 };
-        saveJ(K_ACC, accounts);
-      } else {
-        if (!accounts[key]) { authMsg.textContent = "Account not found. Switch to Register."; return; }
-        if (accounts[key].password && accounts[key].password !== p) { authMsg.textContent = "Wrong password."; return; }
-      }
-      activeKey = key; localStorage.setItem(K_SES, key);
-      authMsg.textContent = ""; authForm.reset();
-      syncAccountUI(); authModal.classList.remove("open");
+      if (authMode==="register") { if (accounts[key]) { authMsg.textContent = "Account already exists."; return; } accounts[key] = { name:rawName, password:p, bullet:BASE_ELO.bullet, blitz:BASE_ELO.blitz, rapid:BASE_ELO.rapid, wins:0, losses:0 }; saveJ(K_ACC, accounts); }
+      else { if (!accounts[key]) { authMsg.textContent = "Account not found."; return; } if (accounts[key].password && accounts[key].password!==p) { authMsg.textContent = "Wrong password."; return; } }
+      activeKey = key; localStorage.setItem(K_SES, key); authMsg.textContent = ""; authForm.reset(); syncAccountUI(); authModal.classList.remove("open");
     });
 
-    homePlayBtn.addEventListener("click", () => { botMode = false; selectedBot = null; switchView("playView"); startNewGame(false); });
-    homePuzzleBtn.addEventListener("click", () => switchView("puzzleView"));
-    newGameBtn.addEventListener("click", () => startNewGame(true));
+    homePlayBtn.addEventListener("click",()=>{botMode=false;selectedBot=null;switchView("playView");startNewGame(false);});
+    homePuzzleBtn.addEventListener("click",()=>switchView("puzzleView"));
+    newGameBtn.addEventListener("click",()=>startNewGame(true));
 
     drawBtn.addEventListener("click", () => {
       if (gameOver) return;
       if (!onlineActive) { finishGame("draw", "Draw agreed"); return; }
-      sendOnlinePayload({ type: "draw_offer", from: onlineRole });
+      sendOnlinePayload({ type:"draw_offer", from:onlineRole });
       document.getElementById("statusBox").textContent = "Draw offer sent to opponent...";
     });
-
-    resignBtn.addEventListener("click", () => {
-      if (onlineActive) {
-        sendOnlinePayload({ type: "end", result: "win", reason: "Opponent resigned" });
-        finishGame("loss", "Resigned");
-      } else {
-        finishGame("loss", "Resigned");
-      }
+    document.getElementById("acceptDrawBtn").addEventListener("click", () => {
+      document.getElementById("drawBanner").classList.remove("active");
+      sendOnlinePayload({ type:"draw_accept" });
+      finishGame("draw", "Draw agreed");
     });
-    goAnalysisBtn.addEventListener("click", () => switchView("analysisView"));
-    prevMoveBtn.addEventListener("click", () => { if (viewIdx > 0) { viewIdx--; loadAnalysisFromHistory(); renderAnalysis(); } });
-    nextMoveBtn.addEventListener("click", () => { if (viewIdx < snapHistory.length - 1) { viewIdx++; loadAnalysisFromHistory(); renderAnalysis(); } });
-    flipBoardBtn.addEventListener("click", () => { flipped = !flipped; renderAnalysis(); });
-    resetAnalysisBtn.addEventListener("click", () => { snapHistory = [createInitialBoard()]; moveList = []; viewIdx = 0; loadAnalysisFromHistory(); renderAnalysis(); });
+    document.getElementById("declineDrawBtn").addEventListener("click", () => {
+      document.getElementById("drawBanner").classList.remove("active");
+      sendOnlinePayload({ type:"draw_decline" });
+      document.getElementById("statusBox").textContent = "Draw declined.";
+    });
 
-    tutHintBtn.addEventListener("click", () => { const m = getAllMoves(tutBoard, "white", null); tutHint = m[0] || null; renderTutorialBoard(); });
-    tutNextBtn.addEventListener("click", () => loadTutorial(tutIdx + 1));
-    puzzleHintBtn.addEventListener("click", () => { const m = getAllMoves(puzzleBoard, "white", puzzleChain); puzzleHint = m[0] || null; renderPuzzleBoard(); });
-    puzzleResetBtn.addEventListener("click", () => loadPuzzle(currentPuzzleIdx));
-    puzzleNextBtn.addEventListener("click", () => loadPuzzle(currentPuzzleIdx + 1));
+    resignBtn.addEventListener("click", () => { if (onlineActive) sendOnlinePayload({ type:"end", result:"win", reason:"Opponent resigned" }); finishGame("loss", "Resigned"); });
+    goAnalysisBtn.addEventListener("click",()=>switchView("analysisView"));
+    prevMoveBtn.addEventListener("click",()=>{if(viewIdx>0){viewIdx--;loadAnalysisFromHistory();renderAnalysis();}});
+    nextMoveBtn.addEventListener("click",()=>{if(viewIdx<snapHistory.length-1){viewIdx++;loadAnalysisFromHistory();renderAnalysis();}});
+    flipBoardBtn.addEventListener("click",()=>{flipped=!flipped;renderAnalysis();});
+    resetAnalysisBtn.addEventListener("click",()=>{snapHistory=[createInitialBoard()];moveList=[];viewIdx=0;loadAnalysisFromHistory();renderAnalysis();});
+    tutHintBtn.addEventListener("click",()=>{const m=getAllMoves(tutBoard,"white",null);tutHint=m[0]||null;renderTutorialBoard();});
+    tutNextBtn.addEventListener("click",()=>loadTutorial(tutIdx+1));
+    puzzleHintBtn.addEventListener("click",()=>{const m=getAllMoves(puzzleBoard,"white",puzzleChain);puzzleHint=m[0]||null;renderPuzzleBoard();});
+    puzzleResetBtn.addEventListener("click",()=>loadPuzzle(currentPuzzleIdx));
+    puzzleNextBtn.addEventListener("click",()=>loadPuzzle(currentPuzzleIdx+1));
 
-    async function cleanupOnlineChannel() {
-      if (onlineChannel && sb) { try { await sb.removeChannel(onlineChannel); } catch {} }
-      onlineChannel = null;
-    }
-
-    function stopMatchmaking() {
-      if (mmPoll) { clearInterval(mmPoll); mmPoll = null; }
-      document.getElementById("findMatchBtn").classList.remove("hidden-btn");
-      document.getElementById("cancelMatchBtn").classList.add("hidden-btn");
-    }
+    async function cleanupOnlineChannel() { if (onlineChannel && sb) { try { await sb.removeChannel(onlineChannel); } catch {} } onlineChannel = null; }
+    function stopMatchmaking() { if (mmPoll) { clearInterval(mmPoll); mmPoll = null; } document.getElementById("findMatchBtn").classList.remove("hidden-btn"); document.getElementById("cancelMatchBtn").classList.add("hidden-btn"); }
 
     async function subscribeSupabaseRoom(channelName, role, opponentName = "", gameId = "") {
-      await cleanupOnlineChannel();
-      botMode = false; selectedBot = null; activeGameId = gameId; currentRoom = channelName;
-      onlineRole = role; onlineOpponentName = opponentName; onlineActive = true; flipped = role === "black";
-
+      await cleanupOnlineChannel(); botMode=false; selectedBot=null; activeGameId=gameId; currentRoom=channelName; onlineRole=role; onlineOpponentName=opponentName; onlineActive=true; flipped=role==="black";
       if (sb) {
-        onlineChannel = sb.channel(channelName)
-          .on("broadcast", { event: "game_event" }, ({ payload }) => {
-            if (!payload) return;
-            if (payload.type === "move" && payload.color !== onlineRole) {
-              const m = payload.move;
-              const p = board[m.from[0]]?.[m.from[1]];
-              if (!p) return;
-              glideMove(m, { ...p }, () => {
-                applyMove(m);
-                turn = turn === "white" ? "black" : "white";
-                renderClocks(); renderBoard();
-                if (!checkGame()) {
-                  if (!tryExecutePremove()) document.getElementById("statusBox").textContent = "Your turn!";
-                }
-              });
-            } else if (payload.type === "draw_offer" && payload.from !== onlineRole) {
-              const accepted = confirm("Opponent offers a draw. Accept?");
-              if (accepted) {
-                sendOnlinePayload({ type: "draw_accept" });
-                finishGame("draw", "Draw agreed");
-              } else {
-                sendOnlinePayload({ type: "draw_decline" });
-                document.getElementById("statusBox").textContent = "Draw declined.";
-              }
-            } else if (payload.type === "draw_accept") {
-              finishGame("draw", "Draw agreed");
-            } else if (payload.type === "draw_decline") {
-              document.getElementById("statusBox").textContent = "Opponent declined draw.";
-            } else if (payload.type === "reset") {
-              startNewGame(false);
-            } else if (payload.type === "end") {
-              finishGame(payload.result, payload.reason || "Opponent left");
-            }
-          })
-          .subscribe();
+        onlineChannel = sb.channel(channelName).on("broadcast", { event:"game_event" }, ({ payload }) => {
+          if (!payload) return;
+          if (payload.type==="move" && payload.color!==onlineRole) {
+            const m=payload.move, p=board[m.from[0]]?.[m.from[1]]; if (!p) return;
+            glideMove(m, {...p}, () => { applyMove(m); turn=turn==="white"?"black":"white"; renderClocks(); renderBoard(); if (!checkGame() && !tryExecutePremove()) document.getElementById("statusBox").textContent="Your turn!"; });
+          } else if (payload.type==="draw_offer" && payload.from!==onlineRole) {
+            document.getElementById("drawBanner").classList.add("active");
+          } else if (payload.type==="draw_accept") {
+            finishGame("draw", "Draw agreed");
+          } else if (payload.type==="draw_decline") {
+            document.getElementById("statusBox").textContent = "Opponent declined draw.";
+          } else if (payload.type==="reset") {
+            startNewGame(false);
+          } else if (payload.type==="end") {
+            finishGame(payload.result, payload.reason || "Opponent left");
+          }
+        }).subscribe();
       }
-
-      document.getElementById("onlineModeLabel").textContent = channelName;
-      document.getElementById("onlineColorLabel").textContent = role;
-      document.getElementById("mmTitle").textContent = `Match found (${role.toUpperCase()})`;
-      document.getElementById("mmSub").textContent = `${opponentName || "Opponent"} • ${timeControl.label} • Russian Draughts`;
-      switchView("playView");
-      startNewGame(false);
+      document.getElementById("onlineModeLabel").textContent=channelName; document.getElementById("onlineColorLabel").textContent=role;
+      document.getElementById("mmTitle").textContent=`Match found (${role.toUpperCase()})`; document.getElementById("mmSub").textContent=`${opponentName||"Opponent"} • ${timeControl.label} • Russian Draughts`;
+      switchView("playView"); startNewGame(false);
     }
 
     async function startMatchmaking() {
-      stopMatchmaking(); botMode = false; selectedBot = null;
-      const u = getActiveUser();
-      const userId = activeKey || ("guest_" + Math.random().toString(36).slice(2, 8));
-      const username = u ? u.name : "Guest";
-      const elo = u ? u[timeControl.pool] : BASE_ELO[timeControl.pool];
-
-      document.getElementById("findMatchBtn").classList.add("hidden-btn");
-      document.getElementById("cancelMatchBtn").classList.remove("hidden-btn");
-      document.getElementById("mmTitle").textContent = "Searching for opponent...";
-      document.getElementById("mmSub").textContent = `${timeControl.label} • Russian Draughts • ${elo} ELO`;
-
-      if (!sb) {
-        stopMatchmaking();
-        document.getElementById("mmTitle").textContent = "Supabase not connected";
-        document.getElementById("statusBox").textContent = "Multiplayer requires Supabase connection.";
-        return;
-      }
-
-      const { data: inserted, error } = await sb
-        .from("match_queue")
-        .insert({ user_id: userId, username, pool: timeControl.pool, variant: VARIANT, elo, status: "searching" })
-        .select()
-        .single();
-
-      if (error || !inserted) {
-        stopMatchmaking();
-        document.getElementById("mmTitle").textContent = "Matchmaking queue error";
-        document.getElementById("statusBox").textContent = error?.message || "Check Supabase RLS/permissions. Bots are in Bots (32).";
-        return;
-      }
-
+      stopMatchmaking(); botMode=false; selectedBot=null;
+      const u=getActiveUser(), userId=activeKey||("guest_"+Math.random().toString(36).slice(2,8)), username=u?u.name:"Guest", elo=u?u[timeControl.pool]:BASE_ELO[timeControl.pool];
+      document.getElementById("findMatchBtn").classList.add("hidden-btn"); document.getElementById("cancelMatchBtn").classList.remove("hidden-btn");
+      document.getElementById("mmTitle").textContent="Searching for opponent..."; document.getElementById("mmSub").textContent=`${timeControl.label} • Russian Draughts • ${elo} ELO`;
+      if (!sb) { stopMatchmaking(); document.getElementById("mmTitle").textContent="Supabase not connected"; return; }
+      const { data:inserted, error } = await sb.from("match_queue").insert({ user_id:userId, username, pool:timeControl.pool, variant:VARIANT, elo, status:"searching" }).select().single();
+      if (error || !inserted) { stopMatchmaking(); document.getElementById("mmTitle").textContent="Matchmaking queue error"; document.getElementById("statusBox").textContent=error?.message||"Check Supabase RLS."; return; }
       mmQueueId = inserted.id;
-
       mmPoll = setInterval(async () => {
         if (!mmQueueId) return;
-        const { data: me } = await sb.from("match_queue").select("*").eq("id", mmQueueId).single();
-        if (!me) return;
-
-        if (me.status === "matched" && me.game_id) {
-          stopMatchmaking();
-          const { data: g } = await sb.from("games").select("*").eq("id", me.game_id).single();
-          await subscribeSupabaseRoom("game:" + me.game_id, "black", g?.white_user || "Opponent", me.game_id);
-          return;
-        }
-
-        const { data: opponents } = await sb
-          .from("match_queue")
-          .select("*")
-          .eq("status", "searching")
-          .eq("pool", timeControl.pool)
-          .eq("variant", VARIANT)
-          .neq("id", mmQueueId)
-          .order("created_at", { ascending: true })
-          .limit(1);
-
-        if (opponents && opponents.length) {
-          const opp = opponents[0];
-          const { data: game } = await sb
-            .from("games")
-            .insert({ pool: timeControl.pool, variant: VARIANT, white_user: username, black_user: opp.username })
-            .select()
-            .single();
-
-          if (game) {
-            await sb.from("match_queue").update({ status: "matched", game_id: game.id }).in("id", [mmQueueId, opp.id]);
-            stopMatchmaking();
-            await subscribeSupabaseRoom("game:" + game.id, "white", opp.username, game.id);
-          }
+        const { data:me } = await sb.from("match_queue").select("*").eq("id",mmQueueId).single(); if (!me) return;
+        if (me.status==="matched" && me.game_id) { stopMatchmaking(); const { data:g } = await sb.from("games").select("*").eq("id",me.game_id).single(); await subscribeSupabaseRoom("game:"+me.game_id,"black",g?.white_user||"Opponent",me.game_id); return; }
+        const { data:opponents } = await sb.from("match_queue").select("*").eq("status","searching").eq("pool",timeControl.pool).eq("variant",VARIANT).neq("id",mmQueueId).order("created_at",{ascending:true}).limit(1);
+        if (opponents?.length) {
+          const opp = opponents[0], { data:game } = await sb.from("games").insert({ pool:timeControl.pool, variant:VARIANT, white_user:username, black_user:opp.username }).select().single();
+          if (game) { await sb.from("match_queue").update({ status:"matched", game_id:game.id }).in("id",[mmQueueId,opp.id]); stopMatchmaking(); await subscribeSupabaseRoom("game:"+game.id,"white",opp.username,game.id); }
         }
       }, 2000);
     }
 
     document.getElementById("findMatchBtn").addEventListener("click", startMatchmaking);
-    document.getElementById("cancelMatchBtn").addEventListener("click", async () => {
-      if (mmQueueId && sb) await sb.from("match_queue").delete().eq("id", mmQueueId);
-      mmQueueId = null; stopMatchmaking();
-      document.getElementById("mmTitle").textContent = "Multiplayer Matchmaking";
-      document.getElementById("statusBox").textContent = "Search cancelled.";
-    });
+    document.getElementById("cancelMatchBtn").addEventListener("click", async () => { if (mmQueueId && sb) await sb.from("match_queue").delete().eq("id",mmQueueId); mmQueueId=null; stopMatchmaking(); document.getElementById("mmTitle").textContent="Multiplayer Matchmaking"; document.getElementById("statusBox").textContent="Search cancelled."; });
+    createRoomBtn.addEventListener("click", async () => { stopMatchmaking(); await subscribeSupabaseRoom("room:"+(roomCodeInput.value||"ROOM101").trim().toUpperCase(),"white","Guest"); });
+    joinRoomBtn.addEventListener("click", async () => { stopMatchmaking(); await subscribeSupabaseRoom("room:"+(roomCodeInput.value||"ROOM101").trim().toUpperCase(),"black","Host"); });
+    leaveRoomBtn.addEventListener("click", async () => { stopMatchmaking(); await cleanupOnlineChannel(); onlineActive=false; botMode=false; selectedBot=null; flipped=false; activeGameId=""; currentRoom=""; onlineOpponentName=""; document.getElementById("onlineModeLabel").textContent="Offline"; document.getElementById("mmTitle").textContent="Multiplayer Matchmaking"; syncAccountUI(); startNewGame(false); });
 
-    createRoomBtn.addEventListener("click", async () => {
-      stopMatchmaking();
-      const code = "room:" + (roomCodeInput.value || "ROOM101").trim().toUpperCase();
-      await subscribeSupabaseRoom(code, "white", "Guest");
-    });
-    joinRoomBtn.addEventListener("click", async () => {
-      stopMatchmaking();
-      const code = "room:" + (roomCodeInput.value || "ROOM101").trim().toUpperCase();
-      await subscribeSupabaseRoom(code, "black", "Host");
-    });
-    leaveRoomBtn.addEventListener("click", async () => {
-      stopMatchmaking(); await cleanupOnlineChannel();
-      onlineActive = false; botMode = false; selectedBot = null; flipped = false; activeGameId = ""; currentRoom = ""; onlineOpponentName = "";
-      document.getElementById("onlineModeLabel").textContent = "Offline";
-      document.getElementById("mmTitle").textContent = "Multiplayer Matchmaking";
-      syncAccountUI(); startNewGame(false);
-    });
-
-    board = createInitialBoard(); snapHistory = [cloneB(board)]; loadAnalysisFromHistory();
-    applyGfx(false); syncAccountUI(); renderClocks(); renderBoard();
+    board = createInitialBoard(); snapHistory = [cloneB(board)]; loadAnalysisFromHistory(); applyGfx(false); syncAccountUI(); renderClocks(); renderBoard();
   </script>
 </body>
 </html>
